@@ -1,3 +1,5 @@
+module
+
 /-
 Formal verification of the Zero-Multiplier Shared 4-Column Signed-Ternary Horner Bit-Plane
 Matrix Multiplication Kernel (`PaperProofs.SharedTernaryHorner`).
@@ -8,13 +10,17 @@ matrix evaluator (`hornerT4MatMul`) are typed strictly over `[AddCommGroup R]` �
 without any multiplication operator — syntactically certifying zero runtime multiplications in `R`,
 and proved exact against `(W.map Int.cast * X)` over every `[CommRing R]`.
 -/
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace PaperProofs.SharedTernaryHorner
 
 open scoped BigOperators
+
+instance instNeZeroFive : NeZero (5 : ℕ) := ⟨Nat.succ_ne_zero 4⟩
 
 /-! ## Part 1: Signed Trits and Addition-Only Group Action -/
 
@@ -276,8 +282,8 @@ Constructs the nonnegative combinations `0 .. 40` of `(v0, v1, v2, v3)` over `[A
 using ONLY `+`, `-`, and `0` (`R` carries NO `Mul` instance). -/
 def buildT4Table {R : Type*} [AddCommGroup R] (v0 v1 v2 v3 : R) : Fin 41 → R :=
   fun c =>
-    pair01 v0 v1 ⟨(c.val + 40) % 9, by omega⟩ +
-    pair01 v2 v3 ⟨(c.val + 40) / 9, by omega⟩
+    pair01 v0 v1 ⟨(c.val + 40) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
+    pair01 v2 v3 ⟨(c.val + 40) / 9, Nat.div_lt_of_lt_mul (Nat.add_lt_add_right c.isLt 40)⟩
 
 /-- **Zero-Multiplier Signed Table Readout (`lookupT4`):**
 Reads `tbl[code]` for `code ≥ 0` and `-tbl[-code]` for `code < 0` using ONLY `[AddCommGroup R]`. -/
@@ -311,7 +317,9 @@ theorem lookupT4_eq_four_sum {R : Type*} [CommRing R] (v0 v1 v2 v3 : R)
 
 /-- Block-column index `4 * b + c` inside `Fin (4 * B)`. -/
 def blockCol {B : ℕ} (b : Fin B) (c : Fin 4) : Fin (4 * B) :=
-  ⟨4 * b.val + c.val, by omega⟩
+  ⟨4 * b.val + c.val,
+    Nat.lt_of_lt_of_le (Nat.mul_succ 4 b.val ▸ Nat.add_lt_add_left c.isLt (4 * b.val))
+      (Nat.mul_le_mul_left 4 b.isLt)⟩
 
 /-- Bijection `Fin B × Fin 4 ≃ Fin (4 * B)` partitioning `4 * B` columns into `B` 4-column blocks. -/
 def finBlockEquiv (B : ℕ) : Fin B × Fin 4 ≃ Fin (4 * B) where
@@ -523,9 +531,9 @@ Constructs all `243` signed combinations `0 .. 242` (`code + 121` for `code ∈ 
 of `(v0, v1, v2, v3, v4)` over `[AddCommGroup R]` using ONLY `+`, `-`, and `0` (`0` multiplications). -/
 def buildT5Table {R : Type*} [AddCommGroup R] (v0 v1 v2 v3 v4 : R) : Fin 243 → R :=
   fun c =>
-    pair01 v0 v1 ⟨c.val % 9, by omega⟩ +
-    pair01 v2 v3 ⟨(c.val / 9) % 9, by omega⟩ +
-    singleTritTable v4 ⟨c.val / 81, by omega⟩
+    pair01 v0 v1 ⟨c.val % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
+    pair01 v2 v3 ⟨(c.val / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
+    singleTritTable v4 ⟨c.val / 81, Nat.div_lt_of_lt_mul c.isLt⟩
 
 /-- **Zero-Multiplier 243-Code Signed Table Readout (`lookupT5`):**
 Maps signed code `code ∈ [-121, 121]` to shifted index `code + 121 ∈ [0, 242]` in `[AddCommGroup R]`. -/
@@ -595,7 +603,9 @@ theorem lookupT5_eq_five_ring_sum {R : Type*} [CommRing R] (v0 v1 v2 v3 v4 : R)
 
 /-- Block-column index `5 * b + c` inside `Fin (5 * B)`. -/
 def blockCol5 {B : ℕ} (b : Fin B) (c : Fin 5) : Fin (5 * B) :=
-  ⟨5 * b.val + c.val, by omega⟩
+  ⟨5 * b.val + c.val,
+    Nat.lt_of_lt_of_le (Nat.mul_succ 5 b.val ▸ Nat.add_lt_add_left c.isLt (5 * b.val))
+      (Nat.mul_le_mul_left 5 b.isLt)⟩
 
 /-- Bijection `Fin B × Fin 5 ≃ Fin (5 * B)` partitioning `5 * B` columns into `B` 5-column blocks. -/
 def finBlockEquiv5 (B : ℕ) : Fin B × Fin 5 ≃ Fin (5 * B) where
@@ -927,8 +937,21 @@ private theorem subpanel_mod_lt {idx S M : ℕ} (hidx : idx < S * M) : idx % M <
 def finSubpanelEquiv5 (S B : ℕ) : Fin S × Fin (5 * B) ≃ Fin (S * (5 * B)) where
   toFun sk := subpanelCol5 sk.1 sk.2
   invFun idx :=
-    (⟨idx.val / (5 * B), subpanel_div_lt idx.isLt⟩,
-     ⟨idx.val % (5 * B), subpanel_mod_lt idx.isLt⟩)
+    (⟨idx.val / (5 * B), by
+      have hidx := idx.isLt
+      by_contra hge
+      have hle : S ≤ idx.val / (5 * B) := Nat.le_of_not_lt hge
+      have hm : S * (5 * B) ≤ (idx.val / (5 * B)) * (5 * B) := Nat.mul_le_mul_right (5 * B) hle
+      have hd : (idx.val / (5 * B)) * (5 * B) ≤ idx.val := Nat.div_mul_le_self idx.val (5 * B)
+      omega⟩,
+     ⟨idx.val % (5 * B), by
+      have hidx : idx.val < S * (5 * B) := idx.isLt
+      have hpos : 0 < 5 * B := by
+        by_contra h
+        have hz : 5 * B = 0 := by omega
+        have hs0 : S * (5 * B) = 0 := by rw [hz, Nat.mul_zero]
+        omega
+      exact Nat.mod_lt idx.val hpos⟩)
   left_inv := by
     rintro ⟨⟨s, hs⟩, ⟨k, hk⟩⟩
     have hpos : 0 < 5 * B := by omega
@@ -1008,7 +1031,7 @@ theorem hornerT5Subpanel_exact {R : Type*} [CommRing R] {m S B n : ℕ}
     simp only [hornerT5MatMul, Matrix.of_apply, hornerFoldTopDown_eq_sum, mul_zero, zero_add,
       compileT5Plan, Matrix.mul_apply, Matrix.map_apply, subpanelWeights5, subpanelInput5] at hex
     simp_rw [← Finset.mul_sum]
-    simpa [compileT5SubpanelPlans, compileT5Plan, subpanelWeights5] using hex
+    simpa [compileT5SubpanelPlans, compileT5Plan, subpanelWeights5, subpanelInput5] using hex
   simp_rw [hsub]
   rw [Matrix.mul_apply]
   simp only [Matrix.map_apply]
@@ -1026,3 +1049,5 @@ theorem hornerT5Subpanel_exact {R : Type*} [CommRing R] {m S B n : ℕ}
         (fun _ => rfl)
 
 end PaperProofs.SharedTernaryHorner
+
+end

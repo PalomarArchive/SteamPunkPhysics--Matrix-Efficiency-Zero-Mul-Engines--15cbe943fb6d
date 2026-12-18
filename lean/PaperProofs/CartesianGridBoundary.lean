@@ -1,3 +1,5 @@
+module
+
 /-
 Formal verification of the Model 1 vs. Models 2–3 formal circuit boundary:
 Combinatorial Nullstellensatz and rational-branch forcing on infinite Cartesian grids
@@ -8,13 +10,15 @@ Proves over any integral domain `R` that if finitely many polynomial or rational
 `A * B` or `per(X)`) across an infinite Cartesian product grid `∏ i, S i`, at least one
 branch satisfies `q_b ≠ 0` and `p_b = q_b * Q` identically as formal `MvPolynomial`s.
 -/
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.MvPolynomial.Equiv
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.Matrix.Permanent
-import Mathlib.Tactic
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.Equiv
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.LinearAlgebra.Matrix.Permanent
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace PaperProofs.CartesianGridBoundary
 
@@ -213,3 +217,5 @@ theorem finite_branch_rational_cartesian_grid_forces_permanent {R : Type*} [Comm
 end CartesianGridForcing
 
 end PaperProofs.CartesianGridBoundary
+
+end

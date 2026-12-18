@@ -1,17 +1,17 @@
 {
   "format": "paper_release.lean_verification_receipt.v2",
-  "verified_utc": "2026-12-17T18:55:23.889167+00:00",
+  "verified_utc": "2026-12-18T18:26:04.192944+00:00",
   "all_checks_passed": true,
-  "toolchain": "leanprover/lean4:v4.28.0-rc1",
-  "lean_version": "Lean (version 4.28.0-rc1, x86_64-w64-windows-gnu, commit 3b0f2862196c6a8af9eb0025ee650252694013dd, Release)",
-  "lake_version": "Lake version 5.0.0-src+3b0f286 (Lean version 4.28.0-rc1)",
-  "verify_lean_py_sha256": "cae2f3937aa370afaccfbaab5d2c64aebc06717c6e1427013701dcf07bbc4336",
+  "toolchain": "leanprover/lean4:v4.37.1",
+  "lean_version": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "lake_version": "Lake version 5.0.0-src+6be762c (Lean version 4.37.1)",
+  "verify_lean_py_sha256": "4cc2e3300158239c6f02859caafeb463c300faa36902ebf337d7d8304133ca52",
   "lakefile_rev_matches_manifest": true,
   "mathlib": {
     "upstream_url": "https://github.com/leanprover-community/mathlib4.git",
-    "pinned_rev": "507f18fc9044549fc730d8d0270521e3b090360a",
-    "manifest_rev": "507f18fc9044549fc730d8d0270521e3b090360a",
-    "manifest_input_rev": "507f18fc9044549fc730d8d0270521e3b090360a",
+    "pinned_rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+    "manifest_rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+    "manifest_input_rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
     "lakefile_rev_matches_manifest": true
   },
   "allowed_core_axioms": [
@@ -25,29 +25,29 @@
   "source_integrity_scan": {
     "passed": true,
     "files_scanned": [
-      "verify_lean.py",
+      "lean/verify_lean.py",
       "lean-toolchain",
       "lakefile.toml",
       "lake-manifest.json",
-      "PaperProofs.lean",
-      "PaperProofs/CartesianGridBoundary.lean",
-      "PaperProofs/HyperplaneIncidence.lean",
-      "PaperProofs/Sub225Complexity.lean",
-      "PaperProofs/SharedTernaryHorner.lean"
+      "lean/PaperProofs.lean",
+      "lean/PaperProofs/CartesianGridBoundary.lean",
+      "lean/PaperProofs/HyperplaneIncidence.lean",
+      "lean/PaperProofs/Sub225Complexity.lean",
+      "lean/PaperProofs/SharedTernaryHorner.lean"
     ],
     "violations": []
   },
   "lake_build_exit_code": 0,
   "files_sha256": {
-    "verify_lean.py": "cae2f3937aa370afaccfbaab5d2c64aebc06717c6e1427013701dcf07bbc4336",
-    "lean-toolchain": "1a587706fb657f9bc937dd1826920e9e68e34d04505c31524357b4ae3c80d407",
-    "lakefile.toml": "5b7cd3d1626baffdfc32ae0db2491fdf1bf5a1340393269886c876942426cc89",
-    "lake-manifest.json": "1cb285644d675c95ff3ac7decdc87c01640c23d104242fccbb677962dbb346c2",
-    "PaperProofs.lean": "2512362350fbfc2a773a621aa9a87d90618ab12652722a89c1c4eb7390fd2115",
-    "PaperProofs/CartesianGridBoundary.lean": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45",
-    "PaperProofs/HyperplaneIncidence.lean": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f",
-    "PaperProofs/Sub225Complexity.lean": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741",
-    "PaperProofs/SharedTernaryHorner.lean": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+    "verify_lean.py": "4cc2e3300158239c6f02859caafeb463c300faa36902ebf337d7d8304133ca52",
+    "lean-toolchain": "a06f7c65317cd9e1008ab47c3d57d9f7c096b82188dc0d7c3c0e4933ae7d3f89",
+    "lakefile.toml": "cade7d9b2531d37a4bd27bc6d0edc0fa9cd40750a4981d389ccd32d4a11fe376",
+    "lake-manifest.json": "b7fcbf099eba6b0e880f1e96f49e4f864eead59b83bde51d98a1e4e9f1b161e5",
+    "PaperProofs.lean": "5e4d1955fe0a0e2b55c4d0490cb9820c633abdfcb5fee69b588123c0e69aa216",
+    "PaperProofs/CartesianGridBoundary.lean": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8",
+    "PaperProofs/HyperplaneIncidence.lean": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d",
+    "PaperProofs/Sub225Complexity.lean": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269",
+    "PaperProofs/SharedTernaryHorner.lean": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
   },
   "module_count": 4,
   "theorem_count": 118,
@@ -56,1484 +56,1490 @@
       "name": "mvPoly_eq_zero_of_eval_zero_on_infinite_grid",
       "qualified_name": "PaperProofs.CartesianGridBoundary.mvPoly_eq_zero_of_eval_zero_on_infinite_grid",
       "file": "PaperProofs/CartesianGridBoundary.lean",
-      "line": 39,
+      "line": 43,
       "signature": "theorem mvPoly_eq_zero_of_eval_zero_on_infinite_grid {R : Type*} [CommRing R] [IsDomain R] {m : \u2115} (S : Fin m \u2192 Set R) (hS : \u2200 i : Fin m, (S i).Infinite) (F : MvPolynomial (Fin m) R) (hzero : \u2200 x : Fin m \u2192 R, (\u2200 i : Fin m, x i \u2208 S i) \u2192 MvPolynomial.eval x F = 0) : F = 0",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45"
+      "file_sha256": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8"
     },
     {
       "name": "mvPoly_eq_of_infinite_cartesian_grid",
       "qualified_name": "PaperProofs.CartesianGridBoundary.mvPoly_eq_of_infinite_cartesian_grid",
       "file": "PaperProofs/CartesianGridBoundary.lean",
-      "line": 84,
+      "line": 88,
       "signature": "theorem mvPoly_eq_of_infinite_cartesian_grid {R : Type*} [CommRing R] [IsDomain R] {m : \u2115} (S : Fin m \u2192 Set R) (hS : \u2200 i : Fin m, (S i).Infinite) (P Q : MvPolynomial (Fin m) R) (heq : \u2200 x : Fin m \u2192 R, (\u2200 i : Fin m, x i \u2208 S i) \u2192 MvPolynomial.eval x P = MvPolynomial.eval x Q) : P = Q",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45"
+      "file_sha256": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8"
     },
     {
       "name": "finite_branch_cartesian_grid_forces_poly",
       "qualified_name": "PaperProofs.CartesianGridBoundary.finite_branch_cartesian_grid_forces_poly",
       "file": "PaperProofs/CartesianGridBoundary.lean",
-      "line": 102,
+      "line": 106,
       "signature": "theorem finite_branch_cartesian_grid_forces_poly {R : Type*} [CommRing R] [IsDomain R] {m B : \u2115} (S : Fin m \u2192 Set R) (hS : \u2200 i : Fin m, (S i).Infinite) (P : Fin B \u2192 MvPolynomial (Fin m) R) (Q : MvPolynomial (Fin m) R) (hcover : \u2200 x : Fin m \u2192 R, (\u2200 i : Fin m, x i \u2208 S i) \u2192 \u2203 b : Fin B, MvPolynomial.eval x (P b) = MvPolynomial.eval x Q) : \u2203 b : Fin B, P b = Q",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45"
+      "file_sha256": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8"
     },
     {
       "name": "eval_permanent_indetMatrix",
       "qualified_name": "PaperProofs.CartesianGridBoundary.eval_permanent_indetMatrix",
       "file": "PaperProofs/CartesianGridBoundary.lean",
-      "line": 129,
+      "line": 133,
       "signature": "theorem eval_permanent_indetMatrix {R : Type*} [CommSemiring R] (n : \u2115) (x : Fin (n * n) \u2192 R) : MvPolynomial.eval x (indetMatrix n R).permanent = (Matrix.of fun i j : Fin n => x (finProdFinEquiv (i, j))).permanent",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45"
+      "file_sha256": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8"
     },
     {
       "name": "finite_branch_cartesian_grid_forces_permanent",
       "qualified_name": "PaperProofs.CartesianGridBoundary.finite_branch_cartesian_grid_forces_permanent",
       "file": "PaperProofs/CartesianGridBoundary.lean",
-      "line": 142,
+      "line": 146,
       "signature": "theorem finite_branch_cartesian_grid_forces_permanent {R : Type*} [CommRing R] [IsDomain R] {n B : \u2115} (S : Fin (n * n) \u2192 Set R) (hS : \u2200 k : Fin (n * n), (S k).Infinite) (P : Fin B \u2192 MvPolynomial (Fin (n * n)) R) (hcover : \u2200 x : Fin (n * n) \u2192 R, (\u2200 k : Fin (n * n), x k \u2208 S k) \u2192 \u2203 b : Fin B, MvPolynomial.eval x (P b) = (Matrix.of fun i j : Fin n => x (finProdFinEquiv (i, j))).permanent) : \u2203 b : Fin B, P b = (indetMatrix n R).permanent",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45"
+      "file_sha256": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8"
     },
     {
       "name": "finite_branch_rational_cartesian_grid_forces_poly",
       "qualified_name": "PaperProofs.CartesianGridBoundary.finite_branch_rational_cartesian_grid_forces_poly",
       "file": "PaperProofs/CartesianGridBoundary.lean",
-      "line": 162,
+      "line": 166,
       "signature": "theorem finite_branch_rational_cartesian_grid_forces_poly {R : Type*} [CommRing R] [IsDomain R] {m B : \u2115} (S : Fin m \u2192 Set R) (hS : \u2200 i : Fin m, (S i).Infinite) (p q : Fin B \u2192 MvPolynomial (Fin m) R) (Q : MvPolynomial (Fin m) R) (hcover : \u2200 x : Fin m \u2192 R, (\u2200 i : Fin m, x i \u2208 S i) \u2192 \u2203 b : Fin B, MvPolynomial.eval x (q b) \u2260 0 \u2227 MvPolynomial.eval x (p b) = MvPolynomial.eval x (q b) * MvPolynomial.eval x Q) : \u2203 b : Fin B, q b \u2260 0 \u2227 p b = q b * Q",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45"
+      "file_sha256": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8"
     },
     {
       "name": "finite_branch_rational_cartesian_grid_forces_permanent",
       "qualified_name": "PaperProofs.CartesianGridBoundary.finite_branch_rational_cartesian_grid_forces_permanent",
       "file": "PaperProofs/CartesianGridBoundary.lean",
-      "line": 197,
+      "line": 201,
       "signature": "theorem finite_branch_rational_cartesian_grid_forces_permanent {R : Type*} [CommRing R] [IsDomain R] {n B : \u2115} (S : Fin (n * n) \u2192 Set R) (hS : \u2200 k : Fin (n * n), (S k).Infinite) (p q : Fin B \u2192 MvPolynomial (Fin (n * n)) R) (hcover : \u2200 x : Fin (n * n) \u2192 R, (\u2200 k : Fin (n * n), x k \u2208 S k) \u2192 \u2203 b : Fin B, MvPolynomial.eval x (q b) \u2260 0 \u2227 MvPolynomial.eval x (p b) = MvPolynomial.eval x (q b) * (Matrix.of fun i j : Fin n => x (finProdFinEquiv (i, j))).permanent) : \u2203 b : Fin B, q b \u2260 0 \u2227 p b = q b * (indetMatrix n R).permanent",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "ffdfbdf8a8a1ffefe046a5a3e22e6f1692f746551f8659d9c5ef61238c337f45"
+      "file_sha256": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8"
     },
     {
       "name": "mem_canonDirs",
       "qualified_name": "PaperProofs.HyperplaneIncidence.mem_canonDirs",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 47,
+      "line": 51,
       "signature": "@[simp] theorem mem_canonDirs {d : \u2115} {p : Vec5 d} : p \u2208 canonDirs d \u2194 IsCanonicalDir p",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "canonDir_ne_zero",
       "qualified_name": "PaperProofs.HyperplaneIncidence.canonDir_ne_zero",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 51,
+      "line": 55,
       "signature": "theorem canonDir_ne_zero {d : \u2115} {p : Vec5 d} (hp : p \u2208 canonDirs d) : p \u2260 0",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "isCanonicalDir_pivot_unique",
       "qualified_name": "PaperProofs.HyperplaneIncidence.isCanonicalDir_pivot_unique",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 59,
+      "line": 63,
       "signature": "theorem isCanonicalDir_pivot_unique {d : \u2115} {p : Vec5 d} {m\u2081 m\u2082 : Fin d} (h\u2081 : p m\u2081 = 1 \u2227 \u2200 j : Fin d, m\u2081 < j \u2192 p j = 0) (h\u2082 : p m\u2082 = 1 \u2227 \u2200 j : Fin d, m\u2082 < j \u2192 p j = 0) : m\u2081 = m\u2082",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "unitScale_injective",
       "qualified_name": "PaperProofs.HyperplaneIncidence.unitScale_injective",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 75,
+      "line": 79,
       "signature": "theorem unitScale_injective {d : \u2115} {c\u2081 c\u2082 : (ZMod 5)\u02e3} {p\u2081 p\u2082 : Vec5 d} (hp\u2081 : IsCanonicalDir p\u2081) (hp\u2082 : IsCanonicalDir p\u2082) (heq : unitScale c\u2081 p\u2081 = unitScale c\u2082 p\u2082) : c\u2081 = c\u2082 \u2227 p\u2081 = p\u2082",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "exists_unit_canonDir_of_ne_zero",
       "qualified_name": "PaperProofs.HyperplaneIncidence.exists_unit_canonDir_of_ne_zero",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 101,
+      "line": 105,
       "signature": "theorem exists_unit_canonDir_of_ne_zero {d : \u2115} {v : Vec5 d} (hv : v \u2260 0) : \u2203 (c : (ZMod 5)\u02e3) (p : Vec5 d), p \u2208 canonDirs d \u2227 v = unitScale c p",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "existsUnique_unit_smul_canonDir",
       "qualified_name": "PaperProofs.HyperplaneIncidence.existsUnique_unit_smul_canonDir",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 132,
+      "line": 136,
       "signature": "theorem existsUnique_unit_smul_canonDir {d : \u2115} {v : Vec5 d} (hv : v \u2260 0) : \u2203! cp : (ZMod 5)\u02e3 \u00d7 Vec5 d, cp.2 \u2208 canonDirs d \u2227 v = cp.1.val \u2022 cp.2",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "card_canonDirs",
       "qualified_name": "PaperProofs.HyperplaneIncidence.card_canonDirs",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 148,
+      "line": 152,
       "signature": "theorem card_canonDirs (d : \u2115) : 4 * (canonDirs d).card + 1 = 5 ^ d",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "canonDir_top_digit_zero_or_one",
       "qualified_name": "PaperProofs.HyperplaneIncidence.canonDir_top_digit_zero_or_one",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 182,
+      "line": 186,
       "signature": "theorem canonDir_top_digit_zero_or_one {n : \u2115} {p : Vec5 (n + 1)} (hp : p \u2208 canonDirs (n + 1)) : (p (Fin.last n) = 0 \u2228 p (Fin.last n) = 1) \u2227 p (Fin.last n) \u2260 2 \u2227 p (Fin.last n) \u2260 3 \u2227 p (Fin.last n) \u2260 4",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "dot5_comm",
       "qualified_name": "PaperProofs.HyperplaneIncidence.dot5_comm",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 201,
+      "line": 205,
       "signature": "theorem dot5_comm {d : \u2115} (p x : Vec5 d) : dot5 p x = dot5 x p",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "dot5_zero_right",
       "qualified_name": "PaperProofs.HyperplaneIncidence.dot5_zero_right",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 205,
+      "line": 209,
       "signature": "@[simp] theorem dot5_zero_right {d : \u2115} (p : Vec5 d) : dot5 p 0 = 0",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "dot5_zero_left",
       "qualified_name": "PaperProofs.HyperplaneIncidence.dot5_zero_left",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 208,
+      "line": 212,
       "signature": "@[simp] theorem dot5_zero_left {d : \u2115} (x : Vec5 d) : dot5 0 x = 0",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "dot5_sub_right",
       "qualified_name": "PaperProofs.HyperplaneIncidence.dot5_sub_right",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 211,
+      "line": 215,
       "signature": "theorem dot5_sub_right {d : \u2115} (p x y : Vec5 d) : dot5 p (x - y) = dot5 p x - dot5 p y",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "dot5_unitScale_left",
       "qualified_name": "PaperProofs.HyperplaneIncidence.dot5_unitScale_left",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 216,
+      "line": 220,
       "signature": "theorem dot5_unitScale_left {d : \u2115} (c : (ZMod 5)\u02e3) (p x : Vec5 d) : dot5 (unitScale c p) x = c.val * dot5 p x",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "dot5_fibre_card_of_ne_zero",
       "qualified_name": "PaperProofs.HyperplaneIncidence.dot5_fibre_card_of_ne_zero",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 260,
+      "line": 264,
       "signature": "theorem dot5_fibre_card_of_ne_zero {d : \u2115} {u : Vec5 d} (hu : u \u2260 0) (t : ZMod 5) : (Finset.univ.filter (fun x : Vec5 d => dot5 u x = t)).card = 5 ^ (d - 1)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "hyperplane_fibre_card",
       "qualified_name": "PaperProofs.HyperplaneIncidence.hyperplane_fibre_card",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 314,
+      "line": 318,
       "signature": "theorem hyperplane_fibre_card {d : \u2115} {p : Vec5 d} (hp : p \u2208 canonDirs d) (t : ZMod 5) : (Finset.univ.filter (fun x : Vec5 d => dot5 p x = t)).card = 5 ^ (d - 1)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "orthogonality_canonDirs",
       "qualified_name": "PaperProofs.HyperplaneIncidence.orthogonality_canonDirs",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 322,
+      "line": 326,
       "signature": "theorem orthogonality_canonDirs {d : \u2115} (hd : 1 \u2264 d) : (\u2200 p \u2208 canonDirs d, dot5 p 0 = 0) \u2227 (\u2200 x : Vec5 d, x \u2260 0 \u2192 ((canonDirs d).filter (fun p => dot5 p x = 0)).card = mu5 d \u2227 (canonDirs d).card - mu5 d = 5 ^ (d - 1))",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "row_baseline_annihilated",
       "qualified_name": "PaperProofs.HyperplaneIncidence.row_baseline_annihilated",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 383,
+      "line": 387,
       "signature": "theorem row_baseline_annihilated {R : Type*} [CommRing R] {d : \u2115} (u_i : R) {p : Vec5 d} (hp : p \u2208 canonDirs d) (t : ZMod 5) : (\u2211 _x \u2208 Finset.univ.filter (fun x : Vec5 d => dot5 p x = t), u_i) - (\u2211 _x \u2208 Finset.univ.filter (fun x : Vec5 d => dot5 p x = 0), u_i) = 0",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "incidence_inversion_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.incidence_inversion_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 404,
+      "line": 408,
       "signature": "theorem incidence_inversion_exact {R : Type*} [CommRing R] {d : \u2115} (hd : 1 \u2264 d) (f : Vec5 d \u2192 R) (y : Vec5 d) : pooled f y - (mu5 d : R) * totalSum f = ((5 ^ (d - 1) : \u2115) : R) * f y",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "four_term_hybrid_matmul_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.four_term_hybrid_matmul_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 460,
+      "line": 464,
       "signature": "theorem four_term_hybrid_matmul_exact {R I K : Type*} [CommRing R] [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K] {m n : \u2115} (A : Matrix (Fin m) I R) (B : Matrix I (Fin n) R) (u : Fin m \u2192 R) (v : I \u2192 R) (C : Matrix (Fin m) K R) (R_mat : Matrix K I R) (E : Matrix (Fin m) I R) (hA : A = Matrix.of (fun i k => u i + v k) + C * R_mat + E) (i : Fin m) (j : Fin n) : (A * B) i j = u i * (\u2211 k : I, B k j) + (\u2211 k : I, v k * B k j) + (C * (R_mat * B)) i j + (E * B) i j",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "jointProjMap_surjective_of_linearIndependent",
       "qualified_name": "PaperProofs.HyperplaneIncidence.jointProjMap_surjective_of_linearIndependent",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 493,
+      "line": 497,
       "signature": "theorem jointProjMap_surjective_of_linearIndependent {d k : \u2115} {p : Fin k \u2192 Vec5 d} (hp : LinearIndependent (ZMod 5) p) : Function.Surjective (jointProjMap p)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "surjective_linear_fiber_card",
       "qualified_name": "PaperProofs.HyperplaneIncidence.surjective_linear_fiber_card",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 541,
+      "line": 544,
       "signature": "theorem surjective_linear_fiber_card {d k : \u2115} (L : Vec5 d \u2192\u2097[ZMod 5] (Fin k \u2192 ZMod 5)) (hL : Function.Surjective L) (w : Fin k \u2192 ZMod 5) : k \u2264 d \u2227 (Finset.univ.filter (fun x : Vec5 d => L x = w)).card = 5 ^ (d - k)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "surjective_hyperplane_joint_fiber_card",
       "qualified_name": "PaperProofs.HyperplaneIncidence.surjective_hyperplane_joint_fiber_card",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 585,
+      "line": 588,
       "signature": "theorem surjective_hyperplane_joint_fiber_card {d m : \u2115} (L : Vec5 d \u2192\u2097[ZMod 5] (Fin (m + 1) \u2192 ZMod 5)) (hL : Function.Surjective L) (t : ZMod 5) (u : Fin m \u2192 ZMod 5) : m + 1 \u2264 d \u2227 (Finset.univ.filter (fun x : Vec5 d => L x 0 = t \u2227 \u2200 r : Fin m, L x r.succ = u r)).card = 5 ^ (d - (m + 1))",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "linearIndep_hyperplane_joint_fiber_card",
       "qualified_name": "PaperProofs.HyperplaneIncidence.linearIndep_hyperplane_joint_fiber_card",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 616,
+      "line": 619,
       "signature": "theorem linearIndep_hyperplane_joint_fiber_card {d m : \u2115} {p : Fin (m + 1) \u2192 Vec5 d} (hp : LinearIndependent (ZMod 5) p) (t : ZMod 5) (u : Fin m \u2192 ZMod 5) : m + 1 \u2264 d \u2227 (Finset.univ.filter (fun x : Vec5 d => dot5 (p 0) x = t \u2227 \u2200 r : Fin m, dot5 (p r.succ) x = u r)).card = 5 ^ (d - (m + 1))",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "linearIndep_nuisance_slice_count_eq",
       "qualified_name": "PaperProofs.HyperplaneIncidence.linearIndep_nuisance_slice_count_eq",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 635,
+      "line": 638,
       "signature": "theorem linearIndep_nuisance_slice_count_eq {R : Type*} [AddCommMonoid R] [DecidableEq R] {d m : \u2115} {p : Fin (m + 1) \u2192 Vec5 d} (hp : LinearIndependent (ZMod 5) p) (g : Fin m \u2192 ZMod 5 \u2192 R) (t : ZMod 5) (v : R) : ((hyperplaneSlice (p 0) t).filter (fun x : Vec5 d => (\u2211 r : Fin m, g r (dot5 (p r.succ) x)) = v)).card = (Finset.univ.filter (fun u : Fin m \u2192 ZMod 5 => (\u2211 r : Fin m, g r (u r)) = v)).card * 5 ^ (d - (m + 1))",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "IsStrictModeOn.unique",
       "qualified_name": "PaperProofs.HyperplaneIncidence.IsStrictModeOn.unique",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 680,
+      "line": 683,
       "signature": "theorem IsStrictModeOn.unique {\u03b1 R : Type*} [DecidableEq R] {S : Finset \u03b1} {f : \u03b1 \u2192 R} {m\u2081 m\u2082 : R} (h\u2081 : IsStrictModeOn S f m\u2081) (h\u2082 : IsStrictModeOn S f m\u2082) : m\u2081 = m\u2082",
       "axioms": [
         "propext",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "mode_unique_under_bounded_support_perturbation",
       "qualified_name": "PaperProofs.HyperplaneIncidence.mode_unique_under_bounded_support_perturbation",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 691,
+      "line": 694,
       "signature": "theorem mode_unique_under_bounded_support_perturbation {\u03b1 R : Type*} [AddCommGroup R] [DecidableEq R] (S : Finset \u03b1) (\u03b7 \u03b5 : \u03b1 \u2192 R) (m_star c_t : R) (r : \u2115) (hmargin : \u2200 v : R, v \u2260 m_star \u2192 (S.filter (fun x => \u03b7 x = v)).card + 2 * r < (S.filter (fun x => \u03b7 x = m_star)).card) (hsupp : (S.filter (fun x => \u03b5 x \u2260 0)).card \u2264 r) : IsStrictModeOn S (fun x => c_t + \u03b7 x + \u03b5 x) (c_t + m_star)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "slice_mode_diff_recovers_tap_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.slice_mode_diff_recovers_tap_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 770,
+      "line": 773,
       "signature": "theorem slice_mode_diff_recovers_tap_exact {R : Type*} [AddCommGroup R] [DecidableEq R] {d m : \u2115} {p : Fin (m + 1) \u2192 Vec5 d} (hp : LinearIndependent (ZMod 5) p) (u_base : R) (c : ZMod 5 \u2192 R) (g : Fin m \u2192 ZMod 5 \u2192 R) (E : Vec5 d \u2192 R) (m_star : R) (r : \u2115) (t : ZMod 5) (hmargin : \u2200 v : R, v \u2260 m_star \u2192 (Finset.univ.filter (fun u : Fin m \u2192 ZMod 5 => (\u2211 j : Fin m, g j (u j)) = v)).card * 5 ^ (d - (m + 1)) + 2 * r < (Finset.univ.filter (fun u : Fin m \u2192 ZMod 5 => (\u2211 j : Fin m, g j (u j)) = m_star)).card * 5 ^ (d - (m + 1))) (hsupp_t : ((hyperplaneSlice (p 0) t).filter (fun x => E x \u2260 0)).card \u2264 r) (hsupp_0 : ((hyperplaneSlice (p 0) 0).filter (fun x => E x \u2260 0)).card \u2264 r) : let \u03b7 : Vec5 d \u2192 R := fun x => \u2211 j : Fin m, g j (dot5 (p j.succ) x) let rowVal : Vec5 d \u2192 R := fun x => u_base + c (dot5 (p 0) x) + \u03b7 x + E x IsStrictModeOn (hyperplaneSlice (p 0) t) rowVal (u_base + c t + m_star) \u2227 IsStrictModeOn (hyperplaneSlice (p 0) 0) rowVal (u_base + c 0 + m_star) \u2227 (\u2200 mode_t mode_0 : R, IsStrictModeOn (hyperplaneSlice (p 0) t) rowVal mode_t \u2192 IsStrictModeOn (hyperplaneSlice (p 0) 0) rowVal mode_0 \u2192 mode_t - mode_0 = c t - c 0)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "exists_canonDir_orth_subspace",
       "qualified_name": "PaperProofs.HyperplaneIncidence.exists_canonDir_orth_subspace",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 838,
+      "line": 841,
       "signature": "theorem exists_canonDir_orth_subspace {d m : \u2115} (p : Fin m \u2192 Vec5 d) (hmd : m < d) : \u2203 h : Vec5 d, h \u2208 canonDirs d \u2227 \u2200 s : Fin m, dot5 (p s) h = 0",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "multiDirWave_const_on_affineLine",
       "qualified_name": "PaperProofs.HyperplaneIncidence.multiDirWave_const_on_affineLine",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 863,
+      "line": 866,
       "signature": "theorem multiDirWave_const_on_affineLine {R : Type*} [AddCommGroup R] {d m : \u2115} (p : Fin m \u2192 Vec5 d) (u_base : R) (g : Fin m \u2192 ZMod 5 \u2192 R) (h : Vec5 d) (horth : \u2200 s : Fin m, dot5 (p s) h = 0) (x : Vec5 d) (t : ZMod 5) : u_base + (\u2211 s : Fin m, g s (dot5 (p s) (x + t \u2022 h))) = u_base + (\u2211 s : Fin m, g s (dot5 (p s) x))",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "affineLine_five_point_mode_denoises_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.affineLine_five_point_mode_denoises_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 882,
+      "line": 885,
       "signature": "theorem affineLine_five_point_mode_denoises_exact {R : Type*} [AddCommGroup R] [DecidableEq R] {d m : \u2115} (p : Fin m \u2192 Vec5 d) (hmd : m < d) (u_base : R) (g : Fin m \u2192 ZMod 5 \u2192 R) (E : Vec5 d \u2192 R) : let w : Vec5 d \u2192 R := fun y => u_base + \u2211 s : Fin m, g s (dot5 (p s) y) \u2203 h : Vec5 d, h \u2208 canonDirs d \u2227 (\u2200 s : Fin m, dot5 (p s) h = 0) \u2227 \u2200 x : Vec5 d, (((Finset.univ : Finset (ZMod 5)).filter (fun t => E (x + t \u2022 h) \u2260 0)).card \u2264 2) \u2192 IsStrictModeOn (Finset.univ : Finset (ZMod 5)) (fun t : ZMod 5 => w (x + t \u2022 h) + E (x + t \u2022 h)) (w x) \u2227 (\u2200 m_line : R, IsStrictModeOn (Finset.univ : Finset (ZMod 5)) (fun t : ZMod 5 => w (x + t \u2022 h) + E (x + t \u2022 h)) m_line \u2192 m_line = w x)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "boyerMoore_recovers_strict_majority",
       "qualified_name": "PaperProofs.HyperplaneIncidence.boyerMoore_recovers_strict_majority",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1002,
+      "line": 1005,
       "signature": "theorem boyerMoore_recovers_strict_majority {\u03b1 : Type*} [DecidableEq \u03b1] (default x : \u03b1) (l : List \u03b1) (hmaj : 2 * l.count x > l.length) : boyerMooreCandidate default l = x",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "refRow_boyerMoore_recovers_row_offset_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.refRow_boyerMoore_recovers_row_offset_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1035,
+      "line": 1038,
       "signature": "theorem refRow_boyerMoore_recovers_row_offset_exact {R : Type*} [AddCommGroup R] [DecidableEq R] {n : \u2115} (u_i u_r : R) (v E_i E_r : Fin n \u2192 R) (hcorr : 2 * ((Finset.univ : Finset (Fin n)).filter (fun j => E_i j \u2260 0 \u2228 E_r j \u2260 0)).card < n) : boyerMooreCandidate 0 (List.ofFn (fun j : Fin n => (u_i + v j + E_i j) - (u_r + v j + E_r j))) = u_i - u_r",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "four_term_hybrid_transpose_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.four_term_hybrid_transpose_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1067,
+      "line": 1070,
       "signature": "theorem four_term_hybrid_transpose_exact {R I K : Type*} [CommRing R] [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K] {m n : \u2115} (A : Matrix (Fin m) I R) (G : Matrix (Fin m) (Fin n) R) (u : Fin m \u2192 R) (v : I \u2192 R) (C : Matrix (Fin m) K R) (R_mat : Matrix K I R) (E : Matrix (Fin m) I R) (hA : A = Matrix.of (fun i j => u i + v j) + C * R_mat + E) (j : I) (k : Fin n) : (A.transpose * G) j k = v j * (\u2211 i : Fin m, G i k) + (\u2211 i : Fin m, u i * G i k) + (R_mat.transpose * (C.transpose * G)) j k + (E.transpose * G) j k",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "projective_line_4x4_contrast_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.projective_line_4x4_contrast_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1093,
+      "line": 1096,
       "signature": "theorem projective_line_4x4_contrast_exact {R : Type*} [CommRing R] {d : \u2115} (f : Vec5 d \u2192 R) (h : ZMod 5 \u2192 R) (a : Vec5 d) (c : (ZMod 5)\u02e3) : (\u2211 x : Vec5 d, h (dot5 (unitScale c a) x) * f x) - h 0 * totalSum f = \u2211 t \u2208 ({1, 2, 3, 4} : Finset (ZMod 5)), (h (c.val * t) - h 0) * sliceSum f a t",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "odd_mul_two_pow_inj",
       "qualified_name": "PaperProofs.HyperplaneIncidence.odd_mul_two_pow_inj",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1137,
+      "line": 1140,
       "signature": "theorem odd_mul_two_pow_inj {g\u2081 g\u2082 : \u2124} {t\u2081 t\u2082 : \u2115} (hg\u2081 : \u00ac ((2 : \u2124) \u2223 g\u2081)) (hg\u2082 : \u00ac ((2 : \u2124) \u2223 g\u2082)) (heq : g\u2081 * (2 : \u2124) ^ t\u2081 = g\u2082 * (2 : \u2124) ^ t\u2082) : t\u2081 = t\u2082 \u2227 g\u2081 = g\u2082",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "f5_basis_pairing_identifies_coord",
       "qualified_name": "PaperProofs.HyperplaneIncidence.f5_basis_pairing_identifies_coord",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1171,
+      "line": 1174,
       "signature": "theorem f5_basis_pairing_identifies_coord {d : \u2115} (p p' : Vec5 d) (h : \u2200 axis : Fin d, dot5 p (stdBasis5 axis) = dot5 p' (stdBasis5 axis)) : p = p'",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "det_reindex_mul_colScale_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.det_reindex_mul_colScale_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1182,
+      "line": 1185,
       "signature": "theorem det_reindex_mul_colScale_exact {R : Type*} [CommRing R] {N : \u2115} (M : Matrix (Fin N) (Fin N) R) (\u03c0_r \u03c0_c : Equiv.Perm (Fin N)) (v : Fin N \u2192 R) : Matrix.det (Matrix.of fun i j => v j * M (\u03c0_r i) (\u03c0_c j)) = ((Equiv.Perm.sign \u03c0_r : \u2124) : R) * ((Equiv.Perm.sign \u03c0_c : \u2124) : R) * (\u220f j : Fin N, v j) * Matrix.det M",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "det_blockDiag_fin_prod",
       "qualified_name": "PaperProofs.HyperplaneIncidence.det_blockDiag_fin_prod",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1209,
+      "line": 1212,
       "signature": "theorem det_blockDiag_fin_prod {R : Type*} [CommRing R] {L : \u2115} (D : Fin L \u2192 Matrix (Fin 4) (Fin 4) R) : (Matrix.blockDiagonal D).det = \u220f p : Fin L, (D p).det",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "det_origin_plus_blockTriangular_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.det_origin_plus_blockTriangular_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1219,
+      "line": 1222,
       "signature": "theorem det_origin_plus_blockTriangular_exact {R I : Type*} [CommRing R] [Fintype I] [DecidableEq I] (h00 : R) (L_orig : Matrix I (Fin 1) R) (D : Matrix I I R) : (Matrix.fromBlocks (Matrix.of ![![h00]]) 0 L_orig D).det = h00 * D.det",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "det_total_plus_contrast_factorization_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.det_total_plus_contrast_factorization_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1233,
+      "line": 1236,
       "signature": "theorem det_total_plus_contrast_factorization_exact {R : Type*} [CommRing R] {N L : \u2115} (A : Matrix (Fin N) (Fin N) R) (\u03c0_r \u03c0_c : Equiv.Perm (Fin N)) (v : Fin N \u2192 R) (e : Fin N \u2243 Fin 1 \u2295 (Fin 4 \u00d7 Fin L)) (h00 : R) (L_orig : Matrix (Fin 4 \u00d7 Fin L) (Fin 1) R) (D : Fin L \u2192 Matrix (Fin 4) (Fin 4) R) (R_chart : Matrix (Fin 1 \u2295 (Fin 4 \u00d7 Fin L)) (Fin 1 \u2295 (Fin 4 \u00d7 Fin L)) R) (hA : A = Matrix.of fun i j => v j * (Matrix.fromBlocks (Matrix.of ![![h00]]) 0 L_orig (Matrix.blockDiagonal D) * R_chart) (e (\u03c0_r i)) (e (\u03c0_c j))) : A.det = ((Equiv.Perm.sign \u03c0_r : \u2124) : R) * ((Equiv.Perm.sign \u03c0_c : \u2124) : R) * (\u220f j : Fin N, v j) * h00 * (\u220f p : Fin L, (D p).det) * R_chart.det",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "gram4_slice_block_det_exact",
       "qualified_name": "PaperProofs.HyperplaneIncidence.gram4_slice_block_det_exact",
       "file": "PaperProofs/HyperplaneIncidence.lean",
-      "line": 1281,
+      "line": 1284,
       "signature": "theorem gram4_slice_block_det_exact {R : Type*} [CommRing R] (m : R) (q : \u211a) : (Matrix.of (fun i j : Fin 4 => if i = j then 4 * m else -m)).det = 125 * m ^ 4 \u2227 (Matrix.of (fun i j : Fin 4 => q * ((if i = j then (1 : \u211a) else 0) - (1 / 5 : \u211a)))).det = q ^ 4 / 5",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "aa10322ab9cbb3be47b9da315b431ab8451e28940784e6984556153db7bee18f"
+      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
     },
     {
       "name": "prunedRadixStageAdds_eq_closed_form",
       "qualified_name": "PaperProofs.Sub225Complexity.prunedRadixStageAdds_eq_closed_form",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 51,
+      "line": 55,
       "signature": "theorem prunedRadixStageAdds_eq_closed_form (d : \u2115) : prunedRadixStageAdds d = prunedRadixAddsPerVec d",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "prunedRadixAdds_concrete_values",
       "qualified_name": "PaperProofs.Sub225Complexity.prunedRadixAdds_concrete_values",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 99,
+      "line": 103,
       "signature": "theorem prunedRadixAdds_concrete_values : prunedRadixAddsPerVec 1 = 4 \u2227 prunedRadixAddsPerVec 2 = 104 \u2227 prunedRadixAddsPerVec 3 = 2604 \u2227 prunedRadixAddsPerVec 4 = 25104",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "prunedRadixAddsPerVec_le_unpruned",
       "qualified_name": "PaperProofs.Sub225Complexity.prunedRadixAddsPerVec_le_unpruned",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 107,
+      "line": 111,
       "signature": "theorem prunedRadixAddsPerVec_le_unpruned (d : \u2115) : prunedRadixAddsPerVec d \u2264 20 * d * orderN d",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "hybridPrunedTotalOps_le_hybridTotalOps",
       "qualified_name": "PaperProofs.Sub225Complexity.hybridPrunedTotalOps_le_hybridTotalOps",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 129,
+      "line": 133,
       "signature": "theorem hybridPrunedTotalOps_le_hybridTotalOps (d k e : \u2115) : hybridPrunedTotalOps d k e \u2264 hybridTotalOps d k e",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sparse_radix5_butterfly_branch_zero",
       "qualified_name": "PaperProofs.Sub225Complexity.sparse_radix5_butterfly_branch_zero",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 153,
+      "line": 157,
       "signature": "theorem sparse_radix5_butterfly_branch_zero {R : Type*} [AddCommGroup R] (v : ZMod 5 \u2192 R) : radix5Butterfly (fun r => sparseSlot5 (v r)) 0 = sparseSlot5 (\u2211 r : ZMod 5, v r)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sparse_radix5_butterfly_branch_unit",
       "qualified_name": "PaperProofs.Sub225Complexity.sparse_radix5_butterfly_branch_unit",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 168,
+      "line": 172,
       "signature": "theorem sparse_radix5_butterfly_branch_unit {R : Type*} [AddCommGroup R] (v : ZMod 5 \u2192 R) (a : (ZMod 5)\u02e3) : radix5Butterfly (fun r => sparseSlot5 (v r)) (a : ZMod 5) = fun t => v (((a\u207b\u00b9 : (ZMod 5)\u02e3) : ZMod 5) * t)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sub225_muls_d3_1tap",
       "qualified_name": "PaperProofs.Sub225Complexity.sub225_muls_d3_1tap",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 197,
+      "line": 201,
       "signature": "theorem sub225_muls_d3_1tap : (hybridMuls 3 1 0) ^ 4 < (orderN 3) ^ 9 \u2227 (3 * 125 ^ 2) ^ 4 < 125 ^ 9",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sub225_muls_d4_4tap",
       "qualified_name": "PaperProofs.Sub225Complexity.sub225_muls_d4_4tap",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 205,
+      "line": 209,
       "signature": "theorem sub225_muls_d4_4tap : (pureIncidenceMuls 4 4) ^ 4 < (orderN 4) ^ 9 \u2227 (hybridMuls 4 1 1) ^ 4 < (orderN 4) ^ 9 \u2227 (4 * 625 ^ 2) ^ 4 < 625 ^ 9",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sub225_half_gate_bound_d5_1tap",
       "qualified_name": "PaperProofs.Sub225Complexity.sub225_half_gate_bound_d5_1tap",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 213,
+      "line": 217,
       "signature": "theorem sub225_half_gate_bound_d5_1tap : (2 * hybridMuls 5 1 0) ^ 4 < (orderN 5) ^ 9",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sub225_half_gate_bound_d6_4tap",
       "qualified_name": "PaperProofs.Sub225Complexity.sub225_half_gate_bound_d6_4tap",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 221,
+      "line": 225,
       "signature": "theorem sub225_half_gate_bound_d6_4tap : (2 * (4 * (orderN 6) ^ 2)) ^ 4 < (orderN 6) ^ 9 \u2227 (2 * hybridMuls 6 1 1) ^ 4 < (orderN 6) ^ 9",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sub225_total_ops_d14_pruned_and_d15_unpruned",
       "qualified_name": "PaperProofs.Sub225Complexity.sub225_total_ops_d14_pruned_and_d15_unpruned",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 230,
+      "line": 234,
       "signature": "theorem sub225_total_ops_d14_pruned_and_d15_unpruned : (hybridPrunedTotalOps 14 1 1) ^ 4 < (orderN 14) ^ 9 \u2227 (hybridTotalOps 15 1 1) ^ 4 < (orderN 15) ^ 9",
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "affine_pow_four_eventually_lt_five_pow",
       "qualified_name": "PaperProofs.Sub225Complexity.affine_pow_four_eventually_lt_five_pow",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 263,
+      "line": 267,
       "signature": "theorem affine_pow_four_eventually_lt_five_pow (A B : \u2115) : \u2203 d\u2080 : \u2115, \u2200 d \u2265 d\u2080, (A * d + B) ^ 4 < 5 ^ d",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "hybrid_total_ops_eventually_below_n225",
       "qualified_name": "PaperProofs.Sub225Complexity.hybrid_total_ops_eventually_below_n225",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 300,
+      "line": 304,
       "signature": "theorem hybrid_total_ops_eventually_below_n225 (k e : \u2115) : \u2203 d\u2080 : \u2115, \u2200 d \u2265 d\u2080, (hybridTotalOps d k e) ^ 4 < (orderN d) ^ 9 \u2227 (hybridPrunedTotalOps d k e) ^ 4 < (orderN d) ^ 9",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "hybrid_muls_eventually_below_half_n225",
       "qualified_name": "PaperProofs.Sub225Complexity.hybrid_muls_eventually_below_half_n225",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 334,
+      "line": 338,
       "signature": "theorem hybrid_muls_eventually_below_half_n225 (k e : \u2115) : \u2203 d\u2080 : \u2115, \u2200 d \u2265 d\u2080, (2 * hybridMuls d k e) ^ 4 < (orderN d) ^ 9",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "hybrid_total_ops_eventually_below_half_n225",
       "qualified_name": "PaperProofs.Sub225Complexity.hybrid_total_ops_eventually_below_half_n225",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 364,
+      "line": 368,
       "signature": "theorem hybrid_total_ops_eventually_below_half_n225 (k e : \u2115) : \u2203 d\u2080 : \u2115, \u2200 d \u2265 d\u2080, (2 * hybridTotalOps d k e) ^ 4 < (orderN d) ^ 9 \u2227 (2 * hybridPrunedTotalOps d k e) ^ 4 < (orderN d) ^ 9",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "paddedOrder5_bounds",
       "qualified_name": "PaperProofs.Sub225Complexity.paddedOrder5_bounds",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 406,
+      "line": 410,
       "signature": "theorem paddedOrder5_bounds {n : \u2115} (hn : 2 \u2264 n) : n \u2264 paddedOrder5 n \u2227 paddedOrder5 n < 5 * n",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "zeroPadded_matmul_extract_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.zeroPadded_matmul_extract_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 433,
+      "line": 437,
       "signature": "theorem zeroPadded_matmul_extract_exact {R : Type*} [Semiring R] {m n p M K P : \u2115} (hm : m \u2264 M) (hn : n \u2264 K) (hp : p \u2264 P) (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin n) (Fin p) R) (i : Fin m) (j : Fin p) : (zeroPadMatrix M K A * zeroPadMatrix K P B) \u27e8i.val, Nat.lt_of_lt_of_le i.isLt hm\u27e9 \u27e8j.val, Nat.lt_of_lt_of_le j.isLt hp\u27e9 = (A * B) i j",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "paddedOrder5_ktap_muls_lt",
       "qualified_name": "PaperProofs.Sub225Complexity.paddedOrder5_ktap_muls_lt",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 470,
+      "line": 474,
       "signature": "theorem paddedOrder5_ktap_muls_lt {n k : \u2115} (hn : 2 \u2264 n) : k * (paddedOrder5 n) ^ 2 \u2264 25 * k * n ^ 2 \u2227 (0 < k \u2192 k * (paddedOrder5 n) ^ 2 < 25 * k * n ^ 2)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "two_sided_continued_product_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.two_sided_continued_product_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 491,
+      "line": 495,
       "signature": "theorem two_sided_continued_product_exact {R : Type*} [CommRing R] {N r s : \u2115} (A B : Matrix (Fin N) (Fin N) R) (U V : Matrix (Fin N) (Fin r) R) (S T : Matrix (Fin N) (Fin s) R) : (A + U * V.transpose) * (B + S * T.transpose) = A * B + U * (V.transpose * B) + (A * S + U * (V.transpose * S)) * T.transpose",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "inner_frame_shear_product_invariant",
       "qualified_name": "PaperProofs.Sub225Complexity.inner_frame_shear_product_invariant",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 502,
+      "line": 506,
       "signature": "theorem inner_frame_shear_product_invariant {R : Type*} [CommRing R] {N : \u2115} (A B E E_inv : Matrix (Fin N) (Fin N) R) (hE : E_inv * E = 1) : (A * E_inv) * (E * B) = A * B",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "sheared_two_sided_continued_product_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.sheared_two_sided_continued_product_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 512,
+      "line": 516,
       "signature": "theorem sheared_two_sided_continued_product_exact {R : Type*} [CommRing R] {N r s : \u2115} (A B E E_inv A\u2080 B\u2080 : Matrix (Fin N) (Fin N) R) (U V : Matrix (Fin N) (Fin r) R) (S T : Matrix (Fin N) (Fin s) R) (hE : E_inv * E = 1) (hA\u2080 : A\u2080 = A * E_inv) (hB\u2080 : B\u2080 = E * B) : (A\u2080 + U * V.transpose) * (B\u2080 + S * T.transpose) = A * B + U * (V.transpose * B\u2080) + (A\u2080 * S + U * (V.transpose * S)) * T.transpose",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "continued_product_update_muls_closed_form",
       "qualified_name": "PaperProofs.Sub225Complexity.continued_product_update_muls_closed_form",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 535,
+      "line": 539,
       "signature": "theorem continued_product_update_muls_closed_form (N r s : \u2115) : (r * N ^ 2 + r * N ^ 2 + r * N ^ 2) + (s * N ^ 2 + s * N ^ 2 + s * N ^ 2) + (r * s * N + r * s * N) = continuedUpdateMuls N r s",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "continued_product_update_eventually_below_half_n225",
       "qualified_name": "PaperProofs.Sub225Complexity.continued_product_update_eventually_below_half_n225",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 545,
+      "line": 549,
       "signature": "theorem continued_product_update_eventually_below_half_n225 (r s : \u2115) : \u2203 N\u2080 : \u2115, \u2200 N \u2265 N\u2080, (2 * continuedUpdateMuls N r s) ^ 4 < N ^ 9",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "portGraphOrder_eq",
       "qualified_name": "PaperProofs.Sub225Complexity.portGraphOrder_eq",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 583,
+      "line": 587,
       "signature": "theorem portGraphOrder_eq (n : \u2115) : portGraphOrder n = n ^ 2 + n * (n - 1) \u2227 portGraphEdges n \u2264 3 * portGraphOrder n",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "portGraph_sparse_edges_vs_dense",
       "qualified_name": "PaperProofs.Sub225Complexity.portGraph_sparse_edges_vs_dense",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 601,
+      "line": 605,
       "signature": "theorem portGraph_sparse_edges_vs_dense : (\u2200 n : \u2115, 5 * n ^ 2 - 4 * n \u2264 3 * portGraphOrder n) \u2227 (\u2200 n \u2265 3, portGraphEdges n < (portGraphOrder n) ^ 2) \u2227 (\u2200 n \u2265 14, 250 * (3 * portGraphOrder n) < 2 * (portGraphOrder n) ^ 2) \u2227 (\u2200 n \u2265 20, 250 * (3 * portGraphOrder n) < (portGraphOrder n) ^ 2) \u2227 portGraphOrder 32 = 2016 \u2227 portGraphEdges 32 = 4992 \u2227 portGraphOrder 64 = 8128 \u2227 portGraphEdges 64 = 20224",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "woodbury_port_background_solve_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.woodbury_port_background_solve_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 652,
+      "line": 656,
       "signature": "theorem woodbury_port_background_solve_exact {R : Type*} [CommRing R] {N r : \u2115} (E : Matrix (Fin N) (Fin N) R) (U V R_resp : Matrix (Fin N) (Fin r) R) (b z : Fin N \u2192 R) (w : Fin r \u2192 R) (hz : E.mulVec z = b) (hR : E * R_resp = U) (hw : (1 + V.transpose * R_resp).mulVec w = V.transpose.mulVec z) : (E + U * V.transpose).mulVec (z - R_resp.mulVec w) = b",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "bidiag_connector_recurrence_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.bidiag_connector_recurrence_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 672,
+      "line": 676,
       "signature": "theorem bidiag_connector_recurrence_exact {R : Type*} [CommRing R] (m : \u2115) (c h c_left c_right ratio rinv t : \u2115 \u2192 R) (a : R) (hc0 : c 0 = 0) (hc_rec : \u2200 k < m, c (k + 1) = ratio k * c k + rinv k * t k) (hh_rec : \u2200 k < m, h (k + 1) = ratio k * h k) (h_elim : \u2200 k < m, c_left k + c_right k * ratio k = 0) (h_rinv : \u2200 k < m, c_right k * rinv k = 1) : h 0 * a + c 0 = h 0 * a \u2227 \u2200 k < m, c_left k * (h k * a + c k) + c_right k * (h (k + 1) * a + c (k + 1)) = t k",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "unitShear2_unimodular_and_fullRankDiff",
       "qualified_name": "PaperProofs.Sub225Complexity.unitShear2_unimodular_and_fullRankDiff",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 709,
+      "line": 713,
       "signature": "theorem unitShear2_unimodular_and_fullRankDiff {R : Type*} [CommRing R] : (0 : Fin 2) \u2260 1 \u2227 unitShearBlock2 (R := R) = unitShear 0 1 * unitShear 1 0 \u2227 (unitShearBlock2 (R := R)).det = 1 \u2227 (unitShearBlock2 (R := R) - 1).det = -1 \u2227 IsUnit (unitShearBlock2 (R := R)).det \u2227 IsUnit (unitShearBlock2 (R := R) - 1).det",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "unitShear3_unimodular_and_fullRankDiff",
       "qualified_name": "PaperProofs.Sub225Complexity.unitShear3_unimodular_and_fullRankDiff",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 740,
+      "line": 744,
       "signature": "theorem unitShear3_unimodular_and_fullRankDiff {R : Type*} [CommRing R] : (0 : Fin 3) \u2260 2 \u2227 (2 : Fin 3) \u2260 0 \u2227 (1 : Fin 3) \u2260 2 \u2227 (0 : Fin 3) \u2260 1 \u2227 unitShearBlock3 (R := R) = unitShear 0 2 * unitShear 2 0 * unitShear 1 2 * unitShear 0 1 \u2227 (unitShearBlock3 (R := R)).det = 1 \u2227 (unitShearBlock3 (R := R) - 1).det = 1 \u2227 IsUnit (unitShearBlock3 (R := R)).det \u2227 IsUnit (unitShearBlock3 (R := R) - 1).det",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "every_dim_ge_two_two_three_block_decomp",
       "qualified_name": "PaperProofs.Sub225Complexity.every_dim_ge_two_two_three_block_decomp",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 773,
+      "line": 777,
       "signature": "theorem every_dim_ge_two_two_three_block_decomp (N : \u2115) (hN : 2 \u2264 N) : \u2203 a b : \u2115, N = 2 * a + 3 * b \u2227 a + 2 * b \u2264 N \u2227 3 * (2 * a + 4 * b) \u2264 4 * N",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "unimodular_shear_perturbation_det_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.unimodular_shear_perturbation_det_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 792,
+      "line": 796,
       "signature": "theorem unimodular_shear_perturbation_det_exact {R : Type*} [CommRing R] {N : \u2115} (A B E E_inv : Matrix (Fin N) (Fin N) R) (hE : E_inv * E = 1) (hdetDiff : IsUnit (E - 1).det) : E * B - B = (E - 1) * B \u2227 A * E_inv - A = -(A * E_inv * (E - 1)) \u2227 (E * B - B).det = (E - 1).det * B.det \u2227 (IsUnit (E * B - B).det \u2194 IsUnit B.det) \u2227 (IsUnit (A * E_inv - A).det \u2194 IsUnit A.det)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "continued_product_r1_refresh0_below_n225_d4",
       "qualified_name": "PaperProofs.Sub225Complexity.continued_product_r1_refresh0_below_n225_d4",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 844,
+      "line": 848,
       "signature": "theorem continued_product_r1_refresh0_below_n225_d4 : continuedUpdateNoRefreshMuls 625 1 1 = 1563750 \u2227 4 * 625 ^ 2 + 2 * 625 = 1563750 \u2227 (4 * 625 ^ 2 + 2 * 625) ^ 4 < 625 ^ 9 \u2227 (4 * 257 ^ 2) ^ 4 < 257 ^ 9 \u2227 257 ^ 9 \u2264 (4 * 257 ^ 2 + 2 * 257) ^ 4 \u2227 (4 * 258 ^ 2 + 2 * 258) ^ 4 < 258 ^ 9 \u2227 \u2200 N \u2265 258, (continuedUpdateNoRefreshMuls N 1 1) ^ 4 < N ^ 9",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "continued_product_r1_refresh1_below_n225_d5",
       "qualified_name": "PaperProofs.Sub225Complexity.continued_product_r1_refresh1_below_n225_d5",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 876,
+      "line": 880,
       "signature": "theorem continued_product_r1_refresh1_below_n225_d5 : continuedProductUpdateMuls 3125 1 1 = 58600000 \u2227 (continuedProductUpdateMuls 3125 1 1) ^ 4 < 3125 ^ 9 \u2227 1297 ^ 9 \u2264 (continuedProductUpdateMuls 1297 1 1) ^ 4 \u2227 (continuedProductUpdateMuls 1298 1 1) ^ 4 < 1298 ^ 9 \u2227 (\u2200 N \u2265 1298, (continuedProductUpdateMuls N 1 1) ^ 4 < N ^ 9) \u2227 20737 ^ 9 \u2264 (2 * continuedProductUpdateMuls 20737 1 1) ^ 4 \u2227 (\u2200 N \u2265 20738, (2 * continuedProductUpdateMuls N 1 1) ^ 4 < N ^ 9)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "continued_product_r1_refresh0_below_half_n225_d6",
       "qualified_name": "PaperProofs.Sub225Complexity.continued_product_r1_refresh0_below_half_n225_d6",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 928,
+      "line": 932,
       "signature": "theorem continued_product_r1_refresh0_below_half_n225_d6 : continuedUpdateNoRefreshMuls 15625 1 1 = 976593750 \u2227 (2 * (4 * 15625 ^ 2 + 2 * 15625)) ^ 4 < 15625 ^ 9 \u2227 4097 ^ 9 \u2264 (2 * (4 * 4097 ^ 2 + 2 * 4097)) ^ 4 \u2227 (2 * (4 * 4098 ^ 2 + 2 * 4098)) ^ 4 < 4098 ^ 9 \u2227 \u2200 N \u2265 4098, (2 * continuedUpdateNoRefreshMuls N 1 1) ^ 4 < N ^ 9",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "blockTiled_arbitraryColCompletion_matmul_extract_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.blockTiled_arbitraryColCompletion_matmul_extract_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1018,
+      "line": 1036,
       "signature": "theorem blockTiled_arbitraryColCompletion_matmul_extract_exact {R : Type*} [Semiring R] {m n p K qm qn qp : \u2115} (hK : 0 < K) (hm : m \u2264 qm * K) (hn : n \u2264 qn * K) (hp : p \u2264 qp * K) (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin n) (Fin p) R) (A_pad : Matrix (Fin (qm * K)) (Fin (qn * K)) R) (B_pad : Matrix (Fin (qn * K)) (Fin (qp * K)) R) (hA : \u2200 (i : Fin m) (k : Fin n) (hi : i.1 < qm * K) (hk : k.1 < qn * K), A_pad \u27e8i.1, hi\u27e9 \u27e8k.1, hk\u27e9 = A i k) (hB : \u2200 (k : Fin (qn * K)) (j : Fin (qp * K)), B_pad k j = if h : k.1 < n \u2227 j.1 < p then B \u27e8k.1, h.1\u27e9 \u27e8j.1, h.2\u27e9 else 0) (i : Fin m) (j : Fin p) : (\u2211 t : Fin qn, extractSubTile K A_pad (tileIdx hK hm i) t * extractSubTile K B_pad t (tileIdx hK hp j)) (tileLocal hK i) (tileLocal hK j) = (A * B) i j",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "refreshed_factor_continued_product_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.refreshed_factor_continued_product_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1104,
+      "line": 1122,
       "signature": "theorem refreshed_factor_continued_product_exact {R : Type*} [CommRing R] {m k n r s : Type*} [Fintype k] [Fintype r] [Fintype s] (A0 : Matrix m k R) (U : Matrix m r R) (V : Matrix k r R) (B0 : Matrix k n R) (S : Matrix k s R) (T : Matrix n s R) : let Z := V.transpose * B0 let A' := A0 + U * V.transpose A0 * B0 + U * Z + (A' * S) * T.transpose = (A0 + U * V.transpose) * (B0 + S * T.transpose)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "refreshed_factor_quarter_power_rank_below_half_n225",
       "qualified_name": "PaperProofs.Sub225Complexity.refreshed_factor_quarter_power_rank_below_half_n225",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1147,
+      "line": 1165,
       "signature": "theorem refreshed_factor_quarter_power_rank_below_half_n225 (N Q sumCombinedRanks : \u2115) (hN : 1 \u2264 N) (hQ : 9 ^ 4 * N ^ 3 \u2264 Q ^ 4) (hRank : (8 * sumCombinedRanks) ^ 4 \u2264 Q ^ 4 * N) : (2 * refreshedFactorTotalMuls N sumCombinedRanks) ^ 4 < Q ^ 4 * N ^ 9",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "projectivePrefix_intermediate_formula",
       "qualified_name": "PaperProofs.Sub225Complexity.projectivePrefix_intermediate_formula",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1220,
+      "line": 1238,
       "signature": "theorem projectivePrefix_intermediate_formula (s : \u2115) : 4 * projectivePrefixIntermediate s + 21 * 5 ^ s = 20 * s * 5 ^ s + 21",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "projectivePrefix_forward_formula",
       "qualified_name": "PaperProofs.Sub225Complexity.projectivePrefix_forward_formula",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1236,
+      "line": 1254,
       "signature": "theorem projectivePrefix_forward_formula (s : \u2115) : 4 * projectivePrefixForward s + 25 * 5 ^ (s + 1) = 20 * (s + 1) * 5 ^ (s + 1) + 41",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "projectivePrefix_concrete_counts",
       "qualified_name": "PaperProofs.Sub225Complexity.projectivePrefix_concrete_counts",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1250,
+      "line": 1268,
       "signature": "theorem projectivePrefix_concrete_counts : projectivePrefixForward 0 = 4 \u2227 projectivePrefixForward 1 = 104 \u2227 projectivePrefixForward 2 = 1104 \u2227 projectivePrefixForward 3 = 8604 \u2227 projectivePrefixForward 4 = 58604 \u2227 projectivePrefixForward 5 = 371104 \u2227 15625 * (projectivePrefixForward 5 + 7 * 15625) = 7507484375",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "projectivePrefix_residue_lookup_exact",
       "qualified_name": "PaperProofs.Sub225Complexity.projectivePrefix_residue_lookup_exact",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1263,
+      "line": 1281,
       "signature": "theorem projectivePrefix_residue_lookup_exact : \u2200 c r t a : Fin 5, c.val \u2260 0 \u2192 ((c.val * a.val + r.val) % 5 = t.val \u2194 a.val = (projectivePrefixInv5 c * (t.val + 5 - r.val)) % 5)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "projectivePrefix_fourTap_crossings",
       "qualified_name": "PaperProofs.Sub225Complexity.projectivePrefix_fourTap_crossings",
       "file": "PaperProofs/Sub225Complexity.lean",
-      "line": 1275,
+      "line": 1293,
       "signature": "theorem projectivePrefix_fourTap_crossings : (5 ^ 9) ^ 9 \u2264 (projectivePrefixFourTapOps 8) ^ 4 \u2227 (projectivePrefixFourTapOps 9) ^ 4 < (5 ^ 10) ^ 9 \u2227 (5 ^ 11) ^ 9 \u2264 (2 * projectivePrefixFourTapOps 10) ^ 4 \u2227 (2 * projectivePrefixFourTapOps 11) ^ 4 < (5 ^ 12) ^ 9",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b2f9c5ea6e5b9703634a8868c1403b47bd6d859ffdb2f480a8f15fc9f398e741"
+      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
     },
     {
       "name": "applyAdd_eq_zsmul",
       "qualified_name": "PaperProofs.SharedTernaryHorner.Trit.applyAdd_eq_zsmul",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 42,
+      "line": 48,
       "signature": "theorem applyAdd_eq_zsmul {R : Type*} [AddCommGroup R] (t : Trit) (x : R) : t.applyAdd x = t.toInt \u2022 x",
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "applyAdd_eq_intCast_mul",
       "qualified_name": "PaperProofs.SharedTernaryHorner.Trit.applyAdd_eq_intCast_mul",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 46,
+      "line": 52,
       "signature": "theorem applyAdd_eq_intCast_mul {R : Type*} [CommRing R] (t : Trit) (x : R) : t.applyAdd x = (t.toInt : R) * x",
       "axioms": [
         "propext"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "applyAdd_eq_mul",
       "qualified_name": "PaperProofs.SharedTernaryHorner.Trit.applyAdd_eq_mul",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 50,
+      "line": 56,
       "signature": "theorem applyAdd_eq_mul (t : Trit) (x : \u2124) : t.applyAdd x = t.toInt * x",
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "nafStep_spec",
       "qualified_name": "PaperProofs.SharedTernaryHorner.nafStep_spec",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 67,
+      "line": 73,
       "signature": "theorem nafStep_spec (n : \u2124) : (nafStep n).1.toInt + 2 * (nafStep n).2 = n",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "nafStep_next_even",
       "qualified_name": "PaperProofs.SharedTernaryHorner.nafStep_next_even",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 72,
+      "line": 78,
       "signature": "theorem nafStep_next_even (n : \u2124) (hne : (nafStep n).1 \u2260 .zero) : (nafStep n).2 % 2 = 0",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "nafStep_bound",
       "qualified_name": "PaperProofs.SharedTernaryHorner.nafStep_bound",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 80,
+      "line": 86,
       "signature": "theorem nafStep_bound {P n : \u2124} (hlo : -(2 * P) \u2264 n) (hhi : n \u2264 2 * P) : -P \u2264 (nafStep n).2 \u2227 (nafStep n).2 \u2264 P",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "nafStep_unit_zero",
       "qualified_name": "PaperProofs.SharedTernaryHorner.nafStep_unit_zero",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 85,
+      "line": 91,
       "signature": "theorem nafStep_unit_zero {n : \u2124} (hlo : -1 \u2264 n) (hhi : n \u2264 1) : (nafStep n).2 = 0",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
-    },
-    {
-      "name": "length_nafRecodeAux",
-      "qualified_name": "PaperProofs.SharedTernaryHorner.length_nafRecodeAux",
-      "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 102,
-      "signature": "@[simp] theorem length_nafRecodeAux (steps : \u2115) (n : \u2124) : (nafRecodeAux steps n).length = steps",
-      "axioms": [
-        "propext"
-      ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
-    },
-    {
-      "name": "length_nafRecode",
-      "qualified_name": "PaperProofs.SharedTernaryHorner.length_nafRecode",
-      "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 108,
-      "signature": "@[simp] theorem length_nafRecode (fuel : \u2115) (n : \u2124) : (nafRecode fuel n).length = fuel + 1",
-      "axioms": [
-        "propext"
-      ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
-    },
-    {
-      "name": "nafEval_cons",
-      "qualified_name": "PaperProofs.SharedTernaryHorner.nafEval_cons",
-      "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 120,
-      "signature": "theorem nafEval_cons (t : Trit) (ts : List Trit) : nafEval (t :: ts) = t.toInt + 2 * nafEval ts",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+    },
+    {
+      "name": "length_nafRecodeAux",
+      "qualified_name": "PaperProofs.SharedTernaryHorner.length_nafRecodeAux",
+      "file": "PaperProofs/SharedTernaryHorner.lean",
+      "line": 108,
+      "signature": "@[simp] theorem length_nafRecodeAux (steps : \u2115) (n : \u2124) : (nafRecodeAux steps n).length = steps",
+      "axioms": [
+        "propext"
+      ],
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+    },
+    {
+      "name": "length_nafRecode",
+      "qualified_name": "PaperProofs.SharedTernaryHorner.length_nafRecode",
+      "file": "PaperProofs/SharedTernaryHorner.lean",
+      "line": 114,
+      "signature": "@[simp] theorem length_nafRecode (fuel : \u2115) (n : \u2124) : (nafRecode fuel n).length = fuel + 1",
+      "axioms": [
+        "propext"
+      ],
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+    },
+    {
+      "name": "nafEval_cons",
+      "qualified_name": "PaperProofs.SharedTernaryHorner.nafEval_cons",
+      "file": "PaperProofs/SharedTernaryHorner.lean",
+      "line": 126,
+      "signature": "theorem nafEval_cons (t : Trit) (ts : List Trit) : nafEval (t :: ts) = t.toInt + 2 * nafEval ts",
+      "axioms": [
+        "propext"
+      ],
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "nafEval_recode_exact",
       "qualified_name": "PaperProofs.SharedTernaryHorner.nafEval_recode_exact",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 149,
+      "line": 155,
       "signature": "theorem nafEval_recode_exact (fuel : \u2115) (n : \u2124) (hbound : n.natAbs < 2 ^ fuel) : nafEval (nafRecode fuel n) = n",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "naf_nonadjacent",
       "qualified_name": "PaperProofs.SharedTernaryHorner.naf_nonadjacent",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 183,
+      "line": 189,
       "signature": "theorem naf_nonadjacent (fuel : \u2115) (n : \u2124) : IsNonAdjacent (nafRecode fuel n)",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "nafRecode_unique",
       "qualified_name": "PaperProofs.SharedTernaryHorner.nafRecode_unique",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 237,
+      "line": 243,
       "signature": "theorem nafRecode_unique (fuel : \u2115) (n : \u2124) (ts : List Trit) (hlen : ts.length = fuel + 1) (hna : IsNonAdjacent ts) (heval : nafEval ts = n) : ts = nafRecode fuel n",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "t4Code_bounds",
       "qualified_name": "PaperProofs.SharedTernaryHorner.t4Code_bounds",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 250,
+      "line": 256,
       "signature": "theorem t4Code_bounds (t0 t1 t2 t3 : Trit) : -40 \u2264 t4Code t0 t1 t2 t3 \u2227 t4Code t0 t1 t2 t3 \u2264 40",
       "axioms": [],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "t4Code_injective",
       "qualified_name": "PaperProofs.SharedTernaryHorner.t4Code_injective",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 254,
+      "line": 260,
       "signature": "theorem t4Code_injective : Function.Injective (fun t : Trit \u00d7 Trit \u00d7 Trit \u00d7 Trit => t4Code t.1 t.2.1 t.2.2.1 t.2.2.2)",
       "axioms": [],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "lookupT4_eq_four_applyAdd",
       "qualified_name": "PaperProofs.SharedTernaryHorner.lookupT4_eq_four_applyAdd",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 291,
+      "line": 297,
       "signature": "theorem lookupT4_eq_four_applyAdd {R : Type*} [AddCommGroup R] (v0 v1 v2 v3 : R) (t0 t1 t2 t3 : Trit) : lookupT4 (buildT4Table v0 v1 v2 v3) (t4Code t0 t1 t2 t3) = t0.applyAdd v0 + t1.applyAdd v1 + t2.applyAdd v2 + t3.applyAdd v3",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "lookupT4_eq_four_sum",
       "qualified_name": "PaperProofs.SharedTernaryHorner.lookupT4_eq_four_sum",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 302,
+      "line": 308,
       "signature": "theorem lookupT4_eq_four_sum {R : Type*} [CommRing R] (v0 v1 v2 v3 : R) (t0 t1 t2 t3 : Trit) : lookupT4 (buildT4Table v0 v1 v2 v3) (t4Code t0 t1 t2 t3) = (t0.toInt : R) * v0 + (t1.toInt : R) * v1 + (t2.toInt : R) * v2 + (t3.toInt : R) * v3",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "hornerFoldTopDown_eq_sum",
       "qualified_name": "PaperProofs.SharedTernaryHorner.hornerFoldTopDown_eq_sum",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 376,
+      "line": 384,
       "signature": "theorem hornerFoldTopDown_eq_sum {R : Type*} [CommRing R] (planeSum : \u2115 \u2192 R) (k : \u2115) (acc : R) : hornerFoldTopDown planeSum k acc = (2 : R) ^ k * acc + \u2211 p \u2208 Finset.range k, (2 : R) ^ p * planeSum p",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "hornerT4MatMul_exact",
       "qualified_name": "PaperProofs.SharedTernaryHorner.hornerT4MatMul_exact",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 424,
+      "line": 432,
       "signature": "theorem hornerT4MatMul_exact {R : Type*} [CommRing R] {m B n : \u2115} (fuel : \u2115) (W : Matrix (Fin m) (Fin (4 * B)) \u2124) (hW : \u2200 i k, (W i k).natAbs < 2 ^ fuel) (X : Matrix (Fin (4 * B)) (Fin n) R) (i : Fin m) (j : Fin n) : hornerT4MatMul (compileT4Plan fuel W) X i j = (W.map (Int.cast : \u2124 \u2192 R) * X) i j",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "t5Code_bounds",
       "qualified_name": "PaperProofs.SharedTernaryHorner.t5Code_bounds",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 490,
+      "line": 498,
       "signature": "theorem t5Code_bounds (t0 t1 t2 t3 t4 : Trit) : -121 \u2264 t5Code t0 t1 t2 t3 t4 \u2227 t5Code t0 t1 t2 t3 t4 \u2264 121",
       "axioms": [],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "t5Code_injective",
       "qualified_name": "PaperProofs.SharedTernaryHorner.t5Code_injective",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 494,
+      "line": 502,
       "signature": "theorem t5Code_injective : Function.Injective (fun t : Trit \u00d7 Trit \u00d7 Trit \u00d7 Trit \u00d7 Trit => t5Code t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2)",
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "lookupT5_eq_five_sum",
       "qualified_name": "PaperProofs.SharedTernaryHorner.lookupT5_eq_five_sum",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 567,
+      "line": 575,
       "signature": "theorem lookupT5_eq_five_sum {R : Type*} [AddCommGroup R] (v0 v1 v2 v3 v4 : R) (t0 t1 t2 t3 t4 : Trit) : lookupT5 (buildT5Table v0 v1 v2 v3 v4) (t5Code t0 t1 t2 t3 t4) = t0.applyAdd v0 + t1.applyAdd v1 + t2.applyAdd v2 + t3.applyAdd v3 + t4.applyAdd v4",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "lookupT5_eq_five_ring_sum",
       "qualified_name": "PaperProofs.SharedTernaryHorner.lookupT5_eq_five_ring_sum",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 588,
+      "line": 596,
       "signature": "theorem lookupT5_eq_five_ring_sum {R : Type*} [CommRing R] (v0 v1 v2 v3 v4 : R) (t0 t1 t2 t3 t4 : Trit) : lookupT5 (buildT5Table v0 v1 v2 v3 v4) (t5Code t0 t1 t2 t3 t4) = (t0.toInt : R) * v0 + (t1.toInt : R) * v1 + (t2.toInt : R) * v2 + (t3.toInt : R) * v3 + (t4.toInt : R) * v4",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "hornerT5MatMul_exact",
       "qualified_name": "PaperProofs.SharedTernaryHorner.hornerT5MatMul_exact",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 659,
+      "line": 669,
       "signature": "theorem hornerT5MatMul_exact {R : Type*} [CommRing R] {m B n : \u2115} (fuel : \u2115) (W : Matrix (Fin m) (Fin (5 * B)) \u2124) (hW : \u2200 i k, (W i k).natAbs < 2 ^ fuel) (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n) : hornerT5MatMul (compileT5Plan fuel W) X i j = (W.map (Int.cast : \u2124 \u2192 R) * X) i j",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "bf16_odd_mantissas_naf_stats",
       "qualified_name": "PaperProofs.SharedTernaryHorner.bf16_odd_mantissas_naf_stats",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 735,
+      "line": 745,
       "signature": "theorem bf16_odd_mantissas_naf_stats : (\u2200 k \u2208 Finset.range 128, (nafRecode 9 (Int.ofNat (2 * k + 1))).countP (fun t => t != Trit.zero) \u2264 5) \u2227 (\u2211 k \u2208 Finset.range 128, (nafRecode 9 (Int.ofNat (2 * k + 1))).countP (fun t => t != Trit.zero)) = 441",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "hornerT4Affine_exact",
       "qualified_name": "PaperProofs.SharedTernaryHorner.hornerT4Affine_exact",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 803,
+      "line": 813,
       "signature": "theorem hornerT4Affine_exact {R : Type*} [CommRing R] {m B n : \u2115} (fuel : \u2115) (W : Matrix (Fin m) (Fin (4 * B)) \u2124) (b : Fin m \u2192 \u2124) (hW : \u2200 i k, (W i k).natAbs < 2 ^ fuel) (hb : \u2200 i, (b i).natAbs < 2 ^ fuel) (X : Matrix (Fin (4 * B)) (Fin n) R) (i : Fin m) (j : Fin n) : hornerT4Affine (compileT4AffinePlan fuel W b) X i j = (W.map (Int.cast : \u2124 \u2192 R) * X) i j + (b i : R)",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "hornerT4ResidualAccum_exact",
       "qualified_name": "PaperProofs.SharedTernaryHorner.hornerT4ResidualAccum_exact",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 873,
+      "line": 883,
       "signature": "theorem hornerT4ResidualAccum_exact {R : Type*} [CommRing R] {m n : \u2115} (L : \u2115) (B : Fin L \u2192 \u2115) (fuel : Fin L \u2192 \u2115) (R0 : Matrix (Fin m) (Fin n) R) (W : (\u2113 : Fin L) \u2192 Matrix (Fin m) (Fin (4 * B \u2113)) \u2124) (b : (\u2113 : Fin L) \u2192 Fin m \u2192 \u2124) (hW : \u2200 (\u2113 : Fin L) i k, (W \u2113 i k).natAbs < 2 ^ fuel \u2113) (hb : \u2200 (\u2113 : Fin L) i, (b \u2113 i).natAbs < 2 ^ fuel \u2113) (X : (\u2113 : Fin L) \u2192 Matrix (Fin (4 * B \u2113)) (Fin n) R) (i : Fin m) (j : Fin n) : hornerT4ResidualAccum L B R0 (fun \u2113 => compileT4AffinePlan (fuel \u2113) (W \u2113) (b \u2113)) X i j = R0 i j + \u2211 \u2113 : Fin L, (((W \u2113).map (Int.cast : \u2124 \u2192 R) * X \u2113) i j + (b \u2113 i : R))",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     },
     {
       "name": "hornerT5Subpanel_exact",
       "qualified_name": "PaperProofs.SharedTernaryHorner.hornerT5Subpanel_exact",
       "file": "PaperProofs/SharedTernaryHorner.lean",
-      "line": 988,
+      "line": 1011,
       "signature": "theorem hornerT5Subpanel_exact {R : Type*} [CommRing R] {m S B n : \u2115} (fuel : \u2115) (W : Matrix (Fin m) (Fin (S * (5 * B))) \u2124) (hW : \u2200 i k, (W i k).natAbs < 2 ^ fuel) (X : Matrix (Fin (S * (5 * B))) (Fin n) R) (i : Fin m) (j : Fin n) : hornerT5SubpanelMatMul (fuel + 1) (compileT5SubpanelPlans fuel W) X i j = (W.map (Int.cast : \u2124 \u2192 R) * X) i j",
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "48b50dfe1cc8dabf8edbd611ed08a67534379b990b0c05fa93cfc858b34aa04c"
+      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
     }
   ]
 }

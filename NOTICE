@@ -1,0 +1,12 @@
+================================================================================
+RELEASE LICENSING NOTICES
+================================================================================
+
+1. Original Software, Hardware RTL, and Lean 4 Formal Proofs (`code/`, `lean/`, root Lake/Palomar files):
+   Copyright (c) 2026 Shiva Meucci
+   Licensed under the MIT License (see root `LICENSE`).
+
+2. Companion Manuscript Text and Provenance Manifest (`manuscript/`, `AI_DISCLOSURE_AND_PROVENANCE.md`):
+   Copyright (c) 2026 Shiva Meucci
+   Licensed under the Creative Commons Attribution 4.0 International License
+   (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/

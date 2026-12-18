@@ -1,3 +1,5 @@
+module
+
 /-
 Root import module for the formal verification suite accompanying Paper 2:
   *Breaking N^2.25 Beyond Indeterminate Circuits: Exact O(N^2 log N) Incidence Kernels,
@@ -41,7 +43,7 @@ Modules (113 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MI
      subpanel partitioned `CSD-Horner-T5` (`hornerT5Subpanel_exact`) evaluators proved equal
      to the exact ring matrix and affine residual expressions over `[CommRing R]`.
 -/
-import PaperProofs.CartesianGridBoundary
-import PaperProofs.HyperplaneIncidence
-import PaperProofs.Sub225Complexity
-import PaperProofs.SharedTernaryHorner
+public import PaperProofs.CartesianGridBoundary
+public import PaperProofs.HyperplaneIncidence
+public import PaperProofs.Sub225Complexity
+public import PaperProofs.SharedTernaryHorner

@@ -34,6 +34,7 @@ except ModuleNotFoundError:  # pragma: no cover
 
 
 LEAN_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = LEAN_DIR.parent if (LEAN_DIR.parent / "lakefile.toml").exists() else LEAN_DIR
 VERIFY_SCRIPT_PATH = Path(__file__).resolve()
 RECEIPT_PATH = LEAN_DIR / "lean_verification_receipt.json"
 
@@ -64,7 +65,7 @@ def find_lake_executable() -> str:
 def query_tool_versions(lake_exe: str) -> tuple[str, str]:
     lake_proc = subprocess.run(
         [lake_exe, "--version"],
-        cwd=str(LEAN_DIR),
+        cwd=str(PROJECT_ROOT),
         text=True,
         capture_output=True,
         encoding="utf-8",
@@ -72,7 +73,7 @@ def query_tool_versions(lake_exe: str) -> tuple[str, str]:
     )
     lean_proc = subprocess.run(
         [lake_exe, "env", "lean", "--version"],
-        cwd=str(LEAN_DIR),
+        cwd=str(PROJECT_ROOT),
         text=True,
         capture_output=True,
         encoding="utf-8",
@@ -167,14 +168,14 @@ def scan_source_integrity(files: list[Path]) -> dict[str, Any]:
             for bad_kw in ("sorry", "admit", "native_decide"):
                 for m in re.finditer(rf"\b{bad_kw}\b", no_comments):
                     violations.append({
-                        "file": path.relative_to(LEAN_DIR).as_posix(),
+                        "file": path.relative_to(PROJECT_ROOT).as_posix(),
                         "line": text[: m.start()].count("\n") + 1,
                         "kind": f"prohibited_keyword_{bad_kw}",
                         "match": bad_kw,
                     })
             for m in re.finditer(r"^\s*axiom\s+", no_comments, flags=re.MULTILINE):
                 violations.append({
-                    "file": path.relative_to(LEAN_DIR).as_posix(),
+                    "file": path.relative_to(PROJECT_ROOT).as_posix(),
                     "line": text[: m.start()].count("\n") + 1,
                     "kind": "custom_axiom_declaration",
                     "match": "axiom",
@@ -182,7 +183,7 @@ def scan_source_integrity(files: list[Path]) -> dict[str, Any]:
 
     return {
         "passed": len(violations) == 0,
-        "files_scanned": [f.relative_to(LEAN_DIR).as_posix() for f in files],
+        "files_scanned": [f.relative_to(PROJECT_ROOT).as_posix() for f in files],
         "violations": violations,
     }
 
@@ -342,14 +343,14 @@ def extract_public_theorems(lean_path: Path) -> list[dict[str, Any]]:
 
 
 def run_axiom_audit(lake_exe: str, theorems: list[dict[str, Any]]) -> dict[str, list[str]]:
-    driver_lines = ["import PaperProofs", ""]
+    driver_lines = ["module", "", "public import PaperProofs", ""]
     for thm in theorems:
         driver_lines.append(f"#print axioms {thm['qualified_name']}")
     driver_src = "\n".join(driver_lines) + "\n"
 
     proc = subprocess.run(
         [lake_exe, "env", "lean", "--stdin"],
-        cwd=str(LEAN_DIR),
+        cwd=str(PROJECT_ROOT),
         input=driver_src,
         text=True,
         capture_output=True,
@@ -382,9 +383,9 @@ def main() -> int:
 
     tracked_files = [
         VERIFY_SCRIPT_PATH,
-        LEAN_DIR / "lean-toolchain",
-        LEAN_DIR / "lakefile.toml",
-        LEAN_DIR / "lake-manifest.json",
+        PROJECT_ROOT / "lean-toolchain",
+        PROJECT_ROOT / "lakefile.toml",
+        PROJECT_ROOT / "lake-manifest.json",
         LEAN_DIR / "PaperProofs.lean",
         *[path for _, path in MODULES],
     ]
@@ -399,8 +400,8 @@ def main() -> int:
         return 1
 
     # 2. Check exact commit pin alignment between lakefile.toml and lake-manifest.json
-    lakefile_url, lakefile_rev = parse_lakefile_mathlib_pin(LEAN_DIR / "lakefile.toml")
-    manifest = json.loads((LEAN_DIR / "lake-manifest.json").read_text(encoding="utf-8"))
+    lakefile_url, lakefile_rev = parse_lakefile_mathlib_pin(PROJECT_ROOT / "lakefile.toml")
+    manifest = json.loads((PROJECT_ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
     mathlib_entry = next((p for p in manifest.get("packages", []) if p.get("name") == "mathlib"), {})
     manifest_url = str(mathlib_entry.get("url", ""))
     manifest_rev = str(mathlib_entry.get("rev", ""))
@@ -424,8 +425,8 @@ def main() -> int:
 
     # 4. Full `lake build`
     build_proc = subprocess.run(
-        [lake_exe, "build"],
-        cwd=str(LEAN_DIR),
+        [lake_exe, "build", "PaperProofs"],
+        cwd=str(PROJECT_ROOT),
         text=True,
         capture_output=True,
         encoding="utf-8",
@@ -442,7 +443,7 @@ def main() -> int:
     # 5. Extract theorems & run `#print axioms` audit
     all_theorems: list[dict[str, Any]] = []
     file_hashes = {
-        f.relative_to(LEAN_DIR).as_posix(): sha256_file(f)
+        (f.relative_to(LEAN_DIR).as_posix() if f.is_relative_to(LEAN_DIR) else f.relative_to(PROJECT_ROOT).as_posix()): sha256_file(f)
         for f in tracked_files
     }
     for _, mod_path in MODULES:
@@ -467,7 +468,7 @@ def main() -> int:
         return 1
 
     # 6. Write receipt JSON
-    toolchain = (LEAN_DIR / "lean-toolchain").read_text(encoding="utf-8").strip()
+    toolchain = (PROJECT_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
     verify_script_sha256 = sha256_file(VERIFY_SCRIPT_PATH)
 
     receipt = {

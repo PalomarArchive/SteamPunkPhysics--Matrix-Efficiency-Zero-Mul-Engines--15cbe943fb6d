@@ -1,24 +1,3 @@
-================================================================================
-RELEASE LICENSING NOTICES
-================================================================================
-
-This release archive (`paper2_arxiv_matrix_breakthrough/`) contains 100% original
-software, hardware RTL, Lean 4 formal proofs, and manuscript text distributed
-under the following licenses:
-
-1. Original Software, Hardware RTL, and Lean 4 Formal Proofs (`code/`, `lean/`):
-   Copyright (c) 2026 Shiva Meucci
-   Licensed under the MIT License (full text in Section I below).
-
-2. Manuscript Text and Provenance Manifest (`manuscript/`, `AI_DISCLOSURE_AND_PROVENANCE.md`):
-   Copyright (c) 2026 Shiva Meucci
-   Licensed under the Creative Commons Attribution 4.0 International License
-   (CC-BY-4.0; summary notice and canonical URL in Section II below).
-
-================================================================================
-SECTION I: MIT LICENSE (ORIGINAL CODE, RTL, AND FORMAL PROOFS)
-================================================================================
-
 MIT License
 
 Copyright (c) 2026 Shiva Meucci
@@ -40,16 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-================================================================================
-SECTION II: CREATIVE COMMONS ATTRIBUTION 4.0 INTERNATIONAL (MANUSCRIPT TEXT)
-================================================================================
-
-Copyright (c) 2026 Shiva Meucci
-
-The manuscript files in `manuscript/` and `AI_DISCLOSURE_AND_PROVENANCE.md` are
-licensed under the Creative Commons Attribution 4.0 International License
-(CC BY 4.0). To view a copy of this license, visit:
-
-    https://creativecommons.org/licenses/by/4.0/
-    https://creativecommons.org/licenses/by/4.0/legalcode

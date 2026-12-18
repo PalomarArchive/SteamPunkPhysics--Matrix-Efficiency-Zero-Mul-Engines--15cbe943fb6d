@@ -1,10 +1,14 @@
+module
+
 /-
 Formal verification of the Sub-`N^(9/4) = N^2.25` Algebraic Complexity Crossing Theorems
 for the four-term hybrid affine-hyperplane incidence matrix multiplication family over `(ZMod 5)^d`.
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace PaperProofs.Sub225Complexity
 
@@ -991,8 +995,14 @@ private def tileFlatEquiv (q K : ℕ) (hK : 0 < K) : Fin q × Fin K ≃ Fin (q *
   right_inv := fun idx => Fin.ext (div_mul_add_mod_eq idx.val K)
 
 /-- Outer tile index `⌊i / K⌋ : Fin q_r` of global index `i : Fin r` when `r ≤ q_r * K` and `0 < K`. -/
-def tileIdx {r q_r K : ℕ} (hK : 0 < K) (hr : r ≤ q_r * K) (i : Fin r) : Fin q_r :=
-  ⟨i.val / K, div_lt_tile_count hK (Nat.lt_of_lt_of_le i.isLt hr)⟩
+def tileIdx {r q_r K : ℕ} (_hK : 0 < K) (hr : r ≤ q_r * K) (i : Fin r) : Fin q_r :=
+  ⟨i.val / K, by
+    have hx : i.val < q_r * K := Nat.lt_of_lt_of_le i.isLt hr
+    by_contra hge
+    have hq : q_r ≤ i.val / K := Nat.le_of_not_lt hge
+    have hmul : q_r * K ≤ (i.val / K) * K := Nat.mul_le_mul_right K hq
+    have hle : (i.val / K) * K ≤ i.val := Nat.div_mul_le_self i.val K
+    omega⟩
 
 /-- Intra-tile local offset `i % K : Fin K` of global index `i : Fin r` when `0 < K`. -/
 def tileLocal {r K : ℕ} (hK : 0 < K) (i : Fin r) : Fin K :=
@@ -1003,8 +1013,16 @@ def extractSubTile {R : Type*} {q_r q_c : ℕ} (K : ℕ)
     (M_pad : Matrix (Fin (q_r * K)) (Fin (q_c * K)) R)
     (b_r : Fin q_r) (b_c : Fin q_c) : Matrix (Fin K) (Fin K) R :=
   Matrix.of fun u v =>
-    M_pad ⟨b_r.val * K + u.val, tile_flat_lt b_r.isLt u.isLt⟩
-          ⟨b_c.val * K + v.val, tile_flat_lt b_c.isLt v.isLt⟩
+    M_pad ⟨b_r.val * K + u.val, by
+            have h1 : b_r.val + 1 ≤ q_r := b_r.isLt
+            calc b_r.val * K + u.val < b_r.val * K + K := Nat.add_lt_add_left u.isLt (b_r.val * K)
+              _ = (b_r.val + 1) * K := by ring
+              _ ≤ q_r * K := Nat.mul_le_mul_right K h1⟩
+          ⟨b_c.val * K + v.val, by
+            have h1 : b_c.val + 1 ≤ q_c := b_c.isLt
+            calc b_c.val * K + v.val < b_c.val * K + K := Nat.add_lt_add_left v.isLt (b_c.val * K)
+              _ = (b_c.val + 1) * K := by ring
+              _ ≤ q_c * K := Nat.mul_le_mul_right K h1⟩
 
 /-- **Block-Tiled Matrix Multiplication Extraction Under Arbitrary Padded-Column Completion of `A`
 (`blockTiled_arbitraryColCompletion_matmul_extract_exact`):**
@@ -1280,3 +1298,5 @@ theorem projectivePrefix_fourTap_crossings :
   decide
 
 end PaperProofs.Sub225Complexity
+
+end

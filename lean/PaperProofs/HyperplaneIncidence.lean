@@ -1,20 +1,24 @@
+module
+
 /-
 Formal verification of the finite projective hyperplane-incidence algebra over `(ZMod 5)^d`
 and the exact four-term hybrid affine-incidence matrix multiplication identity.
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Units
-import Mathlib.Data.Finset.Max
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.Tactic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Units
+public import Mathlib.Data.Finset.Max
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace PaperProofs.HyperplaneIncidence
 
 open scoped BigOperators
 
-instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+instance factPrime5 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- Ambient finite vector space `(ZMod 5)^d`. -/
 abbrev Vec5 (d : ℕ) := Fin d → ZMod 5
@@ -529,9 +533,8 @@ theorem jointProjMap_surjective_of_linearIndependent {d k : ℕ} {p : Fin k → 
   have hret_pr : ret (p r) = ⟨p r, hmem⟩ := by
     have h1 := LinearMap.congr_fun hret ⟨p r, hmem⟩
     simpa using h1
-  have hb_pr : (⟨p r, hmem⟩ : W) = b r := by
-    apply Subtype.ext
-    exact (Module.Basis.span_apply hp r).symm
+  have hb_pr : (⟨p r, hmem⟩ : W) = b r :=
+    (Module.Basis.span_apply hp r).symm
   dsimp [f, fW]
   rw [hret_pr, hb_pr]
   simp [Module.Basis.repr_self, Finsupp.single_apply]
@@ -926,7 +929,7 @@ theorem affineLine_five_point_mode_denoises_exact {R : Type*} [AddCommGroup R] [
     have hpert' := hpert val (by simpa [hw0] using hval)
     rw [hw0] at hpert'
     rw [hfeq val, hfeq (w x)]
-    exact hpert'
+    simpa [hw0] using hpert'
   refine ⟨hmode, ?_⟩
   intro m_line hml
   exact hml.unique hmode
@@ -1292,3 +1295,5 @@ theorem gram4_slice_block_det_exact {R : Type*} [CommRing R] (m : R) (q : ℚ) :
   ring
 
 end PaperProofs.HyperplaneIncidence
+
+end

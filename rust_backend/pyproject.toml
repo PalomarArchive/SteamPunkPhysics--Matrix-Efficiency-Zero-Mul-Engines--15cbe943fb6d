@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zero-mul-bf16"
+version = "0.2.0"
+description = "Drop-in zero-multiplier exact IEEE-754 BF16 and INT8 linear algebra backend (Multi-Core Rust AVX2 + NVIDIA SM 7.0+ CUDA PTX)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["torch>=2.0"]
+
+[project.optional-dependencies]
+hf = ["transformers>=4.36", "safetensors>=0.4"]
+
+[project.scripts]
+zero-mul-bf16 = "zero_mul_bf16:_cli_main"

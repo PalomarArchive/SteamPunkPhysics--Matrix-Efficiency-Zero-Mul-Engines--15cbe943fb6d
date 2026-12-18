@@ -1,0 +1,571 @@
+{
+  "format": "paper2.rtl_synthesis_receipt.v1",
+  "generated_utc": "2026-12-13T02:35:17.123474+00:00",
+  "toolchain": {
+    "iverilog_version": "Icarus Verilog version 12.0 (stable) ()",
+    "vvp_version": "Icarus Verilog runtime version 12.0 (stable) ()",
+    "yosys_version": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)"
+  },
+  "source_sha256": {
+    "resident_plan_tile.sv": "c50c2c64c72e06933486dd17da36896bb2c69dea1ef7ad32b9b1b01d90a00828",
+    "t4_horner_tile.sv": "d955c50857533cc2195684bea057d028e09984ecc9b0847d208529138dde2637",
+    "bf16_round_exact.sv": "088c8af60a708dc9c6e5ce9e4b6cba4a9664345bfaaaa1ef15d7f205cd7dcaa6",
+    "tb_resident_plan_tile.sv": "76daa2613af47c845528291c298594795b959ad0dc3f10ccfbcec2e089aad37c",
+    "tb_t4_horner_tile.sv": "794612a5750f70cf09ee914edc04500cc8cf4609fae3ee7bec73e7460b426ecc",
+    "verify_rtl.py": "9eb8cf36bb482dcc0d111ef1909484e11b2fa21db5ac852d34fbbecce0f2a8c2"
+  },
+  "iverilog_simulation_summary": {
+    "configurations_tested": 3,
+    "total_assertions_passed": 145,
+    "total_assertions_failed": 0,
+    "zero_stall_adjacent_odd_bin_verified": true,
+    "bf16_rne_ties_subnormal_inf_verified": true,
+    "runs": [
+      {
+        "config_label": "fast64_tile",
+        "parameters": {
+          "SRC_W": 64,
+          "ACC_W": 64,
+          "SCALE_W": 10,
+          "ADDR_W": 14
+        },
+        "compiler_warnings": "tb_resident_plan_tile.sv:44: warning: @* is sensitive to all 32 words in array 'sram_mem'.",
+        "assertions_passed": 48,
+        "assertions_failed": 0,
+        "status": "PASS"
+      },
+      {
+        "config_label": "default_fast128_tile",
+        "parameters": {
+          "SRC_W": 64,
+          "ACC_W": 128,
+          "SCALE_W": 10,
+          "ADDR_W": 14
+        },
+        "compiler_warnings": "tb_resident_plan_tile.sv:44: warning: @* is sensitive to all 32 words in array 'sram_mem'.",
+        "assertions_passed": 48,
+        "assertions_failed": 0,
+        "status": "PASS"
+      },
+      {
+        "config_label": "full576_arch_tile",
+        "parameters": {
+          "SRC_W": 576,
+          "ACC_W": 576,
+          "SCALE_W": 10,
+          "ADDR_W": 14
+        },
+        "compiler_warnings": "tb_resident_plan_tile.sv:44: warning: @* is sensitive to all 32 words in array 'sram_mem'.",
+        "assertions_passed": 49,
+        "assertions_failed": 0,
+        "status": "PASS"
+      }
+    ]
+  },
+  "t4_horner_tile_iverilog_simulation_summary": {
+    "configurations_tested": 3,
+    "total_assertions_passed": 132,
+    "total_assertions_failed": 0,
+    "zero_stall_horner_plane_fold_verified": true,
+    "zero_bubble_row_transition_verified": true,
+    "backpressure_stall_invariance_verified": true,
+    "runs": [
+      {
+        "config_label": "t4_horner_fast64",
+        "parameters": {
+          "ACC_WIDTH": 64
+        },
+        "compiler_warnings": "",
+        "assertions_passed": 44,
+        "assertions_failed": 0,
+        "status": "PASS"
+      },
+      {
+        "config_label": "t4_horner_fast128",
+        "parameters": {
+          "ACC_WIDTH": 128
+        },
+        "compiler_warnings": "",
+        "assertions_passed": 44,
+        "assertions_failed": 0,
+        "status": "PASS"
+      },
+      {
+        "config_label": "t4_horner_full576",
+        "parameters": {
+          "ACC_WIDTH": 576
+        },
+        "compiler_warnings": "",
+        "assertions_passed": 44,
+        "assertions_failed": 0,
+        "status": "PASS"
+      }
+    ]
+  },
+  "combined_iverilog_simulation_summary": {
+    "configurations_tested": 6,
+    "total_assertions_passed": 277,
+    "total_assertions_failed": 0
+  },
+  "yosys_synthesis_targets": {
+    "resident_tile_fast64": {
+      "source_file": "resident_plan_tile.sv",
+      "top_module": "ResidentBinStreamTile",
+      "parameters": {
+        "SRC_W": 64,
+        "ACC_W": 64,
+        "SCALE_W": 10,
+        "ADDR_W": 14
+      },
+      "generic_synthesis": {
+        "total_cells": 6083,
+        "total_wires": 5633,
+        "total_wire_bits": 6414,
+        "multiplier_cells": 0,
+        "memory_cells": 0,
+        "cells_by_type": {
+          "$_ANDNOT_": 1650,
+          "$_AND_": 51,
+          "$_DFF_P_": 4,
+          "$_MUX_": 638,
+          "$_NAND_": 94,
+          "$_NOR_": 465,
+          "$_NOT_": 426,
+          "$_ORNOT_": 212,
+          "$_OR_": 1243,
+          "$_SDFFE_PP0P_": 348,
+          "$_XNOR_": 134,
+          "$_XOR_": 818
+        }
+      },
+      "xilinx_xc7_synthesis": {
+        "total_cells": 2323,
+        "total_wires": 1009,
+        "total_wire_bits": 4191,
+        "DSP48E1": 0,
+        "RAMB18E1": 0,
+        "RAMB36E1": 0,
+        "lut_total": 1492,
+        "lut_breakdown": {
+          "LUT2": 307,
+          "LUT3": 494,
+          "LUT4": 292,
+          "LUT5": 159,
+          "LUT6": 240
+        },
+        "ff_total": 353,
+        "ff_breakdown": {
+          "FDRE": 353
+        },
+        "CARRY4": 131,
+        "MUXF7": 198,
+        "MUXF8": 78,
+        "cells_by_type": {
+          "CARRY4": 131,
+          "FDRE": 353,
+          "INV": 71,
+          "LUT2": 307,
+          "LUT3": 494,
+          "LUT4": 292,
+          "LUT5": 159,
+          "LUT6": 240,
+          "MUXF7": 198,
+          "MUXF8": 78
+        }
+      }
+    },
+    "resident_tile_default_fast128": {
+      "source_file": "resident_plan_tile.sv",
+      "top_module": "ResidentBinStreamTile",
+      "parameters": {
+        "SRC_W": 64,
+        "ACC_W": 128,
+        "SCALE_W": 10,
+        "ADDR_W": 14
+      },
+      "generic_synthesis": {
+        "total_cells": 12060,
+        "total_wires": 11162,
+        "total_wire_bits": 12583,
+        "multiplier_cells": 0,
+        "memory_cells": 0,
+        "cells_by_type": {
+          "$_ANDNOT_": 3136,
+          "$_AND_": 103,
+          "$_DFF_P_": 4,
+          "$_MUX_": 1344,
+          "$_NAND_": 154,
+          "$_NOR_": 979,
+          "$_NOT_": 798,
+          "$_ORNOT_": 427,
+          "$_OR_": 2598,
+          "$_SDFFE_PP0P_": 668,
+          "$_XNOR_": 277,
+          "$_XOR_": 1572
+        }
+      },
+      "xilinx_xc7_synthesis": {
+        "total_cells": 4029,
+        "total_wires": 1267,
+        "total_wire_bits": 7354,
+        "DSP48E1": 0,
+        "RAMB18E1": 0,
+        "RAMB36E1": 0,
+        "lut_total": 2792,
+        "lut_breakdown": {
+          "LUT1": 10,
+          "LUT2": 756,
+          "LUT3": 486,
+          "LUT4": 772,
+          "LUT5": 455,
+          "LUT6": 313
+        },
+        "ff_total": 673,
+        "ff_breakdown": {
+          "FDRE": 673
+        },
+        "CARRY4": 259,
+        "MUXF7": 209,
+        "MUXF8": 27,
+        "cells_by_type": {
+          "CARRY4": 259,
+          "FDRE": 673,
+          "INV": 69,
+          "LUT1": 10,
+          "LUT2": 756,
+          "LUT3": 486,
+          "LUT4": 772,
+          "LUT5": 455,
+          "LUT6": 313,
+          "MUXF7": 209,
+          "MUXF8": 27
+        }
+      }
+    },
+    "resident_tile_full576": {
+      "source_file": "resident_plan_tile.sv",
+      "top_module": "ResidentBinStreamTile",
+      "parameters": {
+        "SRC_W": 576,
+        "ACC_W": 576,
+        "SCALE_W": 10,
+        "ADDR_W": 14
+      },
+      "generic_synthesis": {
+        "total_cells": 56082,
+        "total_wires": 52048,
+        "total_wire_bits": 58461,
+        "multiplier_cells": 0,
+        "memory_cells": 0,
+        "cells_by_type": {
+          "$_ANDNOT_": 13633,
+          "$_AND_": 334,
+          "$_DFF_P_": 4,
+          "$_MUX_": 7550,
+          "$_NAND_": 426,
+          "$_NOR_": 4929,
+          "$_NOT_": 3870,
+          "$_ORNOT_": 2138,
+          "$_OR_": 11658,
+          "$_SDFFE_PP0P_": 2908,
+          "$_XNOR_": 1031,
+          "$_XOR_": 7601
+        }
+      },
+      "xilinx_xc7_synthesis": {
+        "total_cells": 17283,
+        "total_wires": 4786,
+        "total_wire_bits": 33044,
+        "DSP48E1": 0,
+        "RAMB18E1": 0,
+        "RAMB36E1": 0,
+        "lut_total": 12003,
+        "lut_breakdown": {
+          "LUT1": 38,
+          "LUT2": 3759,
+          "LUT3": 1989,
+          "LUT4": 1923,
+          "LUT5": 824,
+          "LUT6": 3470
+        },
+        "ff_total": 2913,
+        "ff_breakdown": {
+          "FDRE": 2913
+        },
+        "CARRY4": 1155,
+        "MUXF7": 570,
+        "MUXF8": 59,
+        "cells_by_type": {
+          "CARRY4": 1155,
+          "FDRE": 2913,
+          "INV": 583,
+          "LUT1": 38,
+          "LUT2": 3759,
+          "LUT3": 1989,
+          "LUT4": 1923,
+          "LUT5": 824,
+          "LUT6": 3470,
+          "MUXF7": 570,
+          "MUXF8": 59
+        }
+      }
+    },
+    "t4_horner_tile_fast64": {
+      "source_file": "t4_horner_tile.sv",
+      "top_module": "t4_horner_tile",
+      "parameters": {
+        "ACC_WIDTH": 64
+      },
+      "generic_synthesis": {
+        "total_cells": 4452,
+        "total_wires": 4343,
+        "total_wire_bits": 4795,
+        "multiplier_cells": 0,
+        "memory_cells": 0,
+        "cells_by_type": {
+          "$_ANDNOT_": 1164,
+          "$_AND_": 89,
+          "$_MUX_": 638,
+          "$_NAND_": 82,
+          "$_NOR_": 129,
+          "$_NOT_": 389,
+          "$_ORNOT_": 95,
+          "$_OR_": 851,
+          "$_SDFFE_PP0P_": 129,
+          "$_XNOR_": 198,
+          "$_XOR_": 688
+        }
+      },
+      "xilinx_xc7_synthesis": {
+        "total_cells": 2112,
+        "total_wires": 958,
+        "total_wire_bits": 3789,
+        "DSP48E1": 0,
+        "RAMB18E1": 0,
+        "RAMB36E1": 0,
+        "lut_total": 1308,
+        "lut_breakdown": {
+          "LUT1": 15,
+          "LUT2": 180,
+          "LUT3": 377,
+          "LUT4": 338,
+          "LUT5": 84,
+          "LUT6": 314
+        },
+        "ff_total": 129,
+        "ff_breakdown": {
+          "FDRE": 129
+        },
+        "CARRY4": 96,
+        "MUXF7": 237,
+        "MUXF8": 86,
+        "cells_by_type": {
+          "CARRY4": 96,
+          "FDRE": 129,
+          "INV": 256,
+          "LUT1": 15,
+          "LUT2": 180,
+          "LUT3": 377,
+          "LUT4": 338,
+          "LUT5": 84,
+          "LUT6": 314,
+          "MUXF7": 237,
+          "MUXF8": 86
+        }
+      }
+    },
+    "t4_horner_tile_default_fast128": {
+      "source_file": "t4_horner_tile.sv",
+      "top_module": "t4_horner_tile",
+      "parameters": {
+        "ACC_WIDTH": 128
+      },
+      "generic_synthesis": {
+        "total_cells": 9170,
+        "total_wires": 8933,
+        "total_wire_bits": 9833,
+        "multiplier_cells": 0,
+        "memory_cells": 0,
+        "cells_by_type": {
+          "$_ANDNOT_": 2335,
+          "$_AND_": 175,
+          "$_MUX_": 1406,
+          "$_NAND_": 158,
+          "$_NOR_": 305,
+          "$_NOT_": 776,
+          "$_ORNOT_": 199,
+          "$_OR_": 1777,
+          "$_SDFFE_PP0P_": 257,
+          "$_XNOR_": 441,
+          "$_XOR_": 1341
+        }
+      },
+      "xilinx_xc7_synthesis": {
+        "total_cells": 3474,
+        "total_wires": 1088,
+        "total_wire_bits": 6777,
+        "DSP48E1": 0,
+        "RAMB18E1": 0,
+        "RAMB36E1": 0,
+        "lut_total": 2322,
+        "lut_breakdown": {
+          "LUT1": 8,
+          "LUT2": 446,
+          "LUT3": 291,
+          "LUT4": 829,
+          "LUT5": 73,
+          "LUT6": 675
+        },
+        "ff_total": 257,
+        "ff_breakdown": {
+          "FDRE": 257
+        },
+        "CARRY4": 192,
+        "MUXF7": 180,
+        "MUXF8": 11,
+        "cells_by_type": {
+          "CARRY4": 192,
+          "FDRE": 257,
+          "INV": 512,
+          "LUT1": 8,
+          "LUT2": 446,
+          "LUT3": 291,
+          "LUT4": 829,
+          "LUT5": 73,
+          "LUT6": 675,
+          "MUXF7": 180,
+          "MUXF8": 11
+        }
+      }
+    },
+    "t4_horner_tile_full576": {
+      "source_file": "t4_horner_tile.sv",
+      "top_module": "t4_horner_tile",
+      "parameters": {
+        "ACC_WIDTH": 576
+      },
+      "generic_synthesis": {
+        "total_cells": 42071,
+        "total_wires": 40938,
+        "total_wire_bits": 44974,
+        "multiplier_cells": 0,
+        "memory_cells": 0,
+        "cells_by_type": {
+          "$_ANDNOT_": 11004,
+          "$_AND_": 739,
+          "$_MUX_": 7550,
+          "$_NAND_": 716,
+          "$_NOR_": 1589,
+          "$_NOT_": 3691,
+          "$_ORNOT_": 520,
+          "$_OR_": 7055,
+          "$_SDFFE_PP0P_": 1153,
+          "$_XNOR_": 2085,
+          "$_XOR_": 5969
+        }
+      },
+      "xilinx_xc7_synthesis": {
+        "total_cells": 16558,
+        "total_wires": 5903,
+        "total_wire_bits": 34675,
+        "DSP48E1": 0,
+        "RAMB18E1": 0,
+        "RAMB36E1": 0,
+        "lut_total": 11121,
+        "lut_breakdown": {
+          "LUT1": 44,
+          "LUT2": 2704,
+          "LUT3": 844,
+          "LUT4": 2628,
+          "LUT5": 261,
+          "LUT6": 4640
+        },
+        "ff_total": 1153,
+        "ff_breakdown": {
+          "FDRE": 1153
+        },
+        "CARRY4": 864,
+        "MUXF7": 1014,
+        "MUXF8": 102,
+        "cells_by_type": {
+          "CARRY4": 864,
+          "FDRE": 1153,
+          "INV": 2304,
+          "LUT1": 44,
+          "LUT2": 2704,
+          "LUT3": 844,
+          "LUT4": 2628,
+          "LUT5": 261,
+          "LUT6": 4640,
+          "MUXF7": 1014,
+          "MUXF8": 102
+        }
+      }
+    },
+    "bf16_round_exact_w550": {
+      "source_file": "bf16_round_exact.sv",
+      "top_module": "bf16_round_exact",
+      "parameters": {
+        "W": 550
+      },
+      "generic_synthesis": {
+        "total_cells": 13655,
+        "total_wires": 13645,
+        "total_wire_bits": 14789,
+        "multiplier_cells": 0,
+        "memory_cells": 0,
+        "cells_by_type": {
+          "$_ANDNOT_": 1670,
+          "$_AND_": 11,
+          "$_MUX_": 5025,
+          "$_NAND_": 25,
+          "$_NOR_": 188,
+          "$_NOT_": 919,
+          "$_ORNOT_": 35,
+          "$_OR_": 5203,
+          "$_XNOR_": 15,
+          "$_XOR_": 564
+        }
+      },
+      "xilinx_xc7_synthesis": {
+        "total_cells": 13463,
+        "total_wires": 9003,
+        "total_wire_bits": 22068,
+        "DSP48E1": 0,
+        "RAMB18E1": 0,
+        "RAMB36E1": 0,
+        "lut_total": 7820,
+        "lut_breakdown": {
+          "LUT1": 1163,
+          "LUT2": 1083,
+          "LUT3": 1836,
+          "LUT4": 1137,
+          "LUT5": 250,
+          "LUT6": 2351
+        },
+        "ff_total": 0,
+        "ff_breakdown": {},
+        "CARRY4": 148,
+        "MUXF7": 3378,
+        "MUXF8": 1559,
+        "cells_by_type": {
+          "CARRY4": 148,
+          "INV": 558,
+          "LUT1": 1163,
+          "LUT2": 1083,
+          "LUT3": 1836,
+          "LUT4": 1137,
+          "LUT5": 250,
+          "LUT6": 2351,
+          "MUXF7": 3378,
+          "MUXF8": 1559
+        }
+      }
+    }
+  },
+  "zero_dsp_zero_bram_invariants": {
+    "all_targets_zero_dsp48e1": true,
+    "all_targets_zero_ramb18e1": true,
+    "all_targets_zero_ramb36e1": true
+  }
+}

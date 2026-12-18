@@ -1,0 +1,18 @@
+{
+    "format":  "matrix_minimal.build.v3",
+    "compiler_banner":  "Microsoft (R) C/C++ Optimizing Compiler Version 19.50.35728 for x64",
+    "command_line_flags":  "/nologo /O2 /MT /LD /std:c11 /W4 /WX",
+    "flags":  [
+                  "/O2",
+                  "/MT",
+                  "/LD",
+                  "/std:c11",
+                  "/W4",
+                  "/WX"
+              ],
+    "source_sha256":  "51668a560367980966631f003bc4d69e54de1e19a8175c928a882ad17f0670ca",
+    "header_sha256":  "cfaf4bd6ebc597975ed819be0fe877286eb8a36c114412191f501df17d545b6e",
+    "binary_sha256":  "e79d1ea9e2768ce9f4c9e6637e205f912dbf6e69180e973c977e82bccc3cbce7",
+    "built_utc":  "2026-12-17T18:31:26.4148591Z",
+    "exit_code":  0
+}

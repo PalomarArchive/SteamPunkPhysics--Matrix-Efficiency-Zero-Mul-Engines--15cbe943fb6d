@@ -1,0 +1,294 @@
+{
+  "format": "cloud_sapphire_rapids_4way_qwen_and_components_receipt.v1",
+  "cloud_environment": {
+    "os": "Linux",
+    "kernel": "6.8.0-1077-gcp",
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8481C CPU @ 2.70GHz",
+    "vcpus": 8,
+    "benchmark_threads": 8,
+    "python_version": "3.10.12",
+    "pytorch_version": "2.14.1+cpu",
+    "transformers_version": "4.48.1",
+    "peak_process_hwm_gb": 28.745
+  },
+  "part_a_compiled_drop_in_components": {
+    "rust_incidence_linear_engine1": [
+      {
+        "dimension": 5,
+        "order_n": 3125,
+        "drives_p": 256,
+        "dense_int64_bytes": 78125000,
+        "packed_plan_bytes": 162504,
+        "memory_compression_ratio": 480.76,
+        "counters": {
+          "multiplications": 3200000,
+          "additions": 50426624,
+          "divisions": 0,
+          "total_scalar_ops": 53626624
+        },
+        "rust_incidence_linear_median_ms": 6.46,
+        "stock_pytorch_fp64_median_ms": 20.126,
+        "stock_pytorch_fp32_median_ms": 9.918,
+        "speedup_vs_stock_pytorch_fp64": 3.12,
+        "speedup_vs_stock_pytorch_fp32": 1.54
+      },
+      {
+        "dimension": 6,
+        "order_n": 15625,
+        "drives_p": 256,
+        "dense_int64_bytes": 1953125000,
+        "packed_plan_bytes": 812504,
+        "memory_compression_ratio": 2403.83,
+        "counters": {
+          "multiplications": 16000000,
+          "additions": 332026624,
+          "divisions": 0,
+          "total_scalar_ops": 348026624
+        },
+        "rust_incidence_linear_median_ms": 96.939,
+        "stock_pytorch_fp64_median_ms": 467.763,
+        "stock_pytorch_fp32_median_ms": 239.257,
+        "speedup_vs_stock_pytorch_fp64": 4.83,
+        "speedup_vs_stock_pytorch_fp32": 2.47
+      }
+    ],
+    "rust_zero_mul_t5_3x625x625_64drives": {
+      "general_multiplications": 0,
+      "exact_int64_mismatches": 0,
+      "packed_plan_bytes": 2836224,
+      "rust_t5_median_ms": 20.069,
+      "stock_pytorch_fp64_median_ms": 0.596,
+      "speedup_vs_stock_pytorch_fp64": 0.03,
+      "counters": {
+        "general_multiplications": 0,
+        "response_table_additions": 928000,
+        "within_plane_additions": 77803264,
+        "between_plane_additions": 600000,
+        "horner_shifts": 600000,
+        "sign_negations": 0,
+        "exact_divisions": 0,
+        "total_named_scalar_ops": 79931264,
+        "table_reads": 78523264,
+        "naf_nonzero_trits": 2492774,
+        "stored_block_codes": 1226926
+      }
+    }
+  },
+  "part_b_four_way_10question_end_to_end": {
+    "qwen2_5_1_5b": {
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "shared_prefix_tokens": 214,
+      "question_suffix_token_lengths": [
+        21,
+        25,
+        23,
+        23,
+        19,
+        23,
+        25,
+        24,
+        24,
+        25
+      ],
+      "max_new_tokens_per_question": 12,
+      "without_optimizer_stock_pytorch": {
+        "bf16": {
+          "process_rss_gb": 0.558,
+          "naive_10calls_seconds": 18.668,
+          "shared_owner_audit": {
+            "prefix_prep_seconds": 0.416,
+            "big_bite_10questions_cold_prefix_seconds": 2.652,
+            "big_bite_10questions_prepared_prefix_seconds": 2.155,
+            "serial_10questions_prepared_prefix_seconds": 15.551,
+            "big_bite_speedup_vs_serial_prepared_prefix": 7.218,
+            "batch1_vs_batch10_total_logits_compared": 1519360,
+            "batch1_vs_batch10_logit_ulp_mismatches": 1346211,
+            "batch1_vs_batch10_logit_mutated_pct": 88.604,
+            "batch1_vs_batch10_max_abs_logit_diff": 0.359375,
+            "questions_with_flipped_answers_batch1_vs_batch10": 0,
+            "total_generated_token_mismatches_out_of_160": 0,
+            "sample_answers_first_3": [
+              " Conventional floating-point matrix libraries change logits when batch size changes",
+              " There are 40 positive non-zero 4-column tern",
+              " The resident-plan BF16 engine executes zero general hardware multip"
+            ]
+          },
+          "sample_answers_first_3": [
+            " Conventional floating-point matrix libraries change logits when batch size changes",
+            " There are 40 positive non-zero 4-column tern",
+            " The resident-plan BF16 engine executes zero general hardware multip"
+          ]
+        },
+        "fp32": {
+          "process_rss_gb": 6.95,
+          "naive_10calls_seconds": 28.862,
+          "big_bite_10questions_prepared_prefix_seconds": 7.023
+        },
+        "fp64": {
+          "process_rss_gb": 13.432,
+          "naive_10calls_equiv_seconds": 55.994
+        }
+      },
+      "with_optimizer_zero_mul_t4_shared_owner": {
+        "general_multiplications": 0,
+        "linear_layers_patched": 197,
+        "bank_groups_created": 113,
+        "fused_3bank_groups": 28,
+        "fused_2bank_groups": 28,
+        "u16_slot_groups": 113,
+        "u32_slot_groups": 0,
+        "total_compiled_weights": 1543569408,
+        "raw_bf16_weight_bytes": 3087253504,
+        "packed_plan_bytes": 6803009224,
+        "compile_seconds": 18.922,
+        "process_rss_after_weight_eviction_gb": 10.982,
+        "naive_10calls_zero_mul_equiv_seconds": 572.367,
+        "shared_owner_audit": {
+          "prefix_prep_seconds": 50.3453,
+          "big_bite_10questions_cold_prefix_seconds": 146.632,
+          "big_bite_10questions_prepared_prefix_seconds": 96.173,
+          "serial_10questions_prepared_prefix_seconds": 130.521,
+          "big_bite_speedup_vs_serial_prepared_prefix": 1.357,
+          "batch1_vs_batch10_total_logits_compared": 1519360,
+          "batch1_vs_batch10_logit_ulp_mismatches": 0,
+          "batch1_vs_batch10_logit_mutated_pct": 0.0,
+          "batch1_vs_batch10_max_abs_logit_diff": 0.0,
+          "questions_with_flipped_answers_batch1_vs_batch10": 0,
+          "total_generated_token_mismatches_out_of_160": 0,
+          "sample_answers_first_3": [
+            " Conventional floating-point matrix libraries change logits when batch size changes",
+            " There are 40 positive non-zero 4-column tern",
+            " The resident-plan BF16 engine executes zero general hardware multip"
+          ]
+        },
+        "speedup_prepared_big_bite_vs_naive_zero_mul": 5.951,
+        "speedup_cold_big_bite_vs_naive_zero_mul": 3.903,
+        "speedup_prepared_big_bite_vs_stock_bf16_naive": 0.194,
+        "speedup_prepared_big_bite_vs_stock_fp32_naive": 0.3,
+        "speedup_cold_big_bite_vs_stock_fp32_naive": 0.197,
+        "speedup_prepared_big_bite_vs_stock_fp64_naive": 0.582,
+        "speedup_cold_big_bite_vs_stock_fp64_naive": 0.382
+      }
+    },
+    "qwen2_5_3b": {
+      "model_id": "Qwen/Qwen2.5-3B",
+      "shared_prefix_tokens": 214,
+      "question_suffix_token_lengths": [
+        21,
+        25,
+        23,
+        23,
+        19,
+        23,
+        25,
+        24,
+        24,
+        25
+      ],
+      "max_new_tokens_per_question": 12,
+      "without_optimizer_stock_pytorch": {
+        "bf16": {
+          "process_rss_gb": 2.803,
+          "naive_10calls_seconds": 33.602,
+          "shared_owner_audit": {
+            "prefix_prep_seconds": 0.8464,
+            "big_bite_10questions_cold_prefix_seconds": 4.815,
+            "big_bite_10questions_prepared_prefix_seconds": 3.993,
+            "serial_10questions_prepared_prefix_seconds": 27.494,
+            "big_bite_speedup_vs_serial_prepared_prefix": 6.886,
+            "batch1_vs_batch10_total_logits_compared": 1519360,
+            "batch1_vs_batch10_logit_ulp_mismatches": 1379421,
+            "batch1_vs_batch10_logit_mutated_pct": 90.79,
+            "batch1_vs_batch10_max_abs_logit_diff": 0.40625,
+            "questions_with_flipped_answers_batch1_vs_batch10": 2,
+            "total_generated_token_mismatches_out_of_160": 6,
+            "sample_answers_first_3": [
+              " Conventional floating-point matrix libraries change logits when batch size changes",
+              " There are 40 positive non-zero 4-column tern",
+              " The resident-plan BF16 engine executes zero general hardware multip"
+            ]
+          },
+          "sample_answers_first_3": [
+            " Conventional floating-point matrix libraries change logits when batch size changes",
+            " There are 40 positive non-zero 4-column tern",
+            " The resident-plan BF16 engine executes zero general hardware multip"
+          ]
+        },
+        "fp32": {
+          "process_rss_gb": 13.919,
+          "naive_10calls_seconds": 56.507,
+          "big_bite_10questions_prepared_prefix_seconds": 14.572
+        },
+        "fp64": {
+          "process_rss_gb": 26.543,
+          "naive_10calls_equiv_seconds": 110.271
+        }
+      },
+      "with_optimizer_zero_mul_t4_shared_owner": {
+        "general_multiplications": 0,
+        "linear_layers_patched": 253,
+        "bank_groups_created": 145,
+        "fused_3bank_groups": 36,
+        "fused_2bank_groups": 36,
+        "u16_slot_groups": 145,
+        "u32_slot_groups": 0,
+        "total_compiled_weights": 3085697024,
+        "raw_bf16_weight_bytes": 6171578368,
+        "packed_plan_bytes": 13674970808,
+        "compile_seconds": 37.469,
+        "process_rss_after_weight_eviction_gb": 21.667,
+        "naive_10calls_zero_mul_equiv_seconds": 1236.257,
+        "shared_owner_audit": {
+          "prefix_prep_seconds": 106.1345,
+          "big_bite_10questions_cold_prefix_seconds": 312.929,
+          "big_bite_10questions_prepared_prefix_seconds": 206.995,
+          "serial_10questions_prepared_prefix_seconds": 259.616,
+          "big_bite_speedup_vs_serial_prepared_prefix": 1.254,
+          "batch1_vs_batch10_total_logits_compared": 1519360,
+          "batch1_vs_batch10_logit_ulp_mismatches": 0,
+          "batch1_vs_batch10_logit_mutated_pct": 0.0,
+          "batch1_vs_batch10_max_abs_logit_diff": 0.0,
+          "questions_with_flipped_answers_batch1_vs_batch10": 0,
+          "total_generated_token_mismatches_out_of_160": 0,
+          "sample_answers_first_3": [
+            " Conventional floating-point matrix libraries change logits when batch size changes",
+            " There are 40 positive non-zero 4-column tern",
+            " The resident-plan BF16 engine executes zero general hardware multip"
+          ]
+        },
+        "speedup_prepared_big_bite_vs_naive_zero_mul": 5.972,
+        "speedup_cold_big_bite_vs_naive_zero_mul": 3.951,
+        "speedup_prepared_big_bite_vs_stock_bf16_naive": 0.162,
+        "speedup_prepared_big_bite_vs_stock_fp32_naive": 0.273,
+        "speedup_cold_big_bite_vs_stock_fp32_naive": 0.181,
+        "speedup_prepared_big_bite_vs_stock_fp64_naive": 0.533,
+        "speedup_cold_big_bite_vs_stock_fp64_naive": 0.352
+      }
+    }
+  },
+  "shipped_source_and_ptx_sha256": {
+    "Cargo.toml": "6406fb585a5d47898da8281b2d80e6f11185342b783c5100b130937ea1e4ff2d",
+    "Cargo.lock": "1c0689e557545c1dedbe05badca5bc9d9afd0266a157ba27952f93178fbbe0cc",
+    "src/lib.rs": "d6c91af9a4741b416f5233d6eb8b574e4b6bd6c62f3d5cf9b03922fb124d1982",
+    "src/t4_core.rs": "799a8b3030c05d9b5601dfc0ebd76ac6c85e9a108fb478275ef14e1486b8687c",
+    "src/cb12_core.rs": "94671625718f366fe81469f187ea36814acefc58ce38bd4399491c2fe056b63a",
+    "src/incidence_core.rs": "ecd6d79b1ac08cf50a668325948dd140f519321d98a52dc7497c6e296d8f0ffb",
+    "src/t5_core.rs": "87b87c85cfd4d8c3d69fea72b000974c5ec9327d930349f12517cc3d66854978",
+    "src/bin/qwen_safetensors_cli.rs": "6f1bd81e530b8d1c8b5f32c894afe0fc010c704ba207bf9c18e08efe7cc23a38",
+    "src/bin/matrix_bench_cli.rs": "a37d9aa2e6bbd86b4e50cf539c75c98c713f88e8611673c94037956ac0956e68",
+    "device/Cargo.toml": "227d29d443ff1c6394cbcabd19fecfd08aabcd1c666188c18f36fb5c43ac9e80",
+    "device/Cargo.lock": "58d29b79dab390c535ad07f1f564ff9c57ae297e29c13bb0fc36a28bff9a07ea",
+    "device/src/lib.rs": "d57008c62ad78659c6896d40c584792badeba42be0a95bd139c5a52faff86014",
+    "win_bridge.c": "1e13bb86be5d9ef77d50e137a68520e1d607923ab81be2ef86d9d724f632b098",
+    "build_all.ps1": "98e15f4592151788cc97df7abe4d2f8dc85a4a3139869d02d147420cdfc53b0c",
+    "build.sh": "ee6bf5628ebcf6f8cd1e34e3d9d3a8e17eab4a149c3b9542bedaaec7436e0752",
+    "pyproject.toml": "33546434dda1b566e242aa5c265f12d18e927f42c627e0793f7a3d25a86d47af",
+    "setup.py": "b592f43dafcbf063959775ec09e9f19a38bc41dadf26f04c2ef939231601a18c",
+    "zero_mul_bf16.py": "be9755a7638dc809d043495722ee9da661443fff9dee68db0e1d34be6edfd073",
+    "benchmark_open_weight_qwen.py": "f71a5a8e65c670a86be4e23ba5403126551c6bcfda25ad2c314c9db389d2b9fe",
+    "benchmark_cloud_qwen_4way.py": "2f4d365a241902c58e78770c8b9bcc778a6771d3e566673fc594dd32a257171a",
+    "benchmark_cloud_gpu_l4.py": "50346f64b6a51561d50c4a9abc725b469dffe376fcc645fb3f5cd08049a5901b",
+    "README.md": "cac0e3599f5425db2234484767d803f73b3c9fd5cc2cf9ee9616f05688713b88",
+    "build/t4_zero_mul_sm70.ptx": "6503a9d307fc1804444bef5ed5111d483d07531218b351d5fcea7edd694b51f0"
+  }
+}

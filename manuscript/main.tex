@@ -1,0 +1,796 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{codebg}{RGB}{248,249,251}
+\definecolor{codeframe}{RGB}{215,220,228}
+\definecolor{leanblue}{RGB}{20,75,145}
+\definecolor{ckw}{RGB}{135,30,110}
+\definecolor{ccomment}{RGB}{90,105,115}
+
+\hypersetup{
+  pdftitle={The N\textasciicircum 2.25 Barrier Is a Model, Not a Law: Exact O(N\textasciicircum 2 log N) Incidence Kernels, Zero-Multiplier Engines, and Sub-2-Byte LLM Acceleration},
+  pdfauthor={Shiva Meucci},
+  pdfkeywords={matrix multiplication, sub-cubic algorithms, finite projective geometry, continued matrix products, BF16, zero-multiplier arithmetic, LLM inference, Lean 4, Mathlib, SystemVerilog RTL}
+}
+
+\lstdefinestyle{cleanblock}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{ckw}\bfseries,
+  commentstyle=\color{ccomment}\itshape,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  mathescape=true,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\mode}{mode}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\leanref}[1]{{\color{leanblue}\texttt{\begingroup\def\_{\textunderscore\allowbreak}#1\endgroup}}}
+
+\title{\textbf{The $N^{2.25}$ Barrier Is a Model, Not a Law: Exact $O(N^2 \log N)$ Incidence Kernels, Zero-Multiplier Engines, and Sub-2-Byte LLM Acceleration}}
+
+\author{Shiva Meucci}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The $\omega_F = 9/4 = 2.25$ matrix barrier~\cite{tensorvalue,squareexponent} governs blind single-shot formulas over $2N^2$ indeterminates (Model~1)---not structured or evolving operators (Model~2) or finite-word bit-planes (Model~3). Across 118 zero-\texttt{sorry} Lean~4 theorems (\texttt{Mathlib4}~\cite{mathlib}; 237 distinct with~\cite{companion_audit}), C11, Rust + \texttt{SM~7.0+}/\texttt{8.0+} PTX, and 0-DSP SystemVerilog, we build two engines past that wall:
+
+\textbf{1.~Engine~I (Model~2):} On $15{,}625^2$ exact 64-bit full-rank $\F_5^d$ operators $A = u\1^\top + \1 v^\top + CR + E$, projective-prefix radix-5 pruning cuts $99.90\%$ of textbook ops ($7.63\text{T}\to 7.51\text{B}$; $0.716\times\frac{1}{2}N^{9/4}$ muls). Rust PTX takes \textbf{54.3~ms} on Cloud~L4 vs.\ \textbf{18.55~s} \texttt{cuBLAS} \texttt{FP64} (\textbf{99.71\% less time / 341.7$\times$}; \textbf{793.8$\times$} on 3060~Ti), \textbf{14.1$\times$} vs.\ \texttt{FP32}, and \textbf{1.37$\times$} vs.\ TC-\texttt{INT8}. On Xeon, 22-T Rust (\textbf{0.836~s}) beats 11-core AVX-512 \texttt{DGEMM} (\textbf{9.46~s}) by \textbf{11.30$\times$}; 1-T C11 (\textbf{3.75~s}) beats 1-T \texttt{DGEMM} by \textbf{28.73$\times$} and \texttt{AMX-INT8} by \textbf{1.30$\times$}; $O(N)$ \texttt{PortSolve} beats \texttt{FLINT}~\cite{flint} cold by \textbf{3{,}259$\times$}; $22{,}595$-bit $\det$ beats \texttt{FLINT} by \textbf{29{,}450$\times$}; and 384b-guarded generic-base shear updates stay $<\frac{1}{2}N^{9/4}$.
+
+\textbf{2.~Engine~II (Model~3):} Zero-mul \texttt{K64} \texttt{CSD-Horner-T5} beats C11 mul by \textbf{2.78$\times$--12.75$\times$} and reaches \textbf{68\%} of 22-T AVX-512 \texttt{DGEMM} (\textbf{6.55$\times$} vs.\ 1-T; $0$ muls); zero-mul BF16 \texttt{T4} ($0$~ULP, $0$ batch drift) synthesizes to \textbf{0-DSP, 0-BRAM} RTL. Under 10 LLMs in 5 families (\texttt{GPT-2} to \texttt{Llama-3.1-8B}, \texttt{Mistral-7B}, \texttt{Phi-3.5}, \texttt{Qwen2.5}), \texttt{pip install ./rust\_backend}~\cite{dfloat11} cuts weights \textbf{23.0\%--28.6\%} ($0$~ULP), cuts chat wait to \textbf{72.1\% of normal on average} (\textbf{28.6\% / 3.50$\times$} \texttt{GPT-2}; \textbf{82.2\%--83.3\%} \texttt{7B--8B}; $28.6\%$--$95.7\%$), runs 16-Q batches in \textbf{6.1\%--16.1\%} of seq (\textbf{1.15$\times$--1.86$\times$} vs.\ batched), and streams \texttt{7B/8B} in \textbf{$5.92$/$7.09$~GiB} on 8~GB GPUs.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction and Three-Model Complexity Accounting}
+\label{sec:intro}
+
+\paragraph{What This Paper Delivers.}
+On a $15{,}625\times 15{,}625$ exact 64-bit integer matrix product ($244.1\text{M}$ nonzeros, eliminating $99.90\%$ of textbook scalar operations from $7.63\text{T}$ down to $7.51\text{B}$ [$1{,}016\times$ fewer arithmetic steps] and $99.96\%$ of operator storage from $1{,}953.1$~MB down to $0.84$~MB [$2{,}332\times$--$2{,}404\times$ smaller]), canonical projective-prefix pure-Rust \texttt{SM~7.0+} GPU PTX cuts Cloud \texttt{NVIDIA~L4} runtime from $18.55$~s (\texttt{cuBLAS} \texttt{FP64}) down to $\mathbf{0.0543}$~\textbf{s} ($\mathbf{54.3}$~\textbf{ms} --- \textbf{$99.71\%$ less time, down to $0.29\%$ of \texttt{FP64} runtime [341.67$\times$ throughput]}; $64.81\to 0.0817$~s = $99.87\%$ less time [\textbf{793.8$\times$}] on RTX~3060~Ti), cuts approximate \texttt{cuBLAS} \texttt{FP32} runtime from $0.766$~s down to $0.0543$~s (\textbf{$92.9\%$ less time, down to $7.1\%$ of \texttt{FP32} [14.11$\times$]}; \textbf{17.42$\times$} on 3060~Ti), and cuts Ada Tensor-Core \texttt{INT8} runtime from $74.4$~ms down to $54.3$~ms (\textbf{$27.0\%$ less time [1.37$\times$]}; \textbf{2.26$\times$} on 24-bit $B$), while 22-thread pure-Rust CPU cuts all-11-core Sapphire Rapids AVX-512 \texttt{DGEMM} runtime from $9.46$~s down to $\mathbf{0.836}$~\textbf{s} (\textbf{$91.2\%$ less time, down to $8.8\%$ of 11-core \texttt{DGEMM} [11.30$\times$]}; 1-thread C11 [$3.75$~s] cuts 1-thread \texttt{DGEMM} [$107.88$~s] by $96.5\%$ [$28.73\times$; $5.31\times$ cold] and beats 1-thread hardware \texttt{AMX-INT8} [$4.88$~s] by $23.1\%$ [$1.30\times$]), and $O(N)$-block determinants cut \texttt{FLINT~0.9.0}~\cite{flint} runtime from $6.09$~s down to $0.207$~ms (\textbf{$99.997\%$ less time [29{,}450$\times$]}; \textbf{3{,}184$\times$} cold); on $100\%$ unstructured finite IEEE-754 BF16 and integer banks, compact \texttt{K64} sub-panel zero-multiplier \texttt{CSD-Horner-T5} cuts Classical C11 multiply time by $64.0\%$--$92.2\%$ (\textbf{2.78$\times$--12.75$\times$}) and 1-thread AVX-512 \texttt{DGEMM} time by $84.7\%$ ($19.84\to 3.03$~ms in 22-T Rust, $6.55\times$ with $0$ multiplications), zero-multiplier \texttt{SharedTernaryHornerT4} synthesizes to \textbf{0-DSP, 0-BRAM} silicon ($3.69\times$--$3.83\times$ fewer clocks than 2-clock RMW), and \texttt{pip install ./rust\_backend} drops directly underneath off-the-shelf HuggingFace Transformers---cutting single-user LLM token wait across 10 models in 5 families down to $72.1\%$ of Stock on average (down to $\mathbf{28.6\%}$ [$\mathbf{3.50\times}$ speed] on \texttt{GPT-2}, $53.5\%$--$59.7\%$ on $1\text{B}$--$1.56\text{B}$ models, and $82.2\%$--$83.3\%$ on $7\text{B}$--$8\text{B}$ models; $28.6\%$--$95.7\%$ overall, with 16-question batches in $6.1\%$--$16.1\%$ of sequential time), cutting whole-model weight VRAM by $23.0\%$--$28.6\%$ (up to $37.4\%$ on \texttt{cb10} linear blocks), and streaming $7\text{B}/8\text{B}$ models inside $5.92/7.09$~GiB on 8~GB GPUs with zero-scratch lossless-weight codebooks, single-rounded affine BF16, infinite-precision $\Z\cdot 2^{-266}$ residual accumulation, and $0$ CPU/GPU or batch drift.
+
+Why, then, is $N^{2.25}$ widely mistaken for a universal speed limit on matrix multiplication? Matrix multiplication faces two distinct bottlenecks: (1)~how many algebraic paths must be combined, and (2)~the arithmetic and silicon cost of each combination. Recent proofs that generic formal indeterminate circuits have asymptotic exponent $\omega_F = 9/4 = 2.25$~\cite{tensorvalue,squareexponent} and printed gate bound $\lceil N^{9/4}/2\rceil$~\cite{squareexponent} (audited in Companion Paper~1~\cite{companion_audit}) govern \emph{only} blind single-shot polynomial formulas over $2N^2$ formal variables that never exploit geometric incidence, reuse evolved dense bases across update streams, or share finite-word bit-planes. Real scientific, coding-theoretic, and neural workloads operate across three distinct computational models (Table~\ref{tab:three-models}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Model~1 (Formal indeterminate field circuits):} A fixed straight-line field circuit over $+,-,\times,\div$ evaluates $\sum_k A_{i,k} B_{k,j}$ identically across $2N^2$ algebraically independent indeterminates. Proposition~\ref{prop:grid-forcing} proves the exact rational Cartesian-grid boundary where adaptive branches collapse back into Model~1.
+  \item \emph{Model~2 (Engine~I --- Geometric projection-and-peeling and dynamic generic-base updates):} Point--hyperplane incidence operators over $\F_q^d$---the backbone of finite-geometry LDPC and Reed--Muller codes, discrete Radon projections~\cite{carranza21}, and structured layers $A = u\1^\top + \1 v^\top + CR + E$---reuse zero-multiply hyperplane sums across columns in $O(N^2\log N)$ ops (extended to arbitrary orders $n$ via block tiling, blind Boyer--Moore recovery, $O(N\log N)$ $\Q$-solves, $O(N)$ degree-3 \texttt{PortSolve}, and $O(N)$-block $22{,}595$-bit determinants), while dynamic streams on \emph{generic dense bases}~\cite{sankowski04,vandenbrand19} reuse prior products across two-sided updates below $\frac{1}{2}N^{9/4}$ up to the $O(N^{1/4})$ rank ceiling.
+  \item \emph{Model~3 (Engine~II --- Shared signed-ternary bit-planes, 0-DSP silicon, and plug-and-play LLM execution):} Recoding arbitrary finite IEEE-754 BF16 or bounded-width integer weights into Non-Adjacent Form bit-planes and Four-Russians~\cite{arlazarov70} shared ternary tables eliminates \emph{all} general multiplications---letting compact \texttt{K64} sub-panel \texttt{CSD-Horner-T5} outrun Classical C11 multiply by $2.78\times$--$12.75\times$ ($6.55\times$ vs.\ 1-T AVX-512 \texttt{DGEMM} in 22-T Rust), beating hardware \texttt{imul} on non-AVX-512 x86-64 CPUs while closing within $8.5\%$ of 8-wide AVX-512 \texttt{vpmullq} at $K=5{,}120$, synthesizing to 0-DSP, 0-BRAM RTL, and powering a cross-platform Rust AVX2 + \texttt{SM~7.0+}/\texttt{8.0+} CUDA PTX drop-in backend for open-weight LLMs.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Executive overview of the three computational models, our two constructive engines, measured wins, and explicit scope boundaries with immediate practical resolutions.}
+\label{tab:three-models}
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{0.15\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Regime / Engine & Target Matrices \& Mechanism & Proved \& Measured Wins Today & Scope Boundary (\emph{``But\dots''}) \& Resolution \\
+\midrule
+Model 1: Indeterminate Circuits & $2N^2$ formal variables over field $\F$; straight-line $+,-,\times,\div$ only. & Prop.~\ref{prop:grid-forcing} proves exact infinite Cartesian-grid cliff where adaptive branches collapse to one $\Omega(N^{9/4})$ circuit~\cite{tensorvalue,squareexponent}. & \emph{Boundary:} Forbids bit inspection, structure, and state reuse. \emph{Resolution:} Concrete hardware and evolving systems operate in Models~2--3 below. \\
+\addlinespace[3pt]
+Model 2a: Engine~I Direct Incidence \& Port Solvers & Full-rank $\F_5^d$ incidence + baseline + outlier ($A{=}u\1^\top{+}\1 v^\top{+}CR{+}E$), tiled all-$n$, \& degree-3 ports ($A\times$ arbitrary $B$). Sums shared projections once ($0$ muls) + $k N^2$ tap muls. & \textbf{$O(N^2\log N)$ products}: \textbf{GPU PTX 341.7--793.8$\times$ vs.\ \texttt{cuBLAS} FP64} (\textbf{14.1--17.4$\times$ FP32, 1.37$\times$ TC-INT8}) at $N{=}15{,}625$; \textbf{22-T Rust beats 11-core AVX-512 11.30$\times$} (1-T \textbf{28.7$\times$}, \textbf{1.30$\times$ AMX-INT8}); \textbf{29{,}450$\times$} det, \textbf{3{,}259$\times$} \texttt{PortSolve}, \textbf{44.9$\times$} $\Q$-solve vs.\ \texttt{FLINT}. & \emph{Boundary:} Single-shot $O(N^2\log N)$ needs compact $C$ ($k \ll N$); incompressible white-noise $A$ yields dense $C{=}AR^{-1}$. \emph{Resolution:} Full-rank $100\%$-nonzero expressiveness ($9.7\text{M}$ distinct values at $3{,}125$), blind raw recovery, and native layer training. \\
+\addlinespace[3pt]
+Model 2b: Engine~I Dynamic Generic Updates & \textbf{$100\%$ unstructured generic dense bases} $(A_0,B_0)$ under two-sided updates $(A_0{+}UV^\top)(B_0{+}ST^\top)$ \& 0-mul unit shears ($\rank\Delta{=}N$). & Setup-inclusive $<\frac{1}{2}N^{9/4}$ muls up to $\overline{r{+}s}\le \frac{1}{8}N^{1/4}$ over $Q\ge 9N^{3/4}$ updates ($\forall N\ge 1$); $<N^{9/4}$ from $N\ge 258$; \textbf{1.51$\times$ vs.\ BLAS low-rank} ($r{=}s{=}1$; \textbf{8.76$\times$ vs.\ full \texttt{DGEMM}}) at $N{=}3{,}125$. & \emph{Boundary:} Charges one-time base product $A_0 B_0$ across an update stream rather than unrelated single-shot pairs. \emph{Resolution:} Iterative solvers, factor adaptations, and streaming state evolve continuously from one prepared base. \\
+\addlinespace[3pt]
+Model 3: Engine~II Bit-Planes, 0-DSP RTL \& Hybrid LLMs & \textbf{$100\%$ unstructured single-shot BF16 \& integer matrices} (10 LLMs across 5 families: \texttt{GPT-2}, \texttt{Llama-3.1/3.2}, \texttt{Phi-3.5}, \texttt{Mistral}, \texttt{Qwen2.5}). NAF planes + shared 4/5-col tables (\textbf{$0$ muls}) \& $1.25$--$1.50$~B/wt $0$-ULP \texttt{.shared}$\to$\texttt{mma.sync} PTX (\texttt{cb10--12}). & \textbf{$0$-mul \texttt{K64 T5} beats C11 mul 2.78--12.75$\times$} (\textbf{22-T Rust 6.55$\times$ vs.\ 1-T \texttt{DGEMM}}); \textbf{\texttt{T4} 2.53--5.67$\times$ vs.\ 128-bin} (\textbf{772$\times$} shift$\downarrow$); \textbf{0-DSP RTL 3.69--3.83$\times$} clks$\downarrow$; \textbf{Hybrid GPU}: \textbf{$-$23.0..$-$28.6\%} model wt VRAM (\textbf{$-$37.4\%} \texttt{cb10} blk, $0$~B scratch), \textbf{B=1 wait $72.1\%$ avg} (\textbf{down to 28.6\%} \texttt{GPT-2} [\textbf{3.50$\times$}], \textbf{53.5--59.7\%} \texttt{1B--1.56B}, \textbf{82.2--83.3\%} \texttt{7B--8B} \texttt{cb12}, \textbf{86.7--95.7\%} \texttt{3B--3.8B}), \textbf{16-Q 6.2--16.3$\times$} (\textbf{1.15--1.86$\times$} bat), \textbf{\texttt{7B/8B} 8~GB stream $5.92$/$7.09$~GiB} (\textbf{1.69--1.95$\times$} seq), \textbf{0\%} \texttt{T4} drift. & \emph{Boundary:} Unstructured adds stay $O(N^3/\log N)$; pure $0$-mul \texttt{T4} GPU emulation awaits 0-DSP silicon for 1-tok speed. \emph{Resolution:} Today on commodity GPUs, \texttt{cb10--12} + zero-scratch \texttt{mma.sync} + \texttt{FusedSwiGLU} + \texttt{CUDAGraph} breaks the $2$~B/wt floor ($0$~ULP), cuts \texttt{B=1..16} latency across all 5 LLM families, fits \texttt{3B--3.8B}/\texttt{7B} on 8/12~GB cards, and auto-streams \texttt{7B--8B} on 8~GB cards. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Exact Algebraic Boundary and Paper Roadmap}
+\label{sec:grid-boundary}
+
+In \texttt{CartesianGridBoundary.lean}, we formalize the exact algebraic cliff separating Model~1 from Models~2--3:
+
+\begin{proposition}[Infinite Cartesian-grid formal rational forcing; Lean: \leanref{finite\_branch\_rational\_cartesian\_grid\_forces\_poly}, \leanref{finite\_branch\_rational\_cartesian\_grid\_forces\_permanent}]
+\label{prop:grid-forcing}
+Over any integral domain $\mathcal{D}$, let $S_1,\dots,S_m \subseteq \mathcal{D}$ be infinite subsets and let $(p_1,q_1),\dots,(p_B,q_B)$ be finitely many polynomial pairs in $\mathcal{D}[X_1,\dots,X_m]$ such that at every grid point $x \in \prod_{r=1}^m S_r$, at least one branch $b$ satisfies $q_b(x)\neq 0$ and $p_b(x) = q_b(x)\, Q(x)$ for a target polynomial $Q \in \mathcal{D}[X_1,\dots,X_m]$. Then some active branch satisfies $q_b \neq 0$ and $p_b = q_b \cdot Q$ identically as formal polynomials (\leanref{finite\_branch\_rational\_cartesian\_grid\_forces\_poly}; over an infinite field, Strassen division elimination~\cite{strassen73} eliminates divisions in $\mathrm{poly}(n)$ gates).
+\end{proposition}
+\begin{proof}
+Drop branches with $q_b = 0$. If every remaining branch failed formally on at least one output coordinate, multiplying one nonzero cleared residual $p_b - q_b Q$ per active branch would produce a nonzero polynomial vanishing across $\prod_{r=1}^m S_r$, contradicting induction on $m$ (\leanref{mvPoly\_eq\_zero\_of\_eval\_zero\_on\_infinite\_grid}).
+\end{proof}
+
+Applying Proposition~\ref{prop:grid-forcing} across all $N^2$ entries on a joint $2N^2$-dimensional infinite grid forces one active branch to compute the generic formal bilinear map $AB$, incurring $\Omega(N^{9/4})$ formal gates~\cite{tensorvalue,squareexponent}. Model~2 leaves that single-shot grid by coupling $O(N)$-parameter projective-incidence operators $A$ (up to $N^2$ distinct nonzero entries) against generic $B$ or amortizing generic dense bases $AB$ across two-sided updates and zero-multiply unimodular shears, while Model~3 operates directly on finite integer and IEEE-754 BF16 bit-planes. (Companion Paper~1~\cite{companion_audit} proves the adjacent characteristic-5 permanent cliff when one $0$-$1$ diagonal mask is added on $(\Z/5\Z)^d$.)
+
+\paragraph{Formal Coverage and Roadmap.}
+All algebraic identities, sufficiency conditions, complexity crossings, and \texttt{[AddCommGroup R]}-typed zero-multiplier Horner, single-pass affine, residual-stream, and sub-panel evaluators in Sections~\ref{sec:incidence}--\ref{sec:ternary} are kernel-verified across \textbf{118 public Lean~4 theorems} in four pure-MIT modules (\texttt{leanprover/lean4:v4.28.0-rc1}, \texttt{mathlib4}~\cite{mathlib} commit \texttt{507f18fc\dots}, $0$ \texttt{sorry}, $0$ \texttt{native\_decide}, $0$ custom axioms; 237 distinct theorems jointly with~\cite{companion_audit}; full theorem concordance in Section~\ref{sec:repro}, Table~\ref{tab:lean-map}). Section~\ref{sec:incidence} develops and proves Engine~I; Section~\ref{sec:ternary} develops and proves Engine~II across software, 0-DSP RTL, and cross-platform Rust/CUDA; Section~\ref{sec:benchmarks} benchmarks Engine~I (\S\ref{sec:bench-e1-scale}--\ref{sec:bench-e1-solves}) and Engine~II (\S\ref{sec:bench-e2-bf16}--\ref{sec:bench-e2-qwen}) sequentially against prior best methods; Section~\ref{sec:discussion} synthesizes the resolution of both engines; and Section~\ref{sec:repro} details one-command verification.
+
+% ============================================================================
+\section{Engine I: Geometric Projection-and-Peeling Algebra (Model 2)}
+\label{sec:incidence}
+
+Engine~I replaces an $O(N^3)$ row-by-column sweep with a four-stage forward pipeline: (1)~peel flat row and column baselines $(u,v)$, (2)~compute the shared hyperplane-sum panel $Z = RB$ once across all rows using \emph{zero multiplications}, (3)~gather only active \emph{incidence taps} (nonzero entries of $C$ weighting $(RB)_{(p,t),j}$), and (4)~add sparse spatial exceptions $EB$ to emit the exact product $AB$---with \emph{blind recovery} reconstructing $(u,v,C,E)$ in $A = u\1^\top + \1 v^\top + CR + E$ directly from raw dense entries of $A$. Unlike shift-invariant circulant FFTs ($N$ shared parameters requiring roots of unity and $1/N$ divisions), periodic finite Radon transforms~\cite{carranza21}, or field subspace convolutions~\cite{perles26}, our four-term architecture allows every row $i$ to combine independent projective hyperplanes with baselines and arbitrary spatial outliers, admits a division-free numerator adjoint $M_d$ over \emph{any} commutative ring $\mathcal{R}$, and computes both $Z = RB$ and $R^\top W$ in pure additions.
+
+\subsection{Projective \texorpdfstring{$\F_5^d$}{F\_5\textasciicircum d} Hyperplane Geometry and Universal-Ring Adjoint}
+
+Index coordinates of dimension $N = 5^d$ ($d \ge 1$) by vectors $x = (x_0,\dots,x_{d-1}) \in \F_5^d$, with inner product $\langle p, x\rangle = \sum_{s=0}^{d-1} p_s x_s \in \F_5$. Nonzero covectors $v \in \F_5^d\setminus\{0\}$ partition into projective lines $[v] = \{c v : c \in \F_5^\times\}$ of size $4$.
+
+\begin{lemma}[Canonical highest-pivot projective representatives; Lean: \leanref{existsUnique\_unit\_smul\_canonDir}, \leanref{card\_canonDirs}]
+\label{lem:canon-dirs}
+Define $\mathcal{L}_d \subset \F_5^d\setminus\{0\}$ as the set of vectors $p$ whose largest nonzero coordinate index $m \in \{0,\dots,d-1\}$ satisfies $p_m = 1$. Every $v \in \F_5^d\setminus\{0\}$ decomposes uniquely as $v = c \cdot p$ ($c \in \F_5^\times$, $p \in \mathcal{L}_d$), every $p \in \mathcal{L}_d$ satisfies $p_{d-1} \in \{0,1\}$ (\leanref{canonDir\_top\_digit\_zero\_or\_one}), and $|\mathcal{L}_d| = (5^d - 1)/4$ so $1 + 4|\mathcal{L}_d| = 5^d = N$.
+\end{lemma}
+
+Retaining the global total $T = \sum_{x\in\F_5^d} f(x)$ and the four nonzero affine-hyperplane sums $H(p,t) = \sum_{x \in F_{p,t}} f(x)$ ($F_{p,t} = \{x : \langle p,x\rangle = t\}$, $t \in \{1,2,3,4\}$) for each $p \in \mathcal{L}_d$ defines the $N\times N$ binary incidence matrix $R_{0,x} = 1$, $R_{(p,t),x} = \1[\langle p,x\rangle = t]$.
+
+\begin{theorem}[Exact projective incidence inversion over any commutative ring; Lean: \leanref{incidence\_inversion\_exact}]
+\label{thm:incidence-inv}
+Let $d \ge 1$, $q_d = 5^{d-1} = N/5$, and $\mu_d = (5^{d-1}-1)/4$. Over any commutative ring $\mathcal{R}$ and for any $f : \F_5^d \to \mathcal{R}$: (a)~$|F_{p,t}| = q_d$ for all $p \in \mathcal{L}_d, t \in \F_5$ (\leanref{hyperplane\_fibre\_card}); (b)~every $\delta \in \F_5^d\setminus\{0\}$ is orthogonal to $\mu_d$ directions in $\mathcal{L}_d$ (\leanref{orthogonality\_canonDirs}, $|\mathcal{L}_d| - \mu_d = q_d$); and (c)~setting $H(p,0) = T - \sum_{t=1}^4 H(p,t)$ and $\operatorname{pooled}(y) = \sum_{p\in\mathcal{L}_d} H(p, \langle p, y\rangle)$ yields
+\begin{equation}\label{eq:inc-inv}
+  \operatorname{pooled}(y) - \mu_d\, T \;=\; q_d\, f(y) \qquad \forall y \in \F_5^d.
+\end{equation}
+\end{theorem}
+
+\paragraph{Universal Numerator Transforms $D = A M_d$ and Ring Injectivity.}
+Substituting $H(p,0) = T - \sum_{t=1}^4 H(p,t)$ into~\eqref{eq:inc-inv} defines an explicit integer matrix $M_d \in \Z^{N\times N}$ entrywise by $(M_d)_{y,0} = \sum_{p\in\mathcal{L}_d}\1[\langle p,y\rangle = 0] - \mu_d = q_d\1[y=0]$ and centered contrast columns $(M_d)_{y,(p,t)} = \1[\langle p,y\rangle = t] - \1[\langle p,y\rangle = 0]$ ($p\in\mathcal{L}_d, t\in\{1,2,3,4\}$), using only $+,-$, such that $M_d R = R M_d = q_d I_N$ over $\Z$ and hence over \emph{every} commutative ring $\mathcal{R}$. Consequently $(A M_d)(R B) = q_d A B$ while forming both $D = A M_d$ and $Z = R B$ uses \textbf{zero nonscalar multiplications}. These numerator transforms are injective whenever multiplication by $q_d = 5^{d-1}$ is injective in $\mathcal{R}$ (recovering $A B$ over $\Z$ by exact division of $q_d A B$) and directly invertible whenever $q_d \in \mathcal{R}^\times$---including native wrapping 64-bit arithmetic $\mathcal{R} = \Z/2^{64}\Z$, where odd $q_d = 5^{d-1}$ is an exact division-free unit (excluding $\operatorname{char}(\mathcal{R})=5$ for $d\ge 2$, where $R\1 = 0$). Conversely, any supplied factorization $A = C R$ and the four-term forward/transpose products~\eqref{eq:four-term} hold over \emph{every} commutative ring without inversion.
+
+\subsection{Zero-Multiply Structural-Zero and Projective-Pivot Radix-5 Pruning}
+
+An unpruned $d$-stage radix-5 transform executes $N + 20 d N$ operations per vector. Three machine-checked invariants eliminate up to $80\%$ of this work:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Four-zero sparse butterfly propagation (\leanref{sparse\_radix5\_butterfly\_branch\_zero}, \leanref{sparse\_radix5\_butterfly\_branch\_unit}):} Over any \texttt{[AddCommGroup R]}, whenever five butterfly inputs have the sparse form $(v_r, 0, 0, 0, 0)$ ($r \in \Z/5\Z$)---holding for all $N/5$ fibers in Stage~$0$ and inductively for the zero-prefix fiber $(0,\dots,0)$ in every stage---branch $a=0$ outputs $(\sum_{r=0}^4 v_r, 0, 0, 0, 0)$ in $4$ additions, while every unit branch $a \in (\Z/5\Z)^\times$ outputs the pure wire permutation $t \mapsto v_{a^{-1} t}$ in \textbf{zero additions}.
+  \item \textbf{Final-stage projective-pivot pruning (\leanref{canonDir\_top\_digit\_zero\_or\_one}):} Because every $p \in \mathcal{L}_d$ has top digit $p_{d-1} \in \{0,1\}$, in Stage~$d-1$ branches $a_{d-1} \in \{2,3,4\}$ are dead across all $5^{d-1}$ fibers, branch $a_{d-1}=0$ runs only on $\mathcal{L}_{d-1} \cup \{0\}$, and only slots $t \in \{1,2,3,4\}$ are emitted.
+  \item \textbf{All-stage canonical projective-prefix pruning (\leanref{projectivePrefix\_forward\_formula}, \leanref{projectivePrefix\_residue\_lookup\_exact}):} At every intermediate stage $s \in \{0,\dots,d-2\}$, any non-canonical prefix $p' = c\cdot q$ ($c \in \F_5^\times$, $q \in \mathcal{L}_{s+1}$) is redundant because $(c\,q\cdot x' + a x_s) \equiv t \iff q\cdot x' \equiv c^{-1}(t - a x_s) \pmod 5$. Retaining only canonical prefixes $\mathcal{L}_{s+1}\cup\{0\}$ at every stage via a precomputed 5-entry $(\Z/5\Z)^\times$ inverse lookup (\texttt{radix5\_\allowbreak projective\_\allowbreak prefix\_\allowbreak panel\_\allowbreak c11}, executing in certified \texttt{int32\_t} SIMD panels whenever $\max|B|\cdot 5^d < 2^{31}$) eliminates the $4\times$ scalar-multiple duplication across all intermediate stages as well.
+\end{enumerate}
+
+\begin{proposition}[Closed-form pruned and canonical projective-prefix incidence costs; Lean: \leanref{prunedRadixStageAdds\_eq\_closed\_form}, \leanref{projectivePrefix\_intermediate\_formula}, \leanref{projectivePrefix\_forward\_formula}, \leanref{projectivePrefix\_concrete\_counts}, \leanref{projectivePrefix\_fourTap\_crossings}]
+\label{prop:pruned-adds}
+Pruned radix-5 admission of $z = R x$ uses \textbf{$0$ multiplications}: final-stage-pruned schedules use $\mathcal{A}_{\mathrm{rad}}(1) = 4$, $\mathcal{A}_{\mathrm{rad}}(d) = 20(d-2)5^d + 104$ ($d \ge 2$) additions/column ($104$, $2{,}604$, $25{,}104$, $187{,}604$, $1{,}250{,}104$ across $d=2\dots 6$), while all-stage canonical projective-prefix pruning achieves the exact closed form $\mathcal{A}_{\mathrm{pref}}(d) = ((20d - 25)5^d + 41)/4$ ($d \ge 1$): $4$, $104$, $1{,}104$, $8{,}604$, $58{,}604$, and $\mathbf{371{,}104}$ additions/column across $d=1\dots 6$ (\textbf{$3.37\times$ fewer transform additions} at $N=15{,}625$, cutting 4-tap $15{,}625^2$ total scalar ops from $21.24\text{B}$ to $\mathbf{7{,}507{,}484{,}375}$ [\textbf{$2.83\times$ reduction}] and crossing total 4-tap scalar operations strictly below $N^{9/4}$ at $d=10$ and $\frac{1}{2}N^{9/4}$ at $d=12$, sharp).
+\end{proposition}
+
+\begin{remark}[Why orthodox block-Strassen grafts and Kronecker integer packing fail]
+Accelerating $R$ via recursive $5\times 5$ ($2+3$) block-Strassen/Laderman decompositions requires $110$ sub-multiplications per radix-5 level ($\log_5 110 \approx 2.9204 > \log_2 7 \approx 2.8074$), degrading complexity while re-introducing multiplications that Proposition~\ref{prop:pruned-adds} eliminates completely. Likewise, Kronecker big-integer packing allocates quadratic $\Theta(N(\log N + b))$-bit integers, running $66.7\times$--$118.8\times$ slower than our native pruned radix-5 C11 kernel (Table~\ref{tab:exp1}).
+\end{remark}
+
+\subsection{Outlier-Immune Blind Spatial--Incidence and Boyer--Moore Additive Recovery}
+
+Mixed matrices $A = u\1^\top + \1 v^\top + CR + E$ defeat single-domain decompositions: in spatial view, $CR$ masks flat baselines $u, v$; in projection view ($D = AM_d$), even two or three $\pm 10^6$ spikes in $E$ densify $99.87\%$--$100.0\%$ of hyperplane sums. Switching views in order---annihilating $u$ algebraically via $M_d$'s centered columns, majority-voting along constant hyperplane fibers to ignore spikes in $E$, peeling $v$, and storing $E$ explicitly---untangles all four terms:
+
+\begin{theorem}[Row-baseline annihilation and exact four-term forward/transpose products]
+\label{thm:hybrid-matmul}
+Over any commutative ring $\mathcal{R}$: (a)~for every row baseline $u\1^\top$, $D = (u\1^\top) M_d$ vanishes identically on all $N-1$ nonzero incidence contrast coordinates $(p,t)$ (\leanref{row\_baseline\_annihilated}); and (b)~whenever $A = u\1^\top + \1 v^\top + C R + E$, for every $B \in \mathcal{R}^{N\times n}$ and adjoint matrix $G \in \mathcal{R}^{m\times n}$ (\leanref{four\_term\_hybrid\_matmul\_exact}, \leanref{four\_term\_hybrid\_transpose\_exact}):
+\begin{equation}\label{eq:four-term}
+\begin{aligned}
+  (AB)_{i,j} &\;=\; u_i \Big(\sum_{\ell} B_{\ell,j}\Big) + \Big(\sum_{\ell} v_\ell B_{\ell,j}\Big) + \big(C(RB)\big)_{i,j} + (EB)_{i,j}, \\
+  (A^\top G)_{\ell,j} &\;=\; v_\ell \Big(\sum_i G_{i,j}\Big) + \Big(\sum_i u_i G_{i,j}\Big) + \big(R^\top(C^\top G)\big)_{\ell,j} + (E^\top G)_{\ell,j}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Sufficient conditions for blind incidence and Boyer--Moore reference-row recovery]
+\label{thm:blind-recovery}
+Over any additive commutative group $\mathcal{R}$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.9em,itemsep=2pt]
+  \item \emph{Joint $\F_5$-linear independence and $>2r$ slice-mode recovery:} If $p_0,\dots,p_m \in \F_5^d$ are $\F_5$-linearly independent ($m + 1 \le d$), every joint fiber on $F_{p_0,t}$ has constant size $5^{d-(m+1)}$ (\leanref{linearIndep\_hyperplane\_joint\_fiber\_card}), so $\eta(x) = \sum_{s=1}^m g_s(\langle p_s, x\rangle)$ has identical value counts on $F_{p_0,0},\dots,F_{p_0,4}$ (\leanref{linearIndep\_nuisance\_slice\_count\_eq}). Whenever $\eta$ attains strict mode $m_*$ with margin $> 2r$ on each slice and $E_{i,\cdot}$ has $\le r$ nonzeros on $F_{p_0,t}$ and $F_{p_0,0}$, $\mode(F_{p_0,t}) - \mode(F_{p_0,0}) = c(t) - c(0)$ recovers the exact tap contrast (\leanref{mode\_unique\_under\_bounded\_support\_perturbation}, \leanref{slice\_mode\_diff\_recovers\_tap\_exact}).
+  \item \emph{Rank-deficient subspaces ($m < d$) via 5-point $\F_5^d$ affine-line denoising:} For \emph{any} $m < d$ active directions $p_1,\dots,p_m \in \F_5^d$ (with \textbf{no} independence assumption), rank-nullity yields $h \in \mathcal{L}_d$ orthogonal to all $p_s$ (\leanref{exists\_canonDir\_orth\_subspace}) along whose $q_d$ five-point affine lines $\{x + t h : t \in \F_5\}$ the clean wave $w(y) = u_i + \sum_{s=1}^m g_s(\langle p_s, y\rangle)$ is constant (\leanref{multiDirWave\_const\_on\_affineLine}); $\le 2$ corruptions/line are removed identically by 5-point majority (\leanref{affineLine\_five\_point\_mode\_denoises\_exact}).
+  \item \emph{Arbitrary-shape $O(mk+me)$ reference-row Boyer--Moore pair cancellation:} On any $m\times k$ matrix $A_{i,j} = u_i + v_j + E_{i,j}$ (even when all $u_i$ and all $v_j$ are distinct), subtracting a reference row $r$ cancels $v_j$ identically: $A_{i,j} - A_{r,j} = (u_i - u_r) + (E_{i,j} - E_{r,j})$. Whenever $\{j : E_{i,j}\neq 0 \lor E_{r,j}\neq 0\}$ has cardinality $< k/2$, single-pass Boyer--Moore majority voting (\leanref{boyerMoore\_recovers\_strict\_majority}) recovers $u_i - u_r$ exactly in $O(k)$ comparisons (\leanref{refRow\_boyerMoore\_recovers\_row\_offset\_exact}).
+\end{enumerate}
+\end{theorem}
+
+In \texttt{matrix\_\allowbreak minimal.c}, pure-incidence blind discovery (\texttt{incidence\_\allowbreak ktap\_\allowbreak plan\_\allowbreak compile\_\allowbreak blind\_\allowbreak c11}) runs in $O(m N \log N)$ additions ($1\le d\le 7$), arbitrary-shape Boyer--Moore discovery (\texttt{additive\_\allowbreak plan\_\allowbreak recover\_\allowbreak c11}) samples candidate reference rows with hostile-row skipping in $O(mk+me)$ ops, and the 4-term hybrid compiler (\texttt{compile\_\allowbreak hybrid\_\allowbreak incidence\_\allowbreak additive\_\allowbreak c11}) selects the lowest-cost exact plan after verifying signed 128-bit residual representability and entrywise \texttt{int64\_t} equality (returning \texttt{MM\_ERR\_OVERFLOW} iff a true output entry leaves \texttt{int64\_t}).
+
+\subsection{Machine-Checked Sub-\texorpdfstring{$N^{2.25}$}{N\textasciicircum 2.25} Crossings, All-\texorpdfstring{$n$}{n} Padding, Retained \texorpdfstring{$Z=RB$}{Z=RB}, and \texorpdfstring{$O(N\log N)$}{O(N log N)} Solves}
+
+For positive integers $M, N$, $M < N^{9/4} \iff M^4 < N^9$ and $M < \frac{1}{2}N^{9/4} \iff (2M)^4 < N^9$. Under~\eqref{eq:four-term} with at most $k$ taps/row and $e$ exceptions/row on dense $B \in \mathcal{R}^{N\times N}$ ($N=5^d$), prepared execution uses upper-envelope budgets $\mathrm{Muls}(d,k,e) = (2+k+e)N^2$ ($k N^2$ for pure $k$-tap incidence) and $\mathrm{TotalOps}(d,k,e) = N\cdot\mathcal{A}_{\mathrm{rad}}(d) + (5+2k+2e)N^2 \le (20d + 5 + 2k + 2e)N^2$.
+
+\begin{theorem}[Machine-checked crossing below $N^{9/4}$ and $\frac{1}{2}N^{9/4}$; Lean: \leanref{sub225\_muls\_d4\_4tap}, \leanref{sub225\_half\_gate\_bound\_d6\_4tap}, \leanref{hybrid\_total\_ops\_eventually\_below\_half\_n225}]
+\label{thm:sub225}
+Let $N = 5^d$. Under the closed-form operation budgets above:
+\begin{enumerate}[label=(\alph*),leftmargin=1.9em,itemsep=2pt]
+  \item \textbf{Concrete finite-order multiplication crossings:} At $d=3$ ($N=125$, $125^{9/4} \approx 52{,}245$), $(k,e)=(1,0)$ hybrid and $3$-tap pure incidence use $46{,}875 < N^{9/4}$ multiplications. At $d=4$ ($N=625$, $625^{9/4} = 1{,}953{,}125$), $4$-tap incidence and $(1,1)$ hybrid use $1{,}562{,}500 = 0.80\,N^{9/4}$ multiplications. At $d=5$ ($N=3{,}125$, $3{,}125^{9/4} \approx 73.02\text{M}$), $4$-tap incidence uses $39{,}062{,}500 = 0.535\,N^{9/4}$ multiplications ($781.25\times$ below $N^3$, while $(1,0)$ hybrid crosses below $\frac{1}{2}N^{9/4}$ at $29{,}296{,}875 < 36.51\text{M}$, \leanref{sub225\_half\_gate\_bound\_d5\_1tap}). At $d=6$ ($N=15{,}625$, $\frac{1}{2}N^{9/4} \approx 1{,}364.8\text{M}$), $4$-tap incidence and $(1,1)$ hybrid use $976{,}562{,}500 = 0.358\,N^{9/4} = 0.716\times(N^{9/4}/2)$ multiplications (\leanref{sub225\_half\_gate\_bound\_d6\_4tap}, verified live in Table~\ref{tab:exp1}).
+  \item \textbf{Universal all-$d$ crossing of both multiplications and total scalar operations:} For every fixed $(k,e) \in \mathbb{N}^2$, there exists $d_0 \in \mathbb{N}$ such that for all $d \ge d_0$, $(2\,\mathrm{TotalOps}(d,k,e))^4 < N^9$ and $(2\,\mathrm{Muls}(d,k,e))^4 < N^9$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Factoring $N^9 = 5^d (N^2)^4$ reduces $(2\,\mathrm{TotalOps}(d,k,e))^4 < N^9$ to $(40 d + 10 + 4k + 4e)^4 < 5^d$, proved by induction in \leanref{affine\_pow\_four\_eventually\_lt\_five\_pow}.
+\end{proof}
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[style=cleanblock]
+-- Excerpt from lean/PaperProofs/Sub225Complexity.lean (0 sorry, Mathlib4)
+theorem sub225_muls_d4_4tap :
+    (pureIncidenceMuls 4 4) ^ 4 < (orderN 4) ^ 9 $\wedge$
+    (hybridMuls 4 1 1) ^ 4 < (orderN 4) ^ 9 $\wedge$
+    (4 * 625 ^ 2) ^ 4 < 625 ^ 9
+theorem hybrid_total_ops_eventually_below_half_n225 (k e : $\mathbb{N}$) :
+    $\exists$ d$_0$ : $\mathbb{N}$, $\forall$ d $\ge$ d$_0$,
+      (2 * hybridTotalOps d k e) ^ 4 < (orderN d) ^ 9 $\wedge$
+      (2 * hybridPrunedTotalOps d k e) ^ 4 < (orderN d) ^ 9
+\end{lstlisting}
+\end{minipage}
+
+\begin{proposition}[Single-block and block-tiled all-$n$ padding, retained $Z=RB$, $O(N\log N)$ rational solves, hidden-shuffled prepared $O(N)$-block determinants, and degree-3 \texttt{PortSolve}]
+\label{prop:extensions}
+Over any commutative ring $\mathcal{R}$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.9em,itemsep=2pt,topsep=2pt]
+  \item \emph{Arbitrary rectangular matrix orders via single-block and block-tiled $\F_5^d$ padding:} Zero-padding any $m\times n$ times $n\times p$ product into ambient extents $M\times K$ by $K\times P$ ($m \le M, n \le K, p \le P$) preserves $(AB)_{i,j}$ identically (\leanref{zeroPadded\_matmul\_extract\_exact}); choosing $K = 5^{\lceil\log_5 n\rceil}$ ($n \ge 2$) satisfies $n \le K < 5n$ (\leanref{paddedOrder5\_bounds}) and bounds $k$-tap multiplications by $k m p \le k K^2 \le 25 k n^2$, with strict inequality $k K^2 < 25 k n^2$ for every $k \ge 1$ whenever $m, p \le K$ (\leanref{paddedOrder5\_ktap\_muls\_lt}). Partitioning $A$ into $q_m\times q_n$ and $B$ into $q_n\times q_p$ tiles of side $K=5^d$ ($m \le q_m K, n \le q_n K, p \le q_p K$) with $\widetilde{B}$ zero-padded outside $n\times p$ recovers $(AB)_{i,j} = \sum_{t=0}^{q_n-1} (\widetilde{A}_{\lfloor i/K\rfloor,t}\widetilde{B}_{t,\lfloor j/K\rfloor})_{i\bmod K,\, j\bmod K}$ identically under \emph{any} continuation placed in the don't-care columns $k \ge n$ of $\widetilde{A}$ (\leanref{blockTiled\_arbitraryColCompletion\_matmul\_extract\_exact}; \texttt{matmul\_\allowbreak incidence\_\allowbreak tiled\_\allowbreak padded\_\allowbreak c11}, including zero-padding as a special case)---preserving low-tap coset structure on boundary tiles ($0$ padded columns at $n=500$ [$4^2\times 125$] and $n=2{,}500$ [$4^2\times 625$], and coset continuation across the $226$ don't-care columns at $n=1{,}024$ [$2^2\times 625$]).
+  \item \emph{Retained multi-bank incidence panel $Z=RB$:} Preparing $Z=RB$ once (\texttt{incidence\_\allowbreak panel\_\allowbreak prepare\_\allowbreak c11}) across $S$ sibling weight banks reduces radix-5 transforms from $S$ to $1$ and cuts cumulative panel allocations by $S\times$.
+  \item \emph{$O(N\log N)$ exact rational linear solves on projective $\F_5^d$ line systems:} When $A_{i,j} = v_j h_{i,\langle i,j\rangle}$ ($v_j \neq 0$, $h_{0,0}\neq 0$) evaluates $h_{p,c}(\langle c\cdot p, x\rangle)$ on row $(c\cdot p)$ ($p\in\mathcal{L}_d, c\in\F_5^\times$), subtracting $h_{p,c}(0)\,T$ decouples $A x = y$ into $L = |\mathcal{L}_d| = (N-1)/4$ independent $4\times 4$ contrast blocks $D_p[c,t] = h_{p,c}(ct)-h_{p,c}(0)$ (\leanref{projective\_line\_4x4\_contrast\_exact}). Solving invertible $D_p$ blocks and running one $O(N\log N)$ inverse pooling pass~\eqref{eq:inc-inv} recovers $x \in \Q^N$ in $O(N\log N)$ exact field ops (\texttt{solve\_\allowbreak incidence\_\allowbreak 4x4\_\allowbreak lines\_\allowbreak c11}, 2{,}048-bit guarded multi-limb workspace).
+  \item \emph{Hidden-shuffled $\F_5^d$ 2-adic/\texttt{gcd} chart discovery and prepared $O(N)$-block exact signed determinants:} For $A_{i,j} = v_j g_{\pi_r(i), t}$ with $g_{r,t} = h_{r,t} \cdot 2^t$, $t = \langle \pi_r(i), \pi_c(j)\rangle \in \{0,\dots,4\}$, unknown permutations $(\pi_r,\pi_c)$, and odd nonzero integers $v_j, h_{r,t}$ (validated across $N^2$ cells in $O(N^2\log N)$ ops), 2-adic valuation extracts $t$ uniquely (\leanref{odd\_mul\_two\_pow\_inj}), $\F_5$ unit-basis pairing identifies $(\pi_r,\pi_c)$ (\leanref{f5\_basis\_pairing\_identifies\_coord}), and contrast blocks $D_p[c,t] = g_{c p, [ct]_5} - g_{c p, 0}$ ($c,t\in\F_5^\times$, $g_{0,0}=h_{0,0}$) yield
+  \begin{equation}\label{eq:det-factor}
+    \det(A) \;=\; \sgn(\pi_r)\sgn(\pi_c)\Big(\prod_{j=1}^N v_j\Big)\, h_{0,0}\Big(\prod_{p\in\mathcal{L}_d} \det D_p\Big)\det(R), \qquad |\det(R)| \;=\; 5^{(d+(4d-5)|\mathcal{L}_d|)/2},
+  \end{equation}
+  where Lean~4 checks the signed origin-plus-contrast determinant factorization (\leanref{det\_reindex\_mul\_colScale\_exact}, \leanref{det\_blockDiag\_fin\_prod}, \leanref{det\_origin\_plus\_blockTriangular\_exact}, \leanref{det\_total\_plus\_contrast\_factorization\_exact}) and local centered $4\times 4$ slice Gram determinant $\det((N/5)(I_4 - \frac{1}{5}J_4)) = (N/5)^4/5$ (\leanref{gram4\_slice\_block\_det\_exact}), while $|\det R|$ follows across the $|\mathcal{L}_d|$ orthogonal line subspaces and $\sgn(\det R)$ is fixed mod~$31$ in \texttt{shuffled\_\allowbreak f5\_\allowbreak exact\_\allowbreak determinant\_\allowbreak c11} ($O(N)$ prepared block/factor evaluations; $O(N^2\log^2 N)$ multi-limb ops).
+  \item \emph{Degree-3 permanent port-connector operators and $O(N)$ \texttt{PortSolve}:} On the bipartite permanent port-connector family of order $N = 2n^2 - n$ ($n^2$ port nodes coupled via $n(n-1)$ degree-3 bidiagonal connectors having $5n^2 - 4n \le 3N$ core nonzeros plus fixed-rank boundary coupling $U V^\top$, \leanref{portGraphOrder\_eq}, \leanref{portGraph\_sparse\_edges\_vs\_dense}), bidiagonal recurrence (\leanref{bidiag\_connector\_recurrence\_exact}) eliminates all $n(n-1)$ connectors in $O(N^{3/2})$ setup, and Woodbury correction (\leanref{woodbury\_port\_background\_solve\_exact}) solves $(E+UV^\top)x=b$ in $O(N)$ prepared field operations (\texttt{port\_\allowbreak solve\_\allowbreak c11}).
+\end{enumerate}
+\end{proposition}
+
+\subsection{Generic Unstructured Dense Bases: Unimodular Unit-Shear Blocks and Amortized Continued Products}
+\label{sec:continued}
+
+When $A_0, B_0 \in \mathcal{R}^{N\times N}$ are \textbf{$100\%$ unstructured generic dense matrices}, dynamic matrix maintenance~\cite{sankowski04,vandenbrand19} retains $(A_0, B_0, C = A_0 B_0)$, accepts two-sided updates $(U V^\top, S T^\top)$, and emits the exact updated product $C' = (A_0 + U V^\top)(B_0 + S T^\top)$, while zero-multiply unimodular shears generate full-rank perturbations:
+
+\begin{theorem}[Unimodular unit-shear full-rank blocks and amortized sub-$\frac{1}{2}N^{9/4}$ continued updates up to $O(N^{1/4})$ rank]
+\label{thm:continued}
+Over any commutative ring $\mathcal{R}$ and arbitrary matrices $A, B \in \mathcal{R}^{N\times N}$ ($N \ge 2$):
+\begin{enumerate}[label=(\alph*),leftmargin=1.9em,itemsep=2pt]
+  \item \emph{Constructive $O(N)$ signed unit shears with $\det(E)=1$ and $|\det(E-I_N)|=1$:} Every $N \ge 2$ decomposes as $N = 2a + 3b$ using $2a + 4b \le \frac{4}{3}N$ unit elementary shears (\leanref{every\_dim\_ge\_two\_two\_three\_block\_decomp}) via direct sums of $E_2 = \begin{psmallmatrix}2&1\\1&1\end{psmallmatrix}$ ($\det E_2 = 1$, $\det(E_2-I_2) = -1$, \leanref{unitShear2\_unimodular\_and\_fullRankDiff}) and $E_3 = \begin{psmallmatrix}2&2&1\\0&1&1\\1&1&1\end{psmallmatrix}$ ($\det E_3 = 1$, $\det(E_3-I_3) = +1$, \leanref{unitShear3\_unimodular\_and\_fullRankDiff}). Setting $A_0 = A E^{-1}$ and $B_0 = E B$ in $O(N^2)$ additions ($0$ multiplications) preserves $A_0 B_0 = AB$ (\leanref{inner\_frame\_shear\_product\_invariant}), while $\Delta B = (E-I_N)B$ and $\Delta A = -A E^{-1}(E-I_N)$ satisfy $\det(\Delta B) = \pm\det(B)$ and $\det(\Delta A) = \pm\det(A)$---preserving full rank $N$ for every invertible $A, B$ (\leanref{unimodular\_shear\_perturbation\_det\_exact}).
+  \item \emph{Exact two-sided continued updates, sharp small-$N$ crossings, and $O(N^{1/4})$-rank dominance for every integer $N \ge 1$:} Given precomputed $C = A_0 B_0$, any two-sided rank-$(r,s)$ update evaluates as
+  \begin{equation}\label{eq:continued}
+    (A_0 + U V^\top)(B_0 + S T^\top) \;=\; C + U(V^\top B_0) + \big(A_0 S + U(V^\top S)\big)T^\top
+  \end{equation}
+  (\leanref{two\_sided\_continued\_product\_exact}, \leanref{sheared\_two\_sided\_continued\_product\_exact}) using $2(r+s)N^2 + 2rsN$ multiplications without base refresh (\texttt{refresh=0}) or $3(r+s)N^2 + 2rsN$ under~\eqref{eq:continued} (\texttt{refresh=1}, \leanref{continued\_product\_update\_muls\_closed\_form}, crossing $<\frac{1}{2}N^{9/4}$ for every fixed $(r,s)$, \leanref{continued\_product\_update\_eventually\_below\_half\_n225}). At $r=s=1$, unrefreshed updates cross strictly below $N^{9/4}$ for every $N \ge 258$ (sharp; \leanref{continued\_product\_r1\_refresh0\_below\_n225\_d4}) and strictly below $\frac{1}{2}N^{9/4}$ for every $N \ge 4{,}098$ (sharp; \leanref{continued\_product\_r1\_refresh0\_below\_half\_n225\_d6}), while refreshed updates cross strictly below $N^{9/4}$ for every $N \ge 1{,}298$ (sharp; \leanref{continued\_product\_r1\_refresh1\_below\_n225\_d5}; $\ge 20{,}738$ for $\frac{1}{2}N^{9/4}$). Furthermore, staging refreshed bases via $Z = V^\top B_0$, $A' = A_0 + U V^\top$, $C' = C + U Z + (A' S) T^\top$, and $B' = B_0 + S T^\top$ (\leanref{refreshed\_factor\_continued\_product\_exact}) absorbs $U(V^\top S)T^\top$ into $(A' S)T^\top$, costing $3(r_i + s_i)N^2$ multiplications/step: across \emph{every} integer $N \ge 1$, every horizon $Q \ge 9 N^{3/4}$ ($9^4 N^3 \le Q^4$), and \emph{any} variable-rank stream up to the quarter-power ceiling $\frac{1}{Q}\sum_{i=1}^Q (r_i + s_i) \le \frac{1}{8} N^{1/4}$, setup-inclusive total multiplications $M = N^3 + 3 N^2 \sum_{i=1}^Q (r_i + s_i)$ satisfy $M \le \frac{35}{72} Q N^{9/4} < \frac{1}{2} Q N^{9/4}$ (\leanref{refreshed\_factor\_quarter\_power\_rank\_below\_half\_n225}).
+\end{enumerate}
+\end{theorem}
+
+% ============================================================================
+\section{Engine II: Shared Signed-Ternary Bit-Planes, 0-DSP Silicon, and Plug-and-Play LLM Execution (Model 3)}
+\label{sec:ternary}
+
+For $100\%$ unstructured finite IEEE-754 BF16 and bounded-integer matrices (Model~3), we evaluate multi-projection \emph{banks} ($\mathbf{W}^{(1)},\dots,\mathbf{W}^{(S)}$) multiplying shared $K$-element input vectors (\emph{drives}). Exact floating-point dot products traditionally rely on wide Kulisch/Neal superaccumulators~\cite{kulisch81,neal15}, while multiplier-free weight grouping~\cite{ucnn,decodelate} requires a 128-odd-significand bucket array ($2{,}048$--$9{,}216$~B; $4$--$16$ \texttt{RAMB18E1} blocks/tile) and $O(\text{nnz})$ barrel shifts.
+
+Why does recoding weights into signed $\{-1,0,+1\}$ Non-Adjacent Form layers eliminate \emph{both} multipliers and barrel shifts simultaneously? Raw odd-significand grouping keeps distinct weights ($103$ vs.\ $105$) in separate buckets and shifts every cell individually ($5{,}120$ shifts/row at $K=5{,}120$). Recoding $103 = 128 - 32 + 8 - 1$ projects all weights onto the \emph{same} $\sim 18$--$22$ shared global bit-planes: generalizing Four-Russians lookup~\cite{arlazarov70} to signed ternary digits across floating-point exponent planes, pre-adding 4-input $\{-1,0,+1\}$ combinations once per vector ($36$ additions) lets every plane read pre-summed tables with zero multiplications and shift the row accumulator by $1$ bit per plane ($\sim 21$ shifts/row instead of $5{,}120$), while a single \texttt{u16} slot read drives an entire SIMD or GPU warp panel across multiple tokens.
+
+\subsection{Type-Checked Zero-Multiply \texttt{T4}/\texttt{T5} Horner Algebra and Narrow-Lane Certification}
+
+Stripping trailing powers of two decodes every finite nonzero BF16 word to $(-1)^s \cdot m \cdot 2^e$ with odd $m \in \{1,3,\dots,255\}$ and $e \in [-133, 127]$ ($|x| < 2^{128}$; every product numerator in units of $2^{-266}$ is $< 2^{522}$, held worst-case in our 9-limb $72$~B \texttt{Full576} accumulator for any $K < 2^{32}$). Lean~4 verifies the exact integer / fixed-grid $\Z\cdot 2^{-266}$ NAF recoding and \texttt{[AddCommGroup R]}-typed Horner evaluators below, while C11, Rust, and SystemVerilog RTL implement and verify dynamic narrow-lane headroom certification (\texttt{input\_mag\_bits + max\_rel\_shift + nnz\_bits + pad <= 62} or \texttt{126} dispatching rows to native \texttt{Fast64} or \texttt{Fast128} exact integer lanes) and single-rounded IEEE-754 RNE BF16 projection against exact reference oracles.
+
+\begin{theorem}[Lossless canonical Non-Adjacent Form recoding; Lean: \leanref{nafEval\_recode\_exact}, \leanref{nafRecode\_unique}, \leanref{bf16\_odd\_mantissas\_naf\_stats}]
+\label{thm:naf}
+Every signed integer $n$ with $|n| < 2^F$ recodes uniquely into a length-$(F+1)$ list of signed trits $\tau_0,\dots,\tau_F \in \{-1,0,+1\}$ satisfying $\tau_r \tau_{r+1} = 0$ (at most $\lceil(F+1)/2\rceil$ nonzeros) with $\sum_{r=0}^F \tau_r 2^r = n$ (\leanref{naf\_nonadjacent}, \leanref{nafRecode\_unique}). Across all $128$ odd 8-bit BF16 mantissas ($2k+1$ for $0 \le k < 128$), every mantissa uses at most $5$ nonzero trits, with exact total $441$ and mean $441/128 \approx 3.445$ (\leanref{bf16\_odd\_mantissas\_naf\_stats}).
+\end{theorem}
+
+Every nonzero BF16 trit lands on global bit-plane $p = (e_{i,k}+133)+r \in [0, 261]$. Partitioning $K = 4B$ into 4-column blocks for BF16 (\texttt{T4}, $c = \sum_{r=0}^3 3^r \tau_r \in [-40, +40]$, \leanref{t4Code\_injective}, built once per drive in \textbf{36 additions/block}) or $N = 5B$ into 5-column blocks for dense integer matrices (\texttt{T5}, $c = \sum_{r=0}^4 3^r \tau_r \in [-121, +121]$, \leanref{t5Code\_injective}, built once per column in \textbf{116 additions/block}), typing \texttt{hornerT4MatMul} and \texttt{hornerT5MatMul} strictly over \textbf{\texttt{[AddCommGroup R]}} syntactically excludes multiplications in $R$:
+
+\begin{theorem}[Type-enforced zero-multiply 4-column and 5-column Horner matrix products]
+\label{thm:t4-lookup}\label{thm:horner-matmul}
+For integer weight matrices $W$ with $|W_{i,k}| < 2^F$: (a)~over any \texttt{[AddCommGroup R]}, $\operatorname{lookupT4}$ and $\operatorname{lookupT5}$ use only $+,-$ in $R$ and equal $\sum_{r=0}^{b-1} \operatorname{applyAdd}(\tau_r, v_r) = \sum_{r=0}^{b-1} \tau_r \cdot_\Z v_r$ for $b \in \{4,5\}$ (\leanref{lookupT4\_eq\_four\_applyAdd}, \leanref{lookupT5\_eq\_five\_sum}); and (b)~over any \texttt{[CommRing R]} and right operand $X$, table lookups match ring sums (\leanref{lookupT4\_eq\_four\_sum}, \leanref{lookupT5\_eq\_five\_ring\_sum}) and $\operatorname{hornerT4MatMul}(\operatorname{compileT4Plan}(F,W), X) = (W\bmod_{\Z\to R}) X$ (\leanref{hornerT4MatMul\_exact}), $\operatorname{hornerT5MatMul}(\operatorname{compileT5Plan}(F,W), X) = (W\bmod_{\Z\to R}) X$ (\leanref{hornerT5MatMul\_exact}).
+\end{theorem}
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[style=cleanblock]
+-- Excerpt from lean/PaperProofs/SharedTernaryHorner.lean (0 sorry, Mathlib4)
+def hornerT4MatMul {R : Type*} [AddCommGroup R] {m B n : $\mathbb{N}$}
+    (plan : CompiledT4Plan m B) (X : Matrix (Fin (4 * B)) (Fin n) R) : Matrix (Fin m) (Fin n) R :=
+  let sharedTables := prepareSharedT4Tables X
+  Matrix.of fun i j =>
+    hornerFoldTopDown (fun p => $\sum$ b : Fin B, lookupT4 (sharedTables j b) (plan.codes i p b))
+      plan.numPlanes 0
+
+theorem hornerT4MatMul_exact {R : Type*} [CommRing R] {m B n : $\mathbb{N}$}
+    (fuel : $\mathbb{N}$) (W : Matrix (Fin m) (Fin (4 * B)) $\mathbb{Z}$) (hW : $\forall$ i k, (W i k).natAbs < 2 ^ fuel)
+    (X : Matrix (Fin (4 * B)) (Fin n) R) (i : Fin m) (j : Fin n) :
+    hornerT4MatMul (compileT4Plan fuel W) X i j = (W.map (Int.cast : $\mathbb{Z}$ $\to$ R) * X) i j
+\end{lstlisting}
+\end{minipage}
+
+\begin{corollary}[Type-enforced zero-multiply single-pass affine evaluation, lossless multi-layer dyadic residual accumulation, and $S$-subpanel \texttt{CSD-Horner-T5}; Lean: \leanref{hornerT4Affine\_exact}, \leanref{hornerT4ResidualAccum\_exact}, \leanref{hornerT5Subpanel\_exact}]
+\label{cor:affine-residual-t5sub}
+Over any \texttt{[CommRing R]} and fuel bound $|W_{i,k}|, |b_i| < 2^F$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.9em,itemsep=2pt,topsep=2pt]
+  \item \emph{Single-projection unrounded affine evaluation (\leanref{hornerT4Affine\_exact}):} Extending $W$ by a trailing bias block $[b_i,0,0,0]$ and $X$ by a unit row $[1,\dots,1]$ and three zero rows over \texttt{[AddCommGroup R] [One R]} evaluates $\operatorname{hornerT4Affine}(\operatorname{compileT4AffinePlan}(F,W,b), X)_{i,j} = (W\bmod_{\Z\to R} X)_{i,j} + (b_i\bmod_{\Z\to R})$ in a single unrounded \texttt{hornerFoldTopDown} pass, eliminating double-rounding between $WX$ and $+b$ (producing exact \texttt{0x3f81} vs.\ double-rounded \texttt{0x3f80} on $[1, 2^{-8}]\cdot[1,1] + 2^{-8}$).
+  \item \emph{Lossless multi-layer residual-stream accumulation (\leanref{hornerT4ResidualAccum\_exact}):} Chaining $L$ affine layers into $\operatorname{hornerT4ResidualAccum}$ over \texttt{[AddCommGroup R] [One R]} equals $R_{0,i,j} + \sum_{\ell=0}^{L-1} ((W_\ell\bmod_{\Z\to R} X_\ell)_{i,j} + (b_{\ell,i}\bmod_{\Z\to R}))$ with zero intermediate rounding---realized at $R = \Z$ as our 9-limb \texttt{i576} ($\Z\cdot 2^{-266}$) \texttt{ExactDyadicAccumulator} across layers.
+  \item \emph{$S$-subpanel partitioned \texttt{CSD-Horner-T5} (\leanref{hornerT5Subpanel\_exact}):} Partitioning $S(5B)$ columns into $S$ sub-panels over \texttt{[AddCommGroup R]}, summing per-plane 5-column ternary lookups across $s \in \mathrm{Fin}\,S$, and executing one top-down Horner fold equals $(W\bmod_{\Z\to R} X)_{i,j}$ identically.
+\end{enumerate}
+\end{corollary}
+
+\subsection{Universal \texttt{uint16\_t}/\texttt{K64} Sub-Panels, Synthesized 0-DSP RTL, and Cross-Platform Rust/CUDA Architecture}
+
+\paragraph{L2-Resident \texttt{uint16\_t} \texttt{T4}, Partitioned Mixed-Drive Routing, and Compact \texttt{K64} \texttt{T5} Sub-Panels.}
+Partitioning wide inner dimensions into L2-resident $512$-column C11 sub-panels ($2{,}560$-column / $640$-block single-pass sub-panels in Rust AVX2/CUDA, $640\times 81 = 51{,}840 \le 65{,}535$) with sign-folded 40-entry positive ternary tables and split signed \texttt{uint16\_t} slot streams holds allocated C \texttt{T4} plan footprint to \textbf{$4.52$--$4.63$~B/wt} ($4.48$--$4.50$~B/wt packed; vs.\ $4.07$--$4.30$~B/wt 8-drive \texttt{CertifiedFastMul}), while certified lane state shrinks by \textbf{$64\times$} vs.\ 128-bin buckets ($16/32/144$~B vs.\ $1{,}024/2{,}048/9{,}216$~B). For heterogeneous batches mixing zero, normal, and high-dynamic-range outlier inputs, \texttt{bf16\_\allowbreak shared\_\allowbreak ternary\_\allowbreak horner\_\allowbreak t4\_\allowbreak partitioned\_\allowbreak c11} routes zero drives in $O(1)$ and isolates wide \texttt{Full576} drives into dedicated panels (\textbf{2.23$\times$--3.74$\times$} speedup). Likewise, our compact 64-block (\texttt{K64}) sub-panel \texttt{CSD-Horner-T5} planner (\texttt{csd\_\allowbreak horner\_\allowbreak t5\_\allowbreak cpu\_\allowbreak *}) packs active 5-column ternary slots into \texttt{uint16\_t} sub-panel streams with zero runtime sign-negation passes, shrinking live requested allocation by \textbf{$2.11\times$--$4.44\times$} ($52.5\%$--$77.5\%$ smaller; $84.8$~MB vs.\ $376.4$~MB original sparse \texttt{CsdHornerT5Plan} and $2.76\times$ smaller than $234.4$~MB dense \texttt{FP64} on $3\times 3{,}125^2$) and outrunning Classical C11 integer multiply outright by \textbf{2.78$\times$--12.75$\times$}.
+
+\paragraph{Synthesized Zero-Stall 0-DSP SystemVerilog RTL (\texttt{resident\_\allowbreak plan\_\allowbreak tile.sv}, \texttt{t4\_\allowbreak horner\_\allowbreak tile.sv}, \texttt{bf16\_\allowbreak round\_\allowbreak exact.sv}).}
+Both zero-multiplier hardware architectures are simulated across \textbf{$277/277$ Icarus Verilog~12.0 assertions} and synthesized in Yosys~0.52 (\texttt{synth\_xilinx -family xc7}, \texttt{code/rtl\_\allowbreak synthesis\_\allowbreak receipt.json}) to \textbf{$0$ \texttt{DSP48E1}} and \textbf{$0$ \texttt{RAMB18E1}} across all seven targets:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{\texttt{Mode~0} descending odd-gap tile (\texttt{resident\_\allowbreak plan\_\allowbreak tile.sv}, $1{,}492/2{,}792/12{,}003$~LUTs):} Folds descending occupied odd bins via $\sum_{t=0}^{M-1} (2 b_t + 1) S_t = (\sum_{t=0}^{M-1} S_t) + 2 \sum_{t=0}^{M-1} (b_t - b_{t+1}) \sum_{u=0}^{t} S_u$ ($b_M := 0$) with $0$ stall clocks on $\Delta_t = 1$, cutting modeled clocks by \textbf{$2.03\times$--$2.13\times$} vs.\ 2-clock RMW and \textbf{$1.03\times$--$1.13\times$} vs.\ 1-clock forwarded SDP bucket schedules.
+  \item \emph{4-slot \texttt{Shared\allowbreak Ternary\allowbreak HornerT4} tile (\texttt{t4\_\allowbreak horner\_\allowbreak tile.sv}, $1{,}308/\allowbreak 2{,}322/\allowbreak 11{,}121$~LUTs, $129/\allowbreak 257/\allowbreak 1{,}153$~FFs; plus $7{,}820$-LUT combinational \texttt{bf16\_\allowbreak round\_\allowbreak exact.sv}):} Consumes up to four signed 40-entry \texttt{T4} lookups per clock into a dual-register (\texttt{acc} + \texttt{plane\_\allowbreak sum}) pipeline, cutting modeled clocks by \textbf{$3.64\times$--$3.80\times$} prep-inclusive (\textbf{$3.69\times$--$3.83\times$} tile-only) vs.\ 2-clock RMW, \textbf{$1.84\times$--$2.01\times$} (\textbf{$1.87\times$--$2.03\times$} tile-only) vs.\ 1-clock SDP, and \textbf{$1.79\times$--$1.82\times$} vs.\ \texttt{Mode~0}.
+\end{enumerate}
+
+\paragraph{Cross-Platform Pure-Rust Multi-Core + Universal \texttt{SM~7.0+}/\texttt{SM~8.0+} CUDA PTX Suite Across Both Engines (\texttt{rust\_backend/}).}
+Our standalone \texttt{\#![no\_std]} Rust crate (\texttt{rustc 1.85.1}) and cross-platform C11 POSIX/Win32 Driver API bridge compile identically to Linux (\texttt{libzero\_\allowbreak mul\_\allowbreak bf16\_\allowbreak rust.so}, \texttt{gcc -Werror -Wl,-z,defs}), Windows (\texttt{zero\_\allowbreak mul\_\allowbreak bf16\_\allowbreak rust.dll}, MSVC \texttt{/W4 /WX}), and standalone native Rust CLIs (\texttt{matrix\_\allowbreak bench\_\allowbreak cli}, \texttt{qwen\_\allowbreak safetensors\_\allowbreak cli}) with runtime \texttt{CPUID}/\texttt{XCR0} AVX2 dispatch. It bundles precompiled \textbf{zero-\texttt{.local}-spill \texttt{SM~7.0+} and \texttt{SM~8.0+} PTX} (\texttt{t4\_\allowbreak zero\_\allowbreak mul\_\allowbreak sm70.ptx} + \texttt{t4\_\allowbreak cb\_\allowbreak mma\_\allowbreak sm80.ptx}: $0$ \texttt{.local} stack bytes across \emph{all $51/51$} device entry points, forward-compatible from Volta \texttt{V100} through Blackwell \texttt{B200}) implementing \textbf{both} Engine~I (multi-core Rust + GPU PTX $\F_5^d$ canonical projective-prefix radix-5 admission, $k$-tap gather, 4-term hybrid blind compile, and device $\max|B|$ overflow guards through $N=15{,}625$) \textbf{and} Engine~II (multi-core Rust + GPU PTX \texttt{K64} sub-panel \texttt{CSD-Horner-T5}, $640$-block \texttt{u16} \texttt{T4} with folded single-rounded affine $[W\,|\,b]$ bias and GPU \texttt{i576} \texttt{ExactDyadicAccumulator}, \texttt{.shared}-SRAM-tiled zero-mul \texttt{INT8}$\to$\texttt{INT32}/\texttt{INT64} GPU GEMM, single-CTA \texttt{.shared} 2D-FFT \texttt{BCCB}, and $1.25$--$1.50$~B/wt sign-split \texttt{cb10--12} + 3-gear zero-scratch \texttt{mma.sync} Tensor Cores). Installing via \texttt{pip install ./rust\_backend} requires no nightly Rust or \texttt{nvptx64} toolchain, sizes GDDR6/HBM residency via NVML-clamped physical free VRAM (immune to Windows WDDM virtual over-reporting while auto-streaming overflow layers over async double-buffered pinned DMA), and patches \texttt{nn.Linear}, HuggingFace \texttt{Conv1D}, and $>1\text{B}$-weight heads including \texttt{lm\_head} with zero fallback to inexact \texttt{F.linear}.
+
+% ============================================================================
+\section{Head-to-Head Benchmarks: Engine I (\S\ref{sec:bench-e1-scale}--\ref{sec:bench-e1-solves}) and Engine II (\S\ref{sec:bench-e2-bf16}--\ref{sec:bench-e2-qwen})}
+\label{sec:benchmarks}
+
+\paragraph{Controlled Cloud Xeon and Local CUDA Benchmark Environments.}
+To ensure unitary, contention-free CPU timing alongside gold-standard external comparators, all C11 and multi-core CPU Rust benchmarks in Sections~\ref{sec:bench-e1-scale}--\ref{sec:bench-e2-bf16} (\texttt{code/benchmark\_results.json}) were executed on a dedicated Google Cloud \texttt{c3-standard-22} 4th-Gen Intel Xeon Sapphire Rapids host (\texttt{Xeon Platinum 8481C @ 2.70GHz}, $11$ physical cores / $22$ vCPUs, $88$~GB DDR5, Ubuntu Linux \texttt{6.8.0-1077-gcp}, \texttt{GCC 11.4.0 -O3 -march=native -std=c11 -Wall -Wextra -Wpedantic -Werror}, $0$ warnings; Windows MSVC \texttt{19.50.35728 /O2 /W4 /WX} also verified in \texttt{code/build\_receipt.json}), pinned to logical CPU~4 with 1 BLAS thread (\texttt{scipy-openblas 0.3.29}, \texttt{python-flint 0.9.0}~\cite{flint}, \texttt{PyTorch 2.14.1+cpu} AVX-512 VNNI; plus unpinned all-22-vCPU comparators). GPU PTX and open-weight \texttt{Qwen2.5} benchmarks (\S\ref{sec:bench-e1-scale} and \S\ref{sec:bench-e2-qwen}, \texttt{rust\_backend/cloud\_gpu\_l4\_hybrid\_receipt.json} and \texttt{rust\_backend/rust\_qwen\_benchmark\_receipt.json}) run on a dedicated Google Cloud \texttt{g2-standard-8} \texttt{NVIDIA~L4} ($24$~GB GDDR6, \texttt{SM~8.9}, \texttt{PyTorch~2.9.1+cu129}) and a local 8.00~GiB NVIDIA RTX~3060~Ti (\texttt{SM~8.6}, \texttt{PyTorch 2.6.0+cu124}) with symmetric EcoQoS unthrottling. Every output is verified against untimed exact oracles.
+
+\subsection{Engine I Scaling: Sub-\texorpdfstring{$N^{2.25}$}{N\textasciicircum 2.25} CPU \& GPU PTX Products Through \texorpdfstring{$N=15{,}625$}{N=15,625} and Block-Tiled Padding}
+\label{sec:bench-e1-scale}
+
+Table~\ref{tab:exp1} compares canonical projective-prefix ($\mathcal{A}_{\mathrm{pref}}$) 1-thread C11, 22-thread pure-Rust CPU, and pure-Rust \texttt{SM~7.0+} GPU PTX against C11 baselines, AVX-512 OpenBLAS \texttt{DGEMM}, hardware \texttt{AMX-INT8} / Tensor-Core \texttt{INT8}, and GPU \texttt{cuBLAS} on $100\%$-nonzero full-rank 4-tap matrices $A = CR$ ($N = 5^d$, $d \in \{2,\dots,6\}$, certified full-rank over $\Q$ via Schur complement $12\times 61 > 15\times 43$ and verified mod $2^{31}-1$ at $N=3{,}125$; adding arbitrary integer baselines $u\1^\top+\1 v^\top+CR$ yields $9{,}718{,}223$ distinct entries at $N=3{,}125$ with identical $O(N^2\log N)$ scaling). On the Cloud Xeon CPU, canonical projective-prefix pruning cuts total scalar ops to $8.11\text{M}$ ($N=625$), $251.50\text{M}$ ($N=3{,}125$), and $7.51\text{B}$ ($N=15{,}625$, down $2.83\times$ from $21.24\text{B}$): prepared 1-thread C11 beats 1-thread AVX-512 \texttt{DGEMM} by \textbf{2.29$\times$} at $N=625$ ($3.1428$ vs.\ $7.2067$~ms; \textbf{22-T Rust $\mathbf{0.7129}$~ms beats all 11 physical AVX-512 cores [$0.8345$~ms] by 1.17$\times$}), reaches \textbf{6.60$\times$ faster than 1-thread AVX-512 \texttt{DGEMM}} at $N=3{,}125$ ($130.80$ vs.\ $863.61$~ms; \textbf{316.2$\times$} vs.\ Classical, \textbf{103.8$\times$} vs.\ Winograd~\cite{winograd68}, \textbf{145.4$\times$} vs.\ Strassen~\cite{strassen69}; fully cold first use $665.29$~ms = \textbf{1.30$\times$}; \textbf{22-T Rust $\mathbf{36.11}$~ms beats 11-core \texttt{DGEMM} [$79.43$~ms] by 2.20$\times$}), and at $N=15{,}625$ ($4N^2 = 976{,}562{,}500 = \mathbf{0.716\times(N^{9/4}/2)}$ multiplications; $7.51\text{B}$ vs.\ $7.63\text{T}$ total scalar ops = \textbf{$99.90\%$ fewer arithmetic steps [$1{,}016\times$ step reduction]}; $62{,}500/62{,}500$ taps recovered blindly; Xeon fixture SHA-256 \texttt{3805f7cd\dots}, GPU/primary fixture SHA-256 \texttt{886fe5f1\dots}) cuts 1-thread AVX-512 \texttt{DGEMM} runtime ($107{,}876.6$~ms) down to $3{,}754.8$~ms (\textbf{$96.5\%$ less time [28.73$\times$]}; \textbf{5.31$\times$} fully cold [$20{,}309.2$~ms], \textbf{2.52$\times$ faster on one single core than all 11 physical AVX-512 cores combined [$9{,}455.3$~ms]}, and \textbf{$23.1\%$ less time [1.30$\times$] than 1-thread Sapphire Rapids hardware \texttt{AMX-INT8} compute [$4{,}883.3$~ms; $1.70\times$ vs.\ $6{,}374.1$~ms pipeline]} even on bounded 8-bit $B$)---while \textbf{22-thread pure-Rust CPU ($\mathbf{836.5}$~\textbf{ms} direct; $1{,}608.7$~ms 256-col panels) cuts all-11-core Sapphire Rapids AVX-512 \texttt{DGEMM} runtime ($9{,}455.3$~ms) by $91.2\%$ (down to $8.8\%$ of 11-core time [11.30$\times$; $5.88\times$ paneled]; $2.04\times$ faster than 22-T \texttt{AMX-INT8} pipeline [$1{,}705.6$~ms])}. Crucially, Engine~I's cost is width-independent across 8- to 32-bit entries---avoiding the $3$--$4$ \texttt{INT8} slice products required for a 24-bit $B$ ($4$ in our radix-$128$ $15{,}625\times 256$ test, where 1-T C11 [$53.28$~ms] beats 4-slice 1-T \texttt{AMX-INT8} [$629.81$~ms] by \textbf{11.82$\times$}, 22-T Rust [$11.90$~ms] beats 4-slice 22-T \texttt{AMX-INT8} [$304.93$~ms] by \textbf{25.63$\times$}, and $15{,}625\times 64$ C11 panels run in $3.52$~ms [$3.37\times$ transform add cut vs.\ final-stage pruning, $5.09\times$ vs.\ unpruned]; $9$--$16$ slices when both operands are 24-bit; dedicated \texttt{AMX}/Tensor-Core \texttt{INT8} silicon leads at $N\le 3{,}125$ before Engine~I's $O(N^2\log N)$ scaling overtakes it by $N=15{,}625$). On GPU, \textbf{pure-Rust \texttt{SM~7.0+} PTX executes exact \texttt{int64}-output (certified \texttt{int32} transform lane) $N=3{,}125$ in $\mathbf{1.84}$~\textbf{ms} on Cloud \texttt{L4} ($82.33\times$ vs.\ \texttt{cuBLAS} \texttt{FP64} [$151.13$~ms], $\mathbf{2.31\times}$ vs.\ \texttt{cuBLAS} \texttt{FP32} [$4.24$~ms]; $2.41$~ms = $167.7\times$ vs.\ \texttt{FP64} on RTX~3060~Ti) and $N=15{,}625$ in $\mathbf{54.30}$~\textbf{ms} ($\mathbf{0.054}$~\textbf{s}) on Cloud \texttt{L4}---outrunning \texttt{L4} \texttt{cuBLAS} \texttt{FP64} ($18{,}553.7$~ms) by $\mathbf{341.67\times}$, approximate \texttt{cuBLAS} \texttt{FP32} ($766.2$~ms) by $\mathbf{14.11\times}$, and Ada \texttt{SM~8.9} Tensor-Core \texttt{INT8} ($74.41$~ms) by $\mathbf{1.37\times}$ ($\mathbf{2.26\times}$ on 24-bit $B$, $131.9$~ms full \texttt{int64} lane vs.\ $297.7$~ms $4\times$ single-slice TC-\texttt{INT8} estimate)---and in $\mathbf{81.65}$~\textbf{ms} on RTX~3060~Ti ($\mathbf{793.8\times}$ vs.\ \texttt{cuBLAS} \texttt{FP64} [$64{,}812.2$~ms], $\mathbf{17.42\times}$ vs.\ \texttt{FP32} [$1{,}422.2$~ms])}, with $0$ mismatches across all $244.1\text{M}$ \texttt{int64} outputs.
+
+For non-power-of-$5$ dimensions (Table~\ref{tab:exp456}), block-tiled $\F_5^d$ padding (\texttt{matmul\_\allowbreak incidence\_\allowbreak tiled\_\allowbreak padded\_\allowbreak c11}) beats Classical C11 by \textbf{23.84$\times$--99.82$\times$} and unpadded 1-thread AVX-512 \texttt{DGEMM} by \textbf{1.34$\times$} at $n=1{,}024$ ($24.28$ vs.\ $32.51$~ms; $2^2\times 625$ with coset continuation across the $226$ don't-care columns per Prop.~\ref{prop:extensions}(a), \textbf{2.63$\times$ faster} than single-block $K=3{,}125$ at $63.86$~ms) and \textbf{2.12$\times$} at $n=2{,}500$ ($211.95$ vs.\ $449.37$~ms; single-block \textbf{2.47$\times$} at $181.68$~ms; $5.54$~ms single-block / $7.08$~ms tiled vs.\ $4.07$~ms AVX-512 \texttt{DGEMM} at $n=500$). Retaining $Z=RB$ across $3$ banks yields \textbf{1.86$\times$--2.14$\times$} speedups ($3\times$ fewer panel allocations), while 4-term transpose $A^\top G$ at $N=625$ runs \textbf{28.52$\times$ faster} than Classical C11 ($11.56$ vs.\ $329.62$~ms).
+
+\begin{table}[htbp]
+\centering
+\caption{Engine~I Sub-$N^{2.25}$ Scaling (Exp.~1 Cloud Xeon \texttt{Platinum 8481C}, 1-thread pinned CPU~4 + all-11-core/22-T comparators, \texttt{benchmark\_results.json}; plus Cloud \texttt{NVIDIA~L4} / RTX~3060~Ti pure-Rust \texttt{SM~7.0+} GPU PTX vs.\ \texttt{cuBLAS} \& Tensor-Core \texttt{INT8}, \texttt{cloud\_gpu\_l4\_hybrid\_receipt.json} \& \texttt{rust\_qwen\_benchmark\_receipt.json}) on $100\%$-nonzero full-rank 4-tap matrices (canonical projective-prefix $\mathcal{A}_{\mathrm{pref}}$ for $N\ge 625$; $N=25, 125$ on $\mathcal{A}_{\mathrm{rad}}$). $^\dagger$Single trial on Classical/Winograd at $N=3{,}125$; analytical counts at $N=15{,}625$. $^*$Exact on bounded fixture ($|(AB)_{ij}|\le 3.85\times 10^7 < 2^{53}$), fails beyond $2^{53}$.}
+\label{tab:exp1}
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}r l c r r r r@{}}
+\toprule
+$N$ & Method (1-T Unless Noted) & 64b & Multiplications & Total Ops & Time (ms) & Speedup \\
+\midrule
+\multirow{7}{*}{$25$}
+ & Classical $O(N^3)$ C11 & Yes & $15{,}625$ & $30{,}625$ & $0.0215$ & $2.99\times$ \\
+ & Winograd (1968) C11 & Yes & $8{,}725$ & $33{,}025$ & $0.0057$ & $0.79\times$ \\
+ & Strassen (\texttt{leaf=16}) & Yes & $13{,}897$ & $29{,}329$ & $0.0242$ & $3.36\times$ \\
+ & Kronecker Python \texttt{int} & Yes & --- & --- & $0.4805$ & $66.74\times$ \\
+ & \texttt{NumPy} \texttt{int64} & Yes & --- & --- & $0.0092$ & $1.28\times$ \\
+ & \texttt{DGEMM} (1-T, AVX-512) & No$^*$ & --- & --- & $0.0021$ & $0.29\times$ \\
+ & \textbf{Pruned Inc.\ (1-T C11)} & \textbf{Yes} & $\mathbf{2{,}500}$ ($\mathbf{6.25\times\downarrow}$) & $\mathbf{6{,}975}$ ($\mathbf{4.39\times\downarrow}$) & $\mathbf{0.0072}$ & \textbf{Base} \\
+\midrule
+\multirow{7}{*}{$125$}
+ & Classical $O(N^3)$ C11 & Yes & $1{,}953{,}125$ & $3{,}890{,}625$ & $2.6197$ & $14.96\times$ \\
+ & Winograd (1968) C11 & Yes & $999{,}875$ & $3{,}952{,}625$ & $0.3998$ & $2.28\times$ \\
+ & Strassen (\texttt{leaf=32}) & Yes & $1{,}506{,}260$ & $3{,}155{,}460$ & $0.7043$ & $4.02\times$ \\
+ & Kronecker Python \texttt{int} & Yes & --- & --- & $13.7684$ & $78.63\times$ \\
+ & \texttt{NumPy} \texttt{int64} & Yes & --- & --- & $1.3081$ & $7.47\times$ \\
+ & \texttt{DGEMM} (1-T, AVX-512) & No$^*$ & --- & --- & $0.0888$ & $0.51\times$ \\
+ & \textbf{Pruned Inc.\ (1-T C11)} & \textbf{Yes} & $\mathbf{62{,}500}$ ($\mathbf{31.3\times\downarrow}$) & $\mathbf{434{,}875}$ ($\mathbf{8.95\times\downarrow}$) & $\mathbf{0.1751}$ & \textbf{Base} \\
+\midrule
+\multirow{7}{*}{\shortstack{$625$\\{\tiny $N^{2.25}$}\\{\tiny $1.95\text{M}$}}}
+ & Classical $O(N^3)$ C11 & Yes & $244{,}140{,}625$ & $487{,}890{,}625$ & $329.5839$ & $\mathbf{104.87\times}$ \\
+ & Winograd (1968) C11 & Yes & $122{,}655{,}625$ & $489{,}450{,}625$ & $60.9230$ & $\mathbf{19.38\times}$ \\
+ & Strassen (\texttt{leaf=32}) & Yes & $127{,}126{,}461$ & $283{,}176{,}437$ & $71.9663$ & $\mathbf{22.90\times}$ \\
+ & Kronecker Python \texttt{int} & Yes & --- & --- & $806.4517$ & $\mathbf{256.60\times}$ \\
+ & \texttt{NumPy} \texttt{int64} & Yes & --- & --- & $274.8271$ & $\mathbf{87.45\times}$ \\
+ & \texttt{DGEMM} (1-T / 11c) & No$^*$ & --- & --- & $7.2067$ ($0.83$) & $\mathbf{2.29\times}$ ($\mathbf{1.17\times}$) \\
+ & \textbf{Proj.\ Inc.\ (1-T / 22-T)} & \textbf{Yes} & $\mathbf{1{,}562{,}500}$ ($\mathbf{<N^{2.25}}$) & $\mathbf{8{,}111{,}875}$ ($\mathbf{60.1\times\downarrow}$) & $\mathbf{3.1428}$ ($\mathbf{0.71}$) & \textbf{Base} \\
+\midrule
+\multirow{7}{*}{\shortstack{$3{,}125$\\{\tiny $N^{2.25}$}\\{\tiny $73.0\text{M}$}}}
+ & Classical $O(N^3)$ C11$^\dagger$ & Yes & $30{,}517{,}578{,}125$ & $61{,}025{,}390{,}625$ & $41{,}358.3$ & $\mathbf{316.21\times}$ \\
+ & Winograd (1968) C11$^\dagger$ & Yes & $15{,}273{,}434{,}375$ & $61{,}064{,}440{,}625$ & $13{,}576.2$ & $\mathbf{103.80\times}$ \\
+ & Strassen (\texttt{leaf=32}) & Yes & $12{,}245{,}524{,}492$ & $26{,}825{,}561{,}464$ & $19{,}019.2$ & $\mathbf{145.41\times}$ \\
+ & \texttt{DGEMM} (1-T, AVX-512) & No$^*$ & --- & --- & $863.6$ & $\mathbf{6.60\times}$ \\
+ & \texttt{DGEMM} (\textbf{11c}, AVX-512) & No$^*$ & --- & --- & $79.4$ & $\mathbf{2.20\times}$ vs.\ 22T \\
+ & \textbf{Proj.\ Inc.\ (1-T / 22-T)} & \textbf{Yes} & $\mathbf{39{,}062{,}500}$ ($\mathbf{781\times\downarrow}$) & $\mathbf{251{,}496{,}875}$ ($\mathbf{243\times\downarrow}$) & $\mathbf{130.8}$ ($\mathbf{36.1}$) & \textbf{Base} \\
+ & \textbf{Proj.\ Inc.\ (L4 / 3060Ti)} & \textbf{Yes} & $\mathbf{39{,}062{,}500}$ ($\mathbf{0.54\,N^{2.25}}$) & $\mathbf{251{,}496{,}875}$ ($0$ sp.) & $\mathbf{1.84}$ ($\mathbf{2.41}$) & $\mathbf{82.3\times} / \mathbf{168\times}$ \\
+\midrule
+\multirow{6}{*}{\shortstack{$15{,}625$\\{\tiny $\frac{1}{2}N^{2.25}$}\\{\tiny $1.36\text{B}$}}}
+ & Classical / Strassen (analyt.)$^\dagger$ & Yes & $3.81\text{T} / 1.16\text{T}$ & $7.63\text{T} / 2.50\text{T}$ & --- & --- \\
+ & \texttt{DGEMM} (1-T, AVX-512) & No$^*$ & --- & --- & $107{,}876.6$ & $\mathbf{28.73\times}$ vs.\ 1T \\
+ & \texttt{DGEMM} (\textbf{11c}) / \texttt{AMX} (1T) & No$^*$ & --- & --- & $9{,}455.3$ / $4{,}883.3$ & $\mathbf{11.30\times}$ / $\mathbf{1.30\times}$ \\
+ & \textbf{Proj.\ Inc.\ (1-T C11)} & \textbf{Yes} & $\mathbf{976{,}562{,}500}$ ($\mathbf{<\frac{1}{2}N^{2.25}}$) & $\mathbf{7{,}507{,}484{,}375}$ ($\mathbf{1016\times\downarrow}$) & $\mathbf{3{,}754.8}$ & \textbf{Beats 11c \& AMX} \\
+ & \textbf{Proj.\ Inc.\ (22-T Rust)} & \textbf{Yes} & $\mathbf{976{,}562{,}500}$ (\texttt{3805f7cd}) & $\mathbf{7{,}507{,}484{,}375}$ ($1.61$s pn) & $\mathbf{836.5}$ & $\mathbf{11.30\times}$ \textbf{vs.\ 11c} \\
+ & \textbf{Proj.\ Inc.\ (L4 / 3060Ti)} & \textbf{Yes} & $\mathbf{976{,}562{,}500}$ (\texttt{886fe5f1}) & $\mathbf{7{,}507{,}484{,}375}$ ($0$ sp.) & $\mathbf{54.3}$ ($\mathbf{81.7}$) & $\mathbf{342\times} / \mathbf{794\times}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Engine I Blind Discovery: Outlier-Immune 4-Term Hybrid and Boyer--Moore Recovery}
+\label{sec:bench-e1-blind}
+
+Table~\ref{tab:exp2} evaluates blind 4-term discovery on raw $98.72\%$-, $99.16\%$-, and $99.12\%$-nonzero full-rank matrices ($N\in\{25,125,625\}$) $A = u\1^\top + \1 v^\top + C R + E$ corrupted by $\pm 1{,}000{,}007$ outliers (where pure incidence $C = A R^{-1}$ densifies to $99.87\%$--$100.0\%$ nonzeros; GPU 4-term hybrid execution + device $\max|B|$ overflow guard also verified at $N=625$ with $0$ mismatches). Blind recovery reconstructs $100\%$ of planted rows at $N=25, 125$ and $624/625$ planted rows ($4{,}992/5{,}000$ [$99.84\%$] planted taps) at $N=625$ while emitting $100\%$ exact products $AB$: multiplications drop by $\mathbf{49.20\times}$ at $N=625$ (\textbf{27.42$\times$ faster} than Classical C11, amortizing compilation in \textbf{$5$ products}). Across all $20$ multi-seed and outlier-congestion runs in \texttt{benchmark\_\allowbreak results.json} ($20/20$ exact products), $3$-outlier/row sweeps achieve $99.92\%$ literal row match at $N=625$ ($4{,}996/5{,}000$ rows) and $8.6\times$--$12.1\times$ multiplication reduction at $N=125$ ($95.3\%$--$100\%$ tap recall), graceful fallback to explicit exceptions under $8$-outlier/row congestion beyond the slice-majority margin, and reduced multiplications on $9$-tap $N=25$ residual folding ($5{,}450$--$5{,}750$ vs.\ $6{,}025$). On arbitrary-shape additive matrices with $100\%$ distinct $u_i,v_j$ and hostile $100\%$-corrupted row~$0$ and column~$0$ (Table~\ref{tab:exp456}), Boyer--Moore recovery (\texttt{additive\_\allowbreak plan\_\allowbreak recover\_\allowbreak c11}) beats Classical C11 by \textbf{30.49$\times$--132.09$\times$} and 1-thread AVX-512 \texttt{DGEMM} by \textbf{1.34$\times$--2.94$\times$}.
+
+\begin{table}[htbp]
+\centering
+\caption{Engine~I Blind 4-Term Hybrid Discovery (Exp.~2 Cloud Xeon, 1-thread pinned, \texttt{benchmark\_results.json}): Raw $98.72\%$-, $99.16\%$-, and $99.12\%$-nonzero full-rank matrices with $\pm 10^6$ outliers. Last column lists prepared runtime (speedup vs.\ Classical; breakeven drives).}
+\label{tab:exp2}
+\footnotesize
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}r l r r r r@{}}
+\toprule
+$N$ & Method (1-Thread) & Multiplications & Total Scalar Ops & Compile (ms) & Prepared (ms) \\
+\midrule
+\multirow{7}{*}{$25$}
+ & Classical $O(N^3)$ C11 & $15{,}625$ & $30{,}625$ & --- & $0.0216$ \\
+ & Winograd (1968) C11 & $8{,}725$ & $33{,}025$ & --- & $0.0059$ \\
+ & Strassen (1969) (\texttt{leaf=16}) & $13{,}897$ & $29{,}329$ & --- & $0.0241$ \\
+ & \texttt{NumPy} \texttt{int64} & --- & --- & --- & $0.0118$ \\
+ & Pure Incidence ($100\%$ nz $C$) & $15{,}625$ & $33{,}850$ & --- & $0.0242$ \\
+ & \texttt{Float64 DGEMM} (AVX-512) & --- & --- & --- & $0.0022$ \\
+ & \textbf{4-Term Hybrid ($123$p)} & $\mathbf{2{,}975}$ ($\mathbf{5.25\times\downarrow}$) & $\mathbf{8{,}625}$ ($\mathbf{3.55\times\downarrow}$) & $0.150$ ($42.7\text{K}$) & $\mathbf{0.0081}$ ($\mathbf{2.67\times}$, 12d) \\
+\midrule
+\multirow{7}{*}{$125$}
+ & Classical $O(N^3)$ C11 & $1{,}953{,}125$ & $3{,}890{,}625$ & --- & $2.6216$ \\
+ & Winograd (1968) C11 & $999{,}875$ & $3{,}952{,}625$ & --- & $0.3979$ \\
+ & Strassen (1969) (\texttt{leaf=32}) & $1{,}506{,}260$ & $3{,}155{,}460$ & --- & $0.6766$ \\
+ & \texttt{NumPy} \texttt{int64} & --- & --- & --- & $1.2681$ \\
+ & Pure Incidence ($99.99\%$ nz $C$) & $1{,}953{,}000$ & $4{,}231{,}500$ & --- & $2.7425$ \\
+ & \texttt{Float64 DGEMM} (AVX-512) & --- & --- & --- & $0.0897$ \\
+ & \textbf{4-Term Hybrid ($1{,}249$p)} & $\mathbf{146{,}250}$ ($\mathbf{13.4\times\downarrow}$) & $\mathbf{627{,}750}$ ($\mathbf{6.20\times\downarrow}$) & $33.21$ ($6.02\text{M}$) & $\mathbf{0.2947}$ ($\mathbf{8.90\times}$, 15d) \\
+\midrule
+\multirow{7}{*}{$625$}
+ & Classical $O(N^3)$ C11 & $244{,}140{,}625$ & $487{,}890{,}625$ & --- & $329.672$ \\
+ & Winograd (1968) C11 & $122{,}655{,}625$ & $489{,}450{,}625$ & --- & $61.543$ \\
+ & Strassen (1969) (\texttt{leaf=32}) & $127{,}126{,}461$ & $283{,}176{,}437$ & --- & $69.204$ \\
+ & \texttt{NumPy} \texttt{int64} & --- & --- & --- & $268.089$ \\
+ & Pure Incidence ($99.87\%$ nz $C$) & $243{,}816{,}875$ & $503{,}323{,}750$ & --- & $335.309$ \\
+ & \texttt{Float64 DGEMM} (AVX-512) & --- & --- & --- & $7.771$ \\
+ & \textbf{4-Term Hybrid ($8{,}493$p)} & $\mathbf{4{,}961{,}875}$ ($\mathbf{49.2\times\downarrow}$) & $\mathbf{25{,}959{,}375}$ ($\mathbf{18.8\times\downarrow}$) & $1{,}518.7$ ($355\text{M}$) & $\mathbf{12.023}$ ($\mathbf{27.42\times}$, \textbf{5d}) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Engine I Solvers, \texttt{FLINT}-Verified \texorpdfstring{$22{,}595$}{22,595}-Bit Determinants, and Generic Dense-Base Continued Updates}
+\label{sec:bench-e1-solves}
+
+Tables~\ref{tab:exp456} and~\ref{tab:exp7} complete Engine~I's linear-algebra, \texttt{FLINT~0.9.0}~\cite{flint}, and generic-base suite:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \emph{Projective $\Q$-solves, degree-3 \texttt{PortAction}/\texttt{PortSolve}, and $22{,}595$-bit shuffled determinants vs.\ \texttt{FLINT~0.9.0} and SuperLU:} 2{,}048-bit projective $4\times 4$-line exact $\Q$-solves cut $2N^3/3$ LU ops by \textbf{2{,}685.7$\times$} (\textbf{5{,}625.2$\times$} under $4\times 4$ Gaussian line counts) in $4.36$~ms ($5.53$~ms on discovered chart, \textbf{44.85$\times$ faster prepared and 34.17$\times$ faster cold [$7.26$~ms] than \texttt{FLINT} Dixon \texttt{fmpq\_mat.solve()} [$248.02$~ms]}). On degree-3 port operators ($N=2n^2-n$ up to $8{,}128$; $252$--$1{,}250\times$ one-direction byte compression, $86.7$--$349.5\times$ full bidirectional C struct), \texttt{port\_\allowbreak action\_\allowbreak apply\_\allowbreak c11} beats compiled C11 CSR+rank-2 by \textbf{2.24$\times$--2.35$\times$} (SciPy CSR by \textbf{3.86$\times$--4.18$\times$} on 8-RHS panels) and dense \texttt{DGEMV} by up to \textbf{1{,}447$\times$}, while \texttt{port\_\allowbreak solve\_\allowbreak c11} at $N=2{,}016$ \textbf{beats \texttt{FLINT} \texttt{nmod\_mat.solve()} ($922.25$~ms) by 3{,}258.8$\times$ cold ($0.283$~ms) and pre-inverted \texttt{FLINT} \texttt{nmod\_mat} multiplication ($1.75$~ms) by 63.21$\times$ prepared ($27.6\,\mu\text{s}$; 2{,}247$\times$ vs.\ C11 Gauss)}, and at $N=8{,}128$ beats SuperLU \texttt{splu}+Woodbury by \textbf{5.22$\times$ prepared (8.86$\times$ cold vs.\ \texttt{spsolve}; $99.7\,\mu\text{s}$ prepared, $1.38$~ms cold)}. On $100\%$-distinct hidden-shuffled $\F_5^d$ 2-adic matrices, blind $O(N^2\log N)$ discovery + prepared $O(N)$-block determinants beat \textbf{\texttt{FLINT} \texttt{fmpz\_mat.det()} ($6{,}085.4$~ms) by 29{,}450$\times$ prepared ($0.207$~ms) and 3{,}184$\times$ cold ($1.91$~ms)}---and 814-prime C11 modular Gauss ($85.94$~s) by \textbf{414{,}725$\times$ prepared (44{,}986$\times$ cold)}---on the exact \textbf{$22{,}595$-bit signed determinant} ($+1$) at $N=625$ ($3{,}586\times$ prepared / $946\times$ cold at $N=125$, $3{,}716$~bits).
+  \item \emph{Generic unstructured dense-base shears and 384-bit-guarded sub-$N^{2.25}$ continued updates:} On $100\%$ unstructured random full-rank matrices, unimodular unit shears certify $\rank(\Delta A)=\rank(\Delta B)=N$ with \textbf{$0$ multiplications} ($1.16 / 53.9$~ms), while staged $3(r+s)N^2$ exact continued updates (\texttt{mm\_continued\_acc384} intermediate overflow immunity) execute strictly below $N^{9/4}$ multiplications at both $N=625$ (\texttt{refresh=0}: $1.56\text{M} < 1.95\text{M}$, \textbf{117.0$\times$} vs.\ Classical, \textbf{2.76$\times$} vs.\ full \texttt{DGEMM}; \texttt{refresh=1}: $2.34\text{M}$ muls, \textbf{93.7$\times$} vs.\ Classical, \textbf{2.21$\times$} vs.\ full \texttt{DGEMM}) and $N=3{,}125$ ($r=s=1$, \texttt{refresh=1}: $58.59\text{M} < 73.02\text{M}$ multiplications, \textbf{417.9$\times$ faster} than Classical C11, \textbf{8.76$\times$ faster} than full AVX-512 \texttt{DGEMM}, and \textbf{1.51$\times$ faster than 1-thread AVX-512 BLAS low-rank updates} at $99.0$ vs.\ $149.3$~ms; while AVX-512 BLAS low-rank panels led scalar 64/384-bit integer loops on the remaining higher-rank/\texttt{refresh=0} cases, \texttt{matmul\_\allowbreak continued\_\allowbreak update\_\allowbreak c11} now also dispatches a certified $<2^{53}$ exact \texttt{FP64} FMA / $<2^{31}$ \texttt{int32\_t} SIMD fast lane alongside automatic 64/384-bit promotion, and $r=s=4$ runs \textbf{108.9$\times$--180.9$\times$ faster} than Classical and \textbf{2.28$\times$--3.79$\times$ faster} than full \texttt{DGEMM}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Engine~I Extensions, Generic-Base Updates, \& Compact \texttt{K64} 0-Mul \texttt{T5} (Exps.~4--6 \& 9, Cloud Xeon 1-T pinned + 22-T Rust \texttt{T5}, \texttt{benchmark\_results.json}): Boyer--Moore recovery, retained 3-bank $Z=RB$, block-tiled padding (single-block in parens), transpose, projective $\Q$-solves vs.\ \texttt{FLINT}, unimodular shears, 384b-guarded continued updates (\texttt{lr} = 1-T BLAS low-rank), and 0-mul \texttt{CSD-Horner-T5}.}
+\label{tab:exp456}
+\scriptsize
+\setlength{\tabcolsep}{1.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r r r r@{}}
+\toprule
+Capability & Shape & Muls & Scalar Ops & Class./BLAS & Time (ms) & Gain (Class./BLAS) \\
+\midrule
+Boyer--Moore ($u,v$ dist.) & $256^3$ & $457{,}472$ & $979{,}968$ & $22.83 / 0.580$ & $0.749$ ($1.19$c) & $\mathbf{30.49\times} / 0.78\times$ \\
+Boyer--Moore ($u,v$ dist.) & $1024^3$ & $7{,}334{,}912$ & $15{,}716{,}352$ & $1{,}454 / 32.34$ & $\mathbf{11.01}$ ($30.2$c) & $\mathbf{132.1\times} / \mathbf{2.94\times}$ \\
+Boyer--Moore Rect. & $300{\times}512{\times}192$ & $483{,}648$ & $1{,}065{,}216$ & $39.78 / 1.051$ & $\mathbf{0.786}$ ($3.14$c) & $\mathbf{50.61\times} / \mathbf{1.34\times}$ \\
+\midrule
+3-Bank Shared $Z{=}RB$ & $3{\times}625^2$ & $4{,}687{,}500$ & $23{,}893{,}125$ & $20.50$ (unsh.) & $11.00$ & $\mathbf{1.86\times}$ ($3{\times}$ alloc$\downarrow$) \\
+3-Bank Shared $Z{=}RB$ & $3{\times}3125^2$ & $117{,}187{,}500$ & $791{,}340{,}625$ & $786.7$ (unsh.) & $367.1$ & $\mathbf{2.14\times}$ ($3{\times}$ alloc$\downarrow$) \\
+Tiled / 1-Blk Pad & $n{=}500$ & $5.2\text{M} / 1.0\text{M}$ & $15.4\text{M} / 14.3\text{M}$ & $168.8 / 4.07$ & $7.08$ ($5.54$) & $\mathbf{23.8\text{--}30.5\times}$ Cls \\
+\textbf{Tiled Pad ($2^2{\times}625$)} & $\mathbf{n{=}1024}$ & $\mathbf{9{,}862{,}144}$ & $\mathbf{70{,}088{,}704}$ & $1{,}451 / 32.51$ & $\mathbf{24.28}$ ($63.9$) & $\mathbf{59.78\times} / \mathbf{1.34\times}$ \\
+\textbf{Tiled / 1-Blk Pad} & $\mathbf{n{=}2500}$ & $\mathbf{132\text{M} / 25\text{M}}$ & $\mathbf{510\text{M} / 513\text{M}}$ & $21{,}156 / 449.4$ & $\mathbf{212.0}$ ($\mathbf{181.7}$) & $\mathbf{99.8\times} / \mathbf{2.47\times}$ \\
+\textbf{4-Term Transpose $A^\top G$} & $N{=}625$ & $\mathbf{5{,}068{,}125}$ & $\mathbf{16{,}448{,}125}$ & $329.6 / 7.76$ & $\mathbf{11.56}$ & $\mathbf{28.52\times}$ Cls \\
+\textbf{Proj.\ $4{\times}4$ $\Q$ Solve} & $N{=}625$ & $\mathbf{26{,}834}$ & $\mathbf{60{,}602}$ & $248.0$~\texttt{FLINT} & $\mathbf{4.36}$ ($\mathbf{5.53}$d) & $\mathbf{44.9\times}$ ($\mathbf{34.2\times}$c) \\
+\midrule
+Unimodular Unit Shears & $N{=}625 / 3125$ & $\mathbf{0}$ & $0.78\text{M} / 19.5\text{M}$ & $\rank\Delta{=}N$ & $1.16 / 53.9$ & $\mathbf{0}$ \textbf{muls, $\rank{=}N$} \\
+\textbf{Cont.\ Upd.\ ($r{=}s{=}1$)} & $N{=}625$ (\texttt{0/1}) & $\mathbf{1.56\text{M}} / 2.34\text{M}$ & $3.13\text{M} / 4.69\text{M}$ & $329.7 / 7.77$f & $\mathbf{2.82} / \mathbf{3.52}$ & $\mathbf{117\times}$ ($\mathbf{2.76\times}$f) \\
+\textbf{Cont.\ Upd.\ ($r{=}s{=}1$)} & $N{=}3125$ (\texttt{r=1}) & $\mathbf{58{,}593{,}750}$ & $\mathbf{117{,}181{,}250}$ & $41{,}370 / 149.3$lr & $\mathbf{99.00}$ & $\mathbf{417.9\times} / \mathbf{1.51\times}$ lr \\
+Cont.\ Upd.\ ($r{=}s{=}4$) & $N{=}3125$ (\texttt{0/1}) & $156.4\text{M} / 234.4\text{M}$ & $312.7\text{M} / 468.7\text{M}$ & $41{,}370 / 867.6$f & $228.7 / 379.9$ & $\mathbf{181\times}$ ($\mathbf{3.79\times}$f) \\
+\textbf{0-Mul \texttt{K64 T5}} & $3{\times}625^2$ & $\mathbf{0}$ & $\mathbf{1.04\text{B}}$ ($4.20\times$ sp) & $989.2 / 21.6$ & $\mathbf{77.57}$ ($\mathbf{11.6}$R) & $\mathbf{12.75\times} / \mathbf{1.86\times}$ \\
+\textbf{0-Mul \texttt{K64 T5}} & $3{\times}3125{\times}8$ & $\mathbf{0}$ & $\mathbf{328\text{M}}$ ($4.44\times$ sp) & $334.8 / 19.8$ & $\mathbf{38.20}$ ($\mathbf{3.03}$R) & $\mathbf{8.77\times} / \mathbf{6.55\times}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Engine~I Degree-3 \texttt{PortAction}/\texttt{PortSolve} and Hidden-Shuffled $\F_5^d$ Exact Determinants (Exps.~7 \& 9, Cloud Xeon 1-thread pinned C11, \texttt{benchmark\_results.json}) vs.\ \texttt{FLINT~0.9.0}~\cite{flint}, compiled C11 CSR, SuperLU, and 814-prime C11 modular Gauss.}
+\label{tab:exp7}
+\scriptsize
+\setlength{\tabcolsep}{1.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r r r@{}}
+\toprule
+Workload & Shape & Structure & Fair Baseline & Our Time & Speedup \\
+\midrule
+\texttt{PortAction} & $n{=}32, N{=}2016$ & $310\times$ ($86.7\times$ 2d) & $17.4\,\mu\text{s}$ C11 CSR & $\mathbf{7.79}\,\mu\text{s}$ & $\mathbf{2.24\times}$ ($\mathbf{138\times}$ BLAS) \\
+\texttt{PortAction} & $n{=}64, N{=}8128$ & $1250\times$ ($349.5\times$ 2d) & $56.2\,\mu\text{s}$ C11 CSR & $\mathbf{23.93}\,\mu\text{s}$ & $\mathbf{2.35\times}$ ($\mathbf{1447\times}$ BLAS) \\
+\textbf{\texttt{PortSolve} (FLINT)} & $N{=}2016$ ($\F_{65537}$) & $269\times$ vs.\ $2N^2$ LU & $1.75$i/$922$~ms FLINT & $\mathbf{27.6}\,\mu\text{s}$ ($\mathbf{0.28}$c) & $\mathbf{63.2\times}$i ($\mathbf{3259\times}$c) \\
+\texttt{PortSolve} (SuperLU) & $N{=}8128$ ($121.9\text{K}$ ops) & $1084\times$ vs.\ $2N^2$ LU & $0.520/12.3$~ms \texttt{splu} & $\mathbf{99.7}\,\mu\text{s}$ ($\mathbf{1.38}$c) & $\mathbf{5.22\times}$ ($\mathbf{8.86\times}$c) \\
+Shuffled $\F_5^3$ $\det$ & $N{=}125$ ($3{,}716$~bits) & $136$p mod-Gauss & $106.5$~ms C11 mod-G & $\mathbf{0.030}$~ms ($0.11$c) & $\mathbf{3586\times}$ ($\mathbf{946\times}$c) \\
+\textbf{Shuffled $\F_5^4$ $\det$} & $N{=}625$ ($\mathbf{22{,}595}$b) & FLINT / $814$p mod-G & $\mathbf{6.09}$s FLINT ($85.9$s) & $\mathbf{0.207}$~ms ($\mathbf{1.91}$c) & $\mathbf{29{,}450\times}$ ($\mathbf{3184\times}$c) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Engine II Zero-Multiplier \texttt{T5}/\texttt{T4} Software, Partitioned Batches, Cancellation Fidelity, and 0-DSP Silicon}
+\label{sec:bench-e2-bf16}
+
+On dense $8\text{b}\times 6\text{b}$ integer banks (Table~\ref{tab:exp456}, bottom rows, and Exp.~9), zero-multiplier \texttt{CSD-Horner-T5} cuts total scalar ops \textbf{1.30$\times$ below $3(2N^3-N^2)$} ($8.82\text{M}$ grouped ops at $125^2$), while compact 64-block (\texttt{K64}) \texttt{uint16\_t} sub-panel plans shrink live requested memory by \textbf{2.11$\times$--4.44$\times$} ($52.5\%$--$77.5\%$; $84.8$~MB vs.\ $376.4$~MB original sparse \texttt{CsdHornerT5Plan} and $2.76\times$ smaller than $234.4$~MB dense \texttt{FP64}, accelerating C11 \texttt{T5} by \textbf{16.0$\times$--70.3$\times$}), \textbf{outrun Classical C11 multiply with $0$ multiplications by 2.78$\times$ ($125^2$: $2.83$--$2.85$ vs.\ $7.88$~ms; 22-T Rust $0.76$~ms), 12.75$\times$ ($625^2$: $77.57$ vs.\ $989.24$~ms; 22-T Rust $11.62$~ms, beating 1-T AVX-512 \texttt{DGEMM} [$21.63$~ms] by 1.86$\times$), and 8.77$\times$--8.80$\times$ ($3{,}125\times 3{,}125\times 8$: $38.13$--$38.20$ vs.\ $334.79$--$335.45$~ms)}, and in \textbf{22-thread pure Rust ($3.03$~ms) beat pre-stacked 1-thread AVX-512 OpenBLAS \texttt{DGEMM} ($19.84$~ms; $31.76$~ms across 3 separate bank calls) by 6.55$\times$ ($10.49\times$ vs.\ 3-call) and reach $0.68\times$ of pre-stacked 22-T \texttt{DGEMM} ($2.06$~ms; beating 3-call 22-T \texttt{DGEMM} [$7.60$~ms] by $2.51\times$) with $0$ multiplications}. On unstructured $\mathcal{N}(0,0.02)$ IEEE-754 BF16 3-bank Transformer~\cite{vaswani17} projections ($\times 16$ drives) through width $K=5{,}120$ under matched 8-drive panel streaming (Table~\ref{tab:exp3a}):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \emph{Zero-multiplier \texttt{Shared\allowbreak Ternary\allowbreak HornerT4} vs.\ 128-bin scatter, AVX-512 \texttt{vpmullq}, and partitioned mixed-drive batches:} Whereas baseline AVX2 x86-64 CPUs lack SIMD 64-bit integer multiply (allowing \texttt{T4} to beat \texttt{CertifiedFastMul} outright by $1.05\times$--$1.20\times$ under MSVC AVX2), Sapphire Rapids Xeon compiles \texttt{CertifiedFastMul} with 8-wide AVX-512DQ \texttt{vpmullq} ($3.58$--$44.94$~ms); even against hardware 8-wide 64-bit SIMD multipliers, zero-multiplier C11 \texttt{T4} ($5.63$--$49.12$~ms) closes to \textbf{0.92$\times$} at $K=5{,}120$ ($33.10$ vs.\ $30.34$~ms on $1{,}024\times 5{,}120$) while beating 128-odd-bin accumulation by \textbf{2.53$\times$--5.67$\times$}, scalar \texttt{fmaf} by \textbf{2.86$\times$--3.42$\times$}, and 576-bit accumulation by \textbf{25.83$\times$--30.85$\times$}. On heterogeneous 64-drive batches ($3\times 1{,}024\times 2{,}048$, Exp.~9), partitioned \texttt{T4} achieves \textbf{3.74$\times$ speedup} ($187.7$ vs.\ $702.0$~ms) with one zero drive and \textbf{2.23$\times$ speedup} ($421.2$ vs.\ $937.7$~ms, $0$~ULP vs.\ $217$ corrupted \texttt{SGEMM} cells) with one $\pm 1.5\cdot 2^{120}$ outlier drive ($0.995\times$ on homogeneous drives).
+  \item \emph{Up to $246.3\times$ shift collapse, synthesized 0-DSP RTL, and 100\% cancellation immunity:} \texttt{T4} collapses total barrel shifts across the four 3-bank workloads by \textbf{52.9$\times$--234.6$\times$} (\textbf{246.33$\times$ alignment / 235.11$\times$ total} on $1{,}024\times 5{,}120$), while synthesized 0-DSP, 0-BRAM 4-slot \texttt{t4\_\allowbreak horner\_\allowbreak tile.sv} cuts modeled clocks by \textbf{3.69$\times$--3.83$\times$} tile-only (\textbf{3.64$\times$--3.80$\times$} prep-inclusive) vs.\ 2-clock RMW. On $48$ structured high-dynamic-range cancellation rows (Table~\ref{tab:exp3b}), 1-drive \texttt{SGEMV} fails on $48/48$ outputs ($32/48$ zeroed) and 16-drive \texttt{SGEMM} fails on $768/768$ outputs ($704/768$ zeroed), whereas \textbf{all exact kernels achieve $0/48$ and $0/768$ errors ($0$~ULP), plus $3{,}360/3{,}360$ exact signed subnormal-midpoint ties}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Engine~II BF16 Multi-Bank \& 0-DSP RTL Benchmark (Exp.~3A Cloud Xeon, 1-thread pinned, matched 8-drive panel streaming on \texttt{CertifiedFastMul} [AVX-512 \texttt{vpmullq}] and \texttt{SharedTernaryT4}, \texttt{benchmark\_results.json}): Unstructured finite BF16 3-bank workloads ($\times 16$ drives) through $K=5{,}120$. Plan (ms) is compile median (\texttt{T4}: $4.52$--$4.63$~B/wt; \texttt{FastMul}: $4.07$--$4.30$~B/wt). \texttt{RTL Clks} compares analytical \texttt{128-Bin} (\texttt{2-clk RMW / 1-clk SDP}) against synthesized \texttt{Mode~0} and 4-slot \texttt{T4} (prep-inclusive; Yosys 7-series: \textbf{0 \texttt{DSP48E1}}, \textbf{0 \texttt{RAMB18E1}}).}
+\label{tab:exp3a}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r r c c r r@{}}
+\toprule
+Shape & Method & Plan & Shifts/Drv & Acc (B) & RTL Clks & BRAM & 16-Drv & ULP \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{GQA Triad\\$512/128/128$\\$K{=}1024$}}
+ & Per-Cell 576b (muls) & $6.2$ & $786{,}432$ & $72/72/72$ & --- & --- & $145.33$ & $\mathbf{0}$ \\
+ & \texttt{CertifiedFastMul} (\texttt{vpmullq}, 8d) & $6.8$ & $13{,}870$ & $16/16/72$ & --- & --- & $3.583$ & $\mathbf{0}$ \\
+ & 128-Odd-Bin ($0$m, adapt.) & $6.1$ & $786{,}842$ & $2\text{K}/2\text{K}/9.2\text{K}$ & $1.67\text{M}/0.89\text{M}$ & $4/16$ & $14.25$ & $\mathbf{0}$ \\
+ & Odd-Group (\texttt{Mode~0} RTL) & $90.2$ & $394{,}770$ & $64/64/288$ & $0.788\text{M}$ & $\mathbf{0}$ & $160.75$ & $\mathbf{0}$ \\
+ & \textbf{\texttt{SharedTernaryT4} ($0$m, 8d)} & $\mathbf{58.8}$ & $\mathbf{14{,}869}$ & $\mathbf{16/32/144}$ & $\mathbf{0.447\text{M}}$ & $\mathbf{0}$ & $\mathbf{5.626}$ & $\mathbf{0}$ \\
+ & BF16 FMA / Scalar \texttt{fmaf} & --- & --- & $2 / 4$ & --- & --- & $166.4/16.06$ & $31\text{K}/1$ \\
+ & 1-T SIMD \texttt{SGEMM} (\emph{inexact}) & --- & --- & --- & --- & --- & $0.64$ & $0 (0)$ \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{Full 3-Bank\\$3\times 768$\\$K{=}1024$}}
+ & Per-Cell 576b (muls) & $18.5$ & $2{,}359{,}296$ & $72/72/72$ & --- & --- & $438.90$ & $\mathbf{0}$ \\
+ & \texttt{CertifiedFastMul} (\texttt{vpmullq}, 8d) & $20.5$ & $41{,}578$ & $16/16/72$ & --- & --- & $10.50$ & $\mathbf{0}$ \\
+ & 128-Odd-Bin ($0$m, adapt.) & $18.4$ & $2{,}360{,}652$ & $2\text{K}/2\text{K}/9.2\text{K}$ & $5.02\text{M}/2.66\text{M}$ & $4/16$ & $42.67$ & $\mathbf{0}$ \\
+ & Odd-Group (\texttt{Mode~0} RTL) & $301.7$ & $1{,}183{,}067$ & $64/64/288$ & $2.357\text{M}$ & $\mathbf{0}$ & $486.46$ & $\mathbf{0}$ \\
+ & \textbf{\texttt{SharedTernaryT4} ($0$m, 8d)} & $\mathbf{177.3}$ & $\mathbf{44{,}671}$ & $\mathbf{16/32/144}$ & $\mathbf{1.321\text{M}}$ & $\mathbf{0}$ & $\mathbf{16.62}$ & $\mathbf{0}$ \\
+ & BF16 FMA / Scalar \texttt{fmaf} & --- & --- & $2 / 4$ & --- & --- & $499.2/48.24$ & $31\text{K}/2$ \\
+ & 1-T SIMD \texttt{SGEMM} (\emph{inexact}) & --- & --- & --- & --- & --- & $1.85$ & $1 (5)$ \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{Scaled 3-Bank\\$3\times 1024$\\$K{=}2048$}}
+ & Per-Cell 576b (muls) & $77.3$ & $6{,}291{,}456$ & $72/72/72$ & --- & --- & $1191.35$ & $\mathbf{0}$ \\
+ & \texttt{CertifiedFastMul} (\texttt{vpmullq}, 8d) & $55.8$ & $59{,}195$ & $16/16/72$ & --- & --- & $29.87$ & $\mathbf{0}$ \\
+ & 128-Odd-Bin ($0$m, adapt.) & $76.9$ & $6{,}293{,}237$ & $2\text{K}/2\text{K}/9.2\text{K}$ & $12.98\text{M}/6.69\text{M}$ & $4/16$ & $150.64$ & $\mathbf{0}$ \\
+ & Odd-Group (\texttt{Mode~0} RTL) & $778.9$ & $2{,}086{,}319$ & $64/64/288$ & $6.274\text{M}$ & $\mathbf{0}$ & $1053.01$ & $\mathbf{0}$ \\
+ & \textbf{\texttt{SharedTernaryT4} ($0$m, 8d)} & $\mathbf{480.9}$ & $\mathbf{62{,}736}$ & $\mathbf{32/32/144}$ & $\mathbf{3.492\text{M}}$ & $\mathbf{0}$ & $\mathbf{38.62}$ & $\mathbf{0}$ \\
+ & BF16 FMA / Scalar \texttt{fmaf} & --- & --- & $2 / 4$ & --- & --- & $1322.6/132.0$ & $32\text{K}/1$ \\
+ & 1-T SIMD \texttt{SGEMM} (\emph{inexact}) & --- & --- & --- & --- & --- & $5.13$ & $1 (10)$ \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{Wide GQA\\$1024/256/256$\\$K{=}5120$}}
+ & Per-Cell 576b (muls) & $96.4$ & $7{,}864{,}320$ & $72/72/72$ & --- & --- & $1487.72$ & $\mathbf{0}$ \\
+ & \texttt{CertifiedFastMul} (\texttt{vpmullq}, 8d) & $70.9$ & $31{,}988$ & $16/16/72$ & --- & --- & $44.94$ & $\mathbf{0}$ \\
+ & 128-Odd-Bin ($0$m, adapt.) & $96.3$ & $7{,}865{,}178$ & $2\text{K}/2\text{K}/9.2\text{K}$ & $15.93\text{M}/8.06\text{M}$ & $4/16$ & $278.70$ & $\mathbf{0}$ \\
+ & Odd-Group (\texttt{Mode~0} RTL) & $962.2$ & $1{,}350{,}772$ & $64/64/288$ & $7.851\text{M}$ & $\mathbf{0}$ & $1030.09$ & $\mathbf{0}$ \\
+ & \textbf{\texttt{SharedTernaryT4} ($0$m, 8d)} & $\mathbf{630.0}$ & $\mathbf{33{,}528}$ & $\mathbf{32/32/144}$ & $\mathbf{4.372\text{M}}$ & $\mathbf{0}$ & $\mathbf{49.12}$ & $\mathbf{0}$ \\
+ & BF16 FMA / Scalar \texttt{fmaf} & --- & --- & $2 / 4$ & --- & --- & $1643.0/167.5$ & $32\text{K}/10$ \\
+ & 1-T SIMD \texttt{SGEMM} (\emph{inexact}) & --- & --- & --- & --- & --- & $6.74$ & $2 (10)$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Engine~II High-Dynamic-Range Cancellation Fidelity (Exp.~3B Cloud Xeon, $48$ structured BF16 rows, $K=1{,}024$, \texttt{scipy-openblas 0.3.29}): 1-drive (\texttt{SGEMV}) and 16-drive (\texttt{SGEMM}, $768$ outputs) BLAS vs.\ exact zero-multiplier engines.}
+\label{tab:exp3b}
+\footnotesize
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X@{}}
+\toprule
+Regime ($16$ rows) & BF16 FMA & Scalar \texttt{fmaf} & 1-Drv \texttt{SGEMV} & 16-Drv \texttt{SGEMM} & \textbf{Exact (\texttt{T4}/\texttt{FastMul})} \\
+\midrule
+I: 14b ($\pm 2^{20}$, $O(1)$) & $16/16$ zero & $12/16$ zero & $0/16$z ($16$ err, $58$u) & $192/256$z ($256$ err, $16.9\text{K}$u) & $\mathbf{0}$ \textbf{err, $0$ ULP (\texttt{Fast64})} \\
+II: 28b ($\pm 2^{20}$, $\sum 2^{-8}$) & $16/16$ zero & $16/16$ zero & $16/16$z ($16.5\text{K}$u) & $256/256$z ($256$ err, $16.5\text{K}$u) & $\mathbf{0}$ \textbf{err, $0$ ULP (\texttt{Fast64})} \\
+III: 150b ($\pm 1.5\cdot 2^{120}$) & $16/16$ zero & $16/16$ zero & $16/16$z ($14.4\text{K}$u) & $256/256$z ($256$ err, $14.4\text{K}$u) & $\mathbf{0}$ \textbf{err, $0$ ULP (\texttt{Full576})} \\
+\midrule
+Total ($48$ / $768$ out) & $48/48$ err & $48/48$ err & $32/48$z ($48/48$ err) & $704/768$z ($768/768$ err) & $\mathbf{0/48,\; 0/768}$ \textbf{err} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Engine II Plug-and-Play Open-Weight LLM and Zero-Multiplier GPU Suite (\texttt{rust\_backend/})}
+\label{sec:bench-e2-qwen}
+
+Anyone can deploy both compiled engines underneath PyTorch and HuggingFace Transformers on Linux or Windows (\texttt{SM~7.0+} Volta--Blackwell GPUs or multi-core x86-64 AVX2 CPUs):
+
+\medskip
+\noindent\fcolorbox{codeframe}{codebg}{%
+\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+\ttfamily\footnotesize
+\# 1. One-command cross-platform install (Linux .so \& Windows .dll; precompiled SM 7.0+/8.0+ PTX included)\\
+\$ pip install ./rust\_backend\quad \# CLI: python -m zero\_mul\_bf16 --model Qwen/Qwen2.5-3B --hybrid-gpu\\[3pt]
+\# 2A. Lossless-Weight 7-Lever Hybrid GPU (-25..-37\% VRAM, 0 B scratch, faster B=1..16, 8/12 GB fit + 8 GB auto-stream)\\
+from zero\_mul\_bf16 import patch\_hybrid\_gpu\_llm, patch\_exact\_zero\_mul\_bf16, answer\_questions\_shared\_owner, RustIncidenceLinear\\
+patch\_hybrid\_gpu\_llm(model, device="cuda")\quad \# 1.25-1.50 B/wt cb10-12 + on-chip mma.sync + FusedSwiGLU + CUDAGraph\\
+res = answer\_questions\_shared\_owner(model, tok, shared\_ctx, questions\_list, max\_new\_tokens=24)\\[3pt]
+\# 2B. Certified 0-multiplier exact BF16 (0 muls, 0 ULP batch drift) \& Engine I sub-N\textasciicircum 2.25 incidence layer\\
+patch\_exact\_zero\_mul\_bf16(exact\_model, release\_cpu\_plan\_on\_gpu=True);\; exact\_model.cuda()\\
+inc = RustIncidenceLinear.from\_ktap\_csr(dimension=6, m\_rows=15625, row\_ptr=rp, col\_idx=ci, values=vv)
+}}
+\medskip
+
+Table~\ref{tab:exp8_rust} reports live execution across 10 untouched open-weight checkpoints spanning 5 major Transformer families (\texttt{OpenAI GPT-2} $124\text{M}$ \& $1.56\text{B}$, \texttt{Meta Llama-3.2} $1.24\text{B}$ \& $3.21\text{B}$ and \texttt{Llama-3.1-8B} $8.03\text{B}$, \texttt{Microsoft Phi-3.5-mini} $3.82\text{B}$, \texttt{Mistral-7B-v0.3} $7.25\text{B}$, and \texttt{Qwen2.5-1.5B/3B/7B}), compiled \texttt{RustIncidenceLinear} drop-in layers, single-rounded affine and \texttt{i576} dyadic streams, and zero-multiplier \texttt{INT8}/\texttt{INT64} GPU GEMM (\texttt{rust\_\allowbreak qwen\_\allowbreak benchmark\_\allowbreak receipt.json}, \texttt{cloud\_\allowbreak qwen\_\allowbreak 4way\_\allowbreak benchmark\_\allowbreak receipt.json}, and \texttt{cloud\_\allowbreak gpu\_\allowbreak l4\_\allowbreak hybrid\_\allowbreak receipt.json}):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \emph{\texttt{Qwen2.5-1.5B/3B/7B} banks, single-pass affine BF16, \texttt{i576} residual streams, and 0-mul \texttt{INT8}/\texttt{INT64} GPU GEMM:} Across \texttt{1.5B} and \texttt{3B} \texttt{QKV}/\texttt{MLP} banks ($16$ drives), 20-thread AVX2 runs in \textbf{3.20--26.40~ms} and zero-spill \texttt{SM~7.0+} CUDA PTX runs in \textbf{0.87--15.62~ms} ($0$ weight multiplications, $0$~ULPs, up to $57.9\times$ over 1-T scalar; vs.\ $0.05$--$0.45$~ms inexact Tensor Core \texttt{cuBLAS}). On full-width \texttt{DownProj} layers ($K=8{,}960$, $11{,}008$, and $18{,}944$ across \texttt{1.5B/3B/7B}), barrel-shift collapse reaches \textbf{429.0$\times$}, \textbf{488.9$\times$}, and \textbf{772.1$\times$} ($10.14$, $12.62$, and $32.18$~ms on GPU PTX [$48.9\times$ vs.\ scalar on \texttt{7B}]; $2.71$~ms on the $K=5{,}120$ slice). Single-projection affine plans (\leanref{hornerT4Affine\_exact}) return exact \texttt{0x3f81} across Scalar, AVX2, and PTX on $[1,2^{-8}]\cdot[1,1]+2^{-8}$ ($884/884$ odd-$K=513$ cells exact vs.\ double-rounded \texttt{0x3f80}), while 4-layer chained $\pm 1.5\cdot 2^{120} + 2^{-133}$ \texttt{i576} residual accumulation (\leanref{hornerT4ResidualAccum\_exact}) achieves \textbf{$0/256$ errors} vs.\ \textbf{$256/256$ errors} in both BF16 and FP64 per-layer streams. On generic full-rank \texttt{INT8} matrices, \texttt{.shared}-tiled zero-mul GPU PTX executes $512^2$ in \textbf{0.282~ms} ($0.286$~ms cold, \textbf{939--951~GOPS}) and $2{,}048^2$ in \textbf{27.56~ms} ($27.67$~ms cold, \textbf{621--623~GOPS}, plus lossless \texttt{INT64} at $16\times 140{,}000\times 16$, $+2.29\times 10^9 > 2^{31}-1$).
+  \item \emph{Full $197/197$-layer \texttt{Qwen2.5-1.5B} GPU generation inside \textbf{1.83~GiB} peak VRAM with zero CPU/GPU or batch drift:} Under shared-GPU contention ($\approx 2.85$~GiB physical GDDR6 free on an $8.00$~GiB RTX~3060~Ti), NVML-clamped physical-VRAM caching pins $1.19$~GiB of plans (including \texttt{lm\_head}) inside \textbf{1.825~GiB combined peak VRAM} ($37.5\%$ below stock PyTorch's $2.921$~GiB) while streaming $96$ overflow groups over pinned DMA, compiling all \textbf{$197/197$ linear layers} ($1.54\text{B}$ weights, folding single-rounded \texttt{QKV} biases) in $9.04$~s and generating $32$ tokens in \textbf{18.415~s} ($16.05$~s for $196$ block layers; $\sim 5.8$~s when all $8$~GiB is unshared; vs.\ $2.086$~s stock \texttt{cuBLAS}). Because integer addition over $\Z\cdot 2^{-266}$ is associative prior to single RNE rounding, \textbf{$0/445{,}440$ hidden states ($29$ tensors) and $0/1{,}519{,}360$ vocabulary logits differ between CPU-AVX2 and GPU-PTX or between \texttt{batch=1} and \texttt{batch=9}}, whereas stock \texttt{cuBLAS} mutates \textbf{$89.97\%$ of final hidden states} and \textbf{$87.98\%$ ($1{,}336{,}729/1{,}519{,}360$) of logits} across batches.
+  \item \emph{Compiled \texttt{RustIncidenceLinear} vs.\ 4-way \texttt{Qwen2.5-1.5B/3B} shared-owner big-bite serving (Cloud Xeon \texttt{c3-highmem-8}):} Why single-token LLM decoding bottlenecks on memory bandwidth---and how our two engines address unstructured vs.\ structured weights---is verified end-to-end on dedicated 8-vCPU Sapphire Rapids (\texttt{cloud\_\allowbreak qwen\_\allowbreak 4way\_\allowbreak benchmark\_\allowbreak receipt.json}): (i)~on incidence-structured projections ($N=3{,}125\times 256$ and $15{,}625\times 256$ drives), compiled \texttt{RustIncidenceLinear} shrinks weights by \textbf{480.8$\times$} ($0.163$~MB vs.\ $78.1$~MB) and \textbf{2{,}403.8$\times$} ($0.813$~MB vs.\ $1{,}953.1$~MB; $2{,}332\times$ in GPU VRAM) while outrunning 8-vCPU Stock PyTorch \texttt{FP64} by \textbf{3.12$\times$--4.83$\times$} ($6.46$ vs.\ $20.13$~ms; $96.94$ vs.\ $467.76$~ms) and Stock PyTorch \texttt{FP32} by \textbf{1.54$\times$--2.47$\times$} ($9.92$ and $239.26$~ms); (ii)~on untouched unstructured \texttt{Qwen2.5-1.5B} ($197/197$ layers) and \texttt{Qwen2.5-3B} ($253/253$ layers, $3.09\text{B}$ weights, $145/145$ \texttt{u16} sub-panel groups), preprocessing a shared $214$-token specification once (\texttt{prepare\_\allowbreak shared\_\allowbreak prefix}) and answering $10$ variable-length questions ($19$--$25$ tokens, $12$ generated tokens each) in one multi-drive batch (\texttt{answer\_\allowbreak questions\_\allowbreak shared\_\allowbreak owner}, reading every compiled weight plan once across all $10$ questions) accelerates zero-multiplier serving by \textbf{5.95$\times$} on \texttt{1.5B} ($572.37\to 96.17$~s prepared, $146.63$~s cold) and \textbf{5.97$\times$} on \texttt{3B} ($1{,}236.26\to 207.00$~s prepared, $312.93$~s cold), while incremental weight eviction holds \texttt{3B} RSS to $21.67$~GB (vs.\ $26.54$~GB Stock \texttt{FP64}; \texttt{release\_\allowbreak cpu\_\allowbreak plan\_\allowbreak on\_\allowbreak gpu=True} frees $6.80$--$13.67$~GB duplicate host RAM on GPU). While approximate Stock \texttt{BF16} runs faster in raw seconds when unstructured weights fit on dedicated AMX/Tensor-Core hardware ($18.67 / 33.60$~s naive; $2.16 / 3.99$~s batched), batching $10$ questions in Stock \texttt{BF16} mutates \textbf{$88.60\%$ of \texttt{1.5B} logits} and \textbf{$90.79\%$ ($1{,}379{,}421/1{,}519{,}360$) of \texttt{3B} logits---flipping $2/10$ generated answers ($6$ token divergences)}---whereas our zero-multiplier engine achieves \textbf{$0/1{,}519{,}360$ ($0.000\%$) logit drift and $0/10$ flipped answers} across both models.
+  \item \emph{One-time lossless-weight 7-Lever Hybrid GPU preprocessing \& 8~GB Home-Card Auto-Streaming (\texttt{patch\_\allowbreak hybrid\_\allowbreak gpu\_\allowbreak llm}) on Cloud \texttt{NVIDIA~L4} (\texttt{SM~8.9}, $24$~GB GDDR6, \texttt{PyTorch~2.9.1+cu129}):} Separating each BF16 weight's sign bit from its 15-bit unsigned magnitude exposes $10.52$~bits/wt entropy ($\sim 11{,}435\times$ repetition): unlike block-entropy decompression into global buffers prior to stock GEMM (\emph{DFloat11}~\cite{dfloat11}), sign-split \texttt{cb10} ($1{+}9=10$~b/wt $=1.250$~B/wt, $511$ magnitudes $=2$~KiB \texttt{.shared} \texttt{f32}), \texttt{cb11} ($1{+}10=11$~b/wt $=1.375$~B/wt, $1{,}023$ magnitudes $=4$~KiB), and signed-word \texttt{cb12} ($12$~b/wt $=1.500$~B/wt, $4{,}095$ words $=8$~KiB) pair bit-packed coalesced stripes with a compact \texttt{u16} CSR sparse outlier tail ($0$~ULP weight loss across $100.000000\%$ of weights, verified on $5{,}200$-word stress tests; default \texttt{enable\_bccb=False} uses $0$-ULP weights + \texttt{FP64}-folded \texttt{UnitRMSNorm}, preserving held-out WikiText NLL across all three models: \texttt{1.5B} $4.7964\to 4.7933$ [PPL $121.08\to 120.69$], \texttt{3B} $5.2443\to 5.2439$ [PPL $189.48\to 189.41$], \texttt{7B} $4.9160\to 4.9186$ resident [PPL $136.46\to 136.81$; $4.9160$ / PPL $136.45$ on 8~GB auto-stream]). For $1\le \text{drives}\le 4$, occupancy-adaptive \texttt{.shared}-SRAM \texttt{GEMV} + single-launch \texttt{Gate+Up+SiLU*Mul} (\texttt{FusedSwiGLU}) executes inside static \texttt{torch.cuda.CUDAGraph} decode capture (including a 1-flip threshold GPU EOS-bias scalar so \texttt{min\_new\_tokens} never disables \texttt{CUDAGraph} or launches per-token \texttt{fill\_}); for $\text{drives}\ge 5$, \texttt{t4\_\allowbreak cb\_\allowbreak mma\_\allowbreak sm80.ptx} ($0$ spill bytes, $63$--$80$ registers, plus zero-persistent-scratch chunked Tensor-Core prefill at $\text{drives}\ge 64$) unpacks $256$-column stripes directly into conflict-free \texttt{.shared} SRAM ($W_{\text{smem}}[32][264]$), patches CSR tails in parallel, and drives 3-gear hardware \texttt{mma.sync.aligned.m16n8k16} Tensor Cores with \textbf{$0$~bytes of persistent global unpack scratch}. Across all \textbf{$18/18$ (\texttt{Layer} $\times$ \texttt{B=1,4,16}) micro-benchmarks} (\texttt{1.5B/3B/7B} \texttt{QKV} and \texttt{GateUp}, \textbf{$-$37.3\% to $-$37.4\% VRAM}), fused \texttt{cb10}+\texttt{mma.sync} beats Stock \texttt{cuBLAS} by \textbf{1.36$\times$--1.93$\times$ at \texttt{B=1}}, \textbf{1.35$\times$--2.12$\times$ at \texttt{B=4}}, and \textbf{1.21$\times$--1.49$\times$ at \texttt{B=16}}. End-to-end across untouched HuggingFace models (including \texttt{HybridResident\allowbreak CodebookEmbedding} and \texttt{HybridResident\allowbreak CodebookSharedLMHead} compressing \texttt{embed\_tokens} once via \texttt{cb10\_\allowbreak gather\_\allowbreak rows\_\allowbreak bf16\_\allowbreak ptx}/\texttt{cb12\_\allowbreak gather\_\allowbreak rows\_\allowbreak bf16\_\allowbreak ptx}, sharing tied \texttt{1.5B}/\texttt{3B} \texttt{lm\_head} at $0$ extra bytes while compressing untied \texttt{7B} \texttt{lm\_head} into its own codebook owner, plus \texttt{logits\_to\_keep=1} prefill pruning): (i)~on \textbf{\texttt{Qwen2.5-1.5B}} ($196$ linear + shared \texttt{Embed+LMHead}), total weights drop \textbf{$2.88\to 2.08$~GiB ($-$27.8\%}, peak physical VRAM \textbf{$3.72\to 2.61$~GiB}, $0$~B scratch), \texttt{B=1} token latency drops to \textbf{$56.2\%$--$59.5\%$ of Stock decode wait ($57.50$~tok/s, \textbf{1.68$\times$--1.78$\times$}; \texttt{model.generate} down to $53.5\%$--$56.4\%$ of Stock wait, \textbf{1.77$\times$--1.87$\times$})}, and 16-question shared-document serving ($398$-tok doc $\times$ $24$ new tok) drops from $12.36$~s down to \textbf{$1.08$~s cold (11.40$\times$) / $0.96$~s prepared ($7.8\%$ of Stock seq wait, 12.90$\times$; $69.1\%$ of Stock batched $1.39$~s [1.45$\times$], which flipped $1/16$ answers)}; (ii)~on \textbf{\texttt{Qwen2.5-3B}} ($252$ linear + shared \texttt{Embed+LMHead}), total weights drop \textbf{$5.75\to 4.24$~GiB ($-$26.2\%, $-$1.51~GiB}; peak physical VRAM \textbf{$6.85\to 4.81$~GiB} [vs.\ $5.28$~GiB in \texttt{cb12}-only], fitting 100\% resident on 8~GB home GPUs with $>3$~GiB headroom), \texttt{B=1} decode latency drops to \textbf{$89.5\%$ of Stock ($29.49$ vs.\ $26.38$~tok/s, 1.12$\times$; \texttt{generate} $84.8\%$ of Stock, $29.07$ vs.\ $24.66$~tok/s, 1.18$\times$)}, and 16-question serving drops from $16.25$~s down to \textbf{$2.13$~s cold (7.63$\times$) / $1.83$~s prepared ($11.3\%$ of Stock seq, 8.86$\times$; $83.6\%$ of Stock batched $2.19$~s [1.20$\times$])}; (iii)~on \textbf{\texttt{Qwen2.5-7B}} ($197$ linear + compressed \texttt{Embed} \& \texttt{LMHead}, $0$~B unpack scratch across all modes), \texttt{codebook\_bits=0} (VRAM-priority, $120/120$ \texttt{cb11} groups) cuts total weights \textbf{$14.19\to 10.31$~GiB ($-$27.3\%, $-$3.88~GiB)} and peak physical VRAM \textbf{$16.01\to 11.25$~GiB ($-$29.7\%, $-$4.76~GiB, fitting 100\% resident on a 12~GB GPU!)} with 16-question serving in \textbf{$2.89$~s cold (8.57$\times$) / $2.62$~s prepared ($10.6\%$ of Stock seq $24.72$~s, 9.44$\times$; $70.4\%$ of Stock batched $3.72$~s [1.42$\times$], which flipped $4/16$ answers; \texttt{B=1} $15.64$~tok/s)}, while \texttt{codebook\_bits=12} (\texttt{B=1} speed-priority, $29.5\times$ sparser CSR tail [$4.98\text{M}$ vs.\ $147.0\text{M}$], $10.67$~GiB weights [$-$24.8\%], \textbf{$11.56$~GiB peak physical VRAM with $0$~B scratch---also fitting resident on a 12~GB GPU!}, verified in \texttt{cloud\_\allowbreak gpu\_\allowbreak l4\_\allowbreak hybrid\_\allowbreak receipt.json} \texttt{cb12\_speed\_priority\_mode}) cuts \texttt{7B} \texttt{B=1} decode latency down to \textbf{$83.2\%$ of Stock ($58.0\to 48.2$~ms/tok, $17.25\to 20.74$~tok/s = $+20.2\%$; \texttt{generate} down to $81.6\%$ of Stock, $16.76\to 20.53$~tok/s = $+22.6\%$)} and 16-question serving down to \textbf{$2.25$~s cold (10.99$\times$ seq / $60.5\%$ of Stock batched [1.65$\times$]) and $2.01$~s prepared ($8.1\%$ of Stock seq [12.31$\times$] / $54.0\%$ of Stock batched [1.85$\times$])}; and (iv)~imposing an \textbf{8~GB home-card budget ($5.20$~GiB weight+ring cap)} on $14.19$~GiB \textbf{\texttt{Qwen2.5-7B}}, our built-in NVML-guarded double-buffered async streamer (\texttt{copy\_stream} + \texttt{cuEvent} 2-slot $372.1$~MiB ring, $26$ resident + $94$ streamed groups) runs inside \textbf{$5.19$~GiB committed / $5.92$~GiB peak physical VRAM ($<8$~GB, $0$~B scratch)} with \textbf{$0$~ULP logit differences vs.\ resident hybrid \texttt{7B}} and completes 16-question serving in \textbf{$12.67$~s ($51.3\%$ of $16.01$~GiB Stock sequential time [$24.72$~s, 1.95$\times$]; vs.\ $3.72$~s $16.01$~GiB Stock batched, which OOMs on 8/12~GB cards)}; and (v)~\emph{cross-family universality across 7 additional popular non-\texttt{Qwen} models (\texttt{part6\_cross\_family\_popular\_models\_l4} in \texttt{cloud\_\allowbreak gpu\_\allowbreak l4\_\allowbreak hybrid\_\allowbreak receipt.json}, $0$~B scratch everywhere):} on \textbf{\texttt{OpenAI GPT-2}} ($124\text{M}$ \& $1.56\text{B}$ \texttt{GPT-2-XL}, \texttt{Conv1D}+\texttt{LayerNorm}), weights drop $-28.0\%$ / $-23.0\%$, \texttt{B=1} decode latency drops down to \textbf{$28.6\%$ of Stock ($9.80\to 2.80$~ms/tok, $102.0\to 357.0$~tok/s = $3.50\times$)} and \textbf{$56.1\%$ of Stock ($34.36\to 19.27$~ms/tok, $29.1\to 51.9$~tok/s = $1.78\times$; $16$-Q down to $6.1\%$ / $11.4\%$ of seq [$16.30\times$ / $8.75\times$] and $78.9\%$ / $86.9\%$ of Stock batched [$1.27\times$ / $1.15\times$])}, while Stock \texttt{cuBLAS} batching mutates \textbf{$100.0\%$ ($50{,}257/50{,}257$) of \texttt{GPT-2} logits (flipping $14/16$ answers!)} and $83.3\%$ of \texttt{GPT-2-XL} logits vs.\ \textbf{$0/50{,}257$ in zero-mul \texttt{T4}}; on \textbf{\texttt{Meta Llama-3.2-1B / 3B-Instruct}}, weights drop $-28.0\%$ / $-28.1\%$ ($2.30\to 1.66$~GiB [$3.02\to 2.07$~GiB peak]; $5.98\to 4.30$~GiB 8~GB fit), \texttt{B=1} latency drops to \textbf{$59.7\%$ ($79.6$~tok/s, $1.68\times$) and $86.7\%$ ($31.7$~tok/s, $1.15\times$)} of Stock, and $16$-Q drops to \textbf{$0.60$~s ($7.3\%$ of seq [$13.74\times$], $74.8\%$ of batched [$1.34\times$]) and $1.38$~s ($9.6\%$ of seq [$10.39\times$], $79.1\%$ of batched [$1.27\times$])}, while Stock \texttt{cuBLAS} mutates $95.5\%$ of \texttt{1B} logits (flipping $11/16$ answers) vs.\ \textbf{$0/128{,}256$ in \texttt{T4}}; on \textbf{\texttt{Microsoft Phi-3.5-mini}} ($3.82\text{B}$), weights drop $-28.6\%$ ($7.12\to 5.08$~GiB), \texttt{B=1} latency drops to $95.7\%$ of Stock ($1.05\times$), and $16$-Q drops to \textbf{$2.45$~s ($16.1\%$ of seq [$6.21\times$], $75.4\%$ of Stock batched [$1.33\times$], which flipped $6/16$ answers)}; on \textbf{\texttt{Mistral-7B-Instruct-v0.3}} ($7.25\text{B}$, $225$ linear layers), weights drop $-27.8\%$ (\texttt{bits=0}, $13.50\to 9.74$~GiB, $77.5\%$ of Stock peak VRAM) / $-24.6\%$ (\texttt{cb12}, $10.19$~GiB resident), \texttt{cb12} cuts \texttt{B=1} decode latency down to \textbf{$83.3\%$ of Stock ($59.8\to 49.8$~ms/tok, $16.73\to 20.08$~tok/s = $+20.0\%$)} and $16$-Q down to \textbf{$2.24$~s ($9.0\%$ of seq $25.01$~s [$11.18\times$] / $53.8\%$ of Stock batched $4.16$~s [$1.86\times$], where Stock mutated $99.78\%$ of logits and flipped $5/16$ answers)}; and on \textbf{\texttt{Meta Llama-3.1-8B-Instruct}} ($8.03\text{B}$, $128\text{K}$ vocab, $225$ linear layers, PPL $44.58\to 44.57$), weights drop $-28.1\%$ (\texttt{bits=0}, $14.96\to 10.75$~GiB [$10.90$~GiB resident, $76.0\%$ of Stock $16.85$~GiB peak]) / $-24.7\%$ (\texttt{cb12}, $11.26$~GiB [$11.28$~GiB resident]), \texttt{cb12} cuts \texttt{B=1} decode latency down to \textbf{$82.2\%$ of Stock ($63.5\to 52.2$~ms/tok, $15.76\to 19.17$~tok/s = $+21.6\%$)} and $16$-Q down to \textbf{$2.17$~s ($8.4\%$ of seq $25.84$~s [$11.91\times$] / $59.9\%$ of Stock batched $3.62$~s [$1.67\times$], where Stock mutated $91.21\%$ of logits)}, while \textbf{8~GB home-card auto-streaming ($5.20$~GiB cap)} runs $8.03\text{B}$ \texttt{Llama-3.1-8B} inside \textbf{$5.19$~GiB committed / $7.09$~GiB peak physical VRAM ($<8$~GB, $42.1\%$ of Stock peak VRAM)} and answers $16$ questions in \textbf{$15.27$~s ($59.1\%$ of $16.85$~GiB Stock sequential wait, $1.69\times$)}. Separately, optional NLL-gated single-CTA \texttt{.shared}-SRAM fused 2D-FFT \texttt{BCCB} PTX (\textbf{722.8$\times$--1{,}985.9$\times$} parameter shrink on structured/calibrated spectral layers) benchmarks at \texttt{B=1} across synthetic $d\in\{1{,}536, 2{,}048, 3{,}584, 4{,}096\}$ at $0.87\times$ ($d=1{,}536$) and \textbf{1.05$\times$ ($d=2{,}048$), 1.80$\times$ ($d=3{,}584$), and 2.07$\times$ ($d=4{,}096$)} vs.\ dense \texttt{cuBLAS} \texttt{BF16}, canonical projective-prefix Engine~I \texttt{RustIncidenceLinear} PTX on Cloud \texttt{L4} cuts $N=15{,}625\times 256$ runtime from $311.46$~ms (\texttt{cuBLAS} \texttt{FP64}) and $7.76$~ms (\texttt{FP32}) down to \textbf{$0.844$~ms} (\textbf{$99.73\%$ and $89.1\%$ less time [368.97$\times$ / 9.19$\times$]}, + \textbf{1.82$\times$} $N=3{,}125$ 3-bank Shared-$Z$ [$3.17\to 1.75$~ms], plus $34.5\times$-mul-reduced \texttt{from\_dense\_recovered} 4-term discovery) and full $15{,}625^2$ down to \textbf{$54.30$~ms} (\textbf{341.67$\times$} vs.\ \texttt{FP64}, \textbf{14.11$\times$} vs.\ \texttt{FP32}, \textbf{1.37$\times$} vs.\ Tensor-Core \texttt{INT8}), and zero-mul \texttt{T4} PTX verifies \textbf{$0/1{,}519{,}360$} batch drift on \texttt{SM~8.9} vs.\ \texttt{cuBLAS} mutating \textbf{$92.20\%$ ($1{,}400{,}827/1{,}519{,}360$)} of logits (alongside GPU \texttt{i576}, GPU \texttt{K64 T5}, \texttt{Odd128}, and $N=276$ \texttt{PortSolve}).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Plug-and-Play Open-Weight LLMs Across 5 Families (\texttt{Qwen2.5}, \texttt{GPT-2}, \texttt{Llama-3.1/3.2}, \texttt{Phi-3.5}, \texttt{Mistral-7B}), Lossless-Weight 7-Lever Hybrid GPU (\texttt{cb10--12}+\texttt{mma.sync}), 8~GB Auto-Streamer, \texttt{RustIncidenceLinear}, \texttt{i576}, \& 0-Mul \texttt{INT8} Benchmarks (Exp.~8, \texttt{rust\_qwen\_benchmark\_receipt.json}, \texttt{cloud\_qwen\_4way\_benchmark\_receipt.json}, \& \texttt{cloud\_gpu\_l4\_hybrid\_receipt.json}).}
+\label{tab:exp8_rust}
+\scriptsize
+\setlength{\tabcolsep}{1.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r r r@{}}
+\toprule
+Workload & Shape & Shifts / Struct. & Stock (20T/GPU) & Ours (Rust/PTX) & Result \\
+\midrule
+\texttt{Qwen-1.5B} \texttt{QKV} & $2048{\times}1536$ ($16$d) & $80.70\times$ shift$\downarrow$ & $0.46$ / $0.11$~ms & $\mathbf{3.20} / \mathbf{0.87}$~ms & $0$m, $0$~ULP ($45.9\times$ GPU/1T) \\
+\texttt{Qwen-1.5B} \texttt{MLP} & $17920{\times}1536$ ($16$d) & $80.55\times$ shift$\downarrow$ & $2.80$ / $0.29$~ms & $\mathbf{15.70} / \mathbf{10.12}$~ms & $0$m, $0$~ULP ($35.1\times$ GPU/1T) \\
+\texttt{Qwen-3B} \texttt{QKV} & $2560{\times}2048$ ($16$d) & $103.59\times$ shift$\downarrow$ & $0.69$ / $0.05$~ms & $\mathbf{4.60} / \mathbf{1.20}$~ms & $0$m, $0$~ULP ($57.9\times$ GPU/1T) \\
+\texttt{Qwen-3B} \texttt{MLP} & $22016{\times}2048$ ($16$d) & $100.84\times$ shift$\downarrow$ & $4.78$ / $0.45$~ms & $\mathbf{26.40} / \mathbf{15.62}$~ms & $0$m, $0$~ULP ($39.7\times$ GPU/1T) \\
+\texttt{Qwen-7B} \texttt{Down} & $3584{\times}18944$ ($16$d) & $\mathbf{772.1\times}$ shift$\downarrow$ & $6.82$ / $0.65$~ms & $\mathbf{183.99} / \mathbf{32.18}$~ms & $0$m, $0$~ULP ($48.9\times$ GPU/1T) \\
+\textbf{\texttt{IncidenceLinear}} & $15625^2{\times}256$ & $\mathbf{2{,}404\times}$ \textbf{CSR$\downarrow$} & $467.8 / 239.3$~ms & $\mathbf{96.94}$~\textbf{ms (8C)} & $\mathbf{4.83\times}$~\textbf{f64 / $\mathbf{2.47\times}$~f32} \\
+\textbf{\texttt{Incidence} (L4)} & $15625{\times}256$ / $15625^2$ & $0.84$~MB VRAM & $311.5$ms / $18.55$s & $\mathbf{0.844}$~\textbf{ms / $\mathbf{54.3}$~ms} & $\mathbf{369\times}$ \textbf{/ $\mathbf{342\times}$~f64 ($\mathbf{1.37\times}$~i8)} \\
+\textbf{2D \texttt{BCCB} (L4)} & $4096^2$, \texttt{B=1} & $\mathbf{1{,}986\times}$ \textbf{wt$\downarrow$} & $0.186$~ms (BF16) & $\mathbf{0.090}$~\textbf{ms (PTX)} & $\mathbf{2.07\times}$~\textbf{vs.\ \texttt{cuBLAS}} \\
+\textbf{Affine/\texttt{i576} Stream} & $4$L $\pm 2^{120}{+}2^{-133}$ & $\mathbf{0}$m (\texttt{0x3f81}) & $256/256$ err & $\mathbf{0/256}$ \textbf{err} & \textbf{Exact $\Z\cdot 2^{-266}$} \\
+\textbf{0-Mul \texttt{INT8} GPU} & $512^2 / 2048^2$ & $\mathbf{0}$ vs.\ $8.59\text{B}$ muls & $0.13 / 12.4$~ms & $\mathbf{0.282} / \mathbf{27.6}$~ms & $\mathbf{951 / 623}$~\textbf{GOPS} \\
+\textbf{\texttt{Qwen-1.5B} ($197$L)} & +\texttt{lm\_head}, $32$t & $6.80$~GB, $\mathbf{1.83}$~\textbf{GiB} & \texttt{cuBLAS} $2.086$s ($88\%$) & \textbf{Rust $18.42$s ($\mathbf{0\%}$)} & $\mathbf{0/1.52\text{M}}$ \textbf{CPU/GPU/b diff} \\
+\textbf{\texttt{Qwen-3B} 10-Q} & $253$L, $120$t (8C) & $\mathbf{5.97\times}$ \textbf{big-bite} & BF16 $90.8\%$ ($2$ flip) & \textbf{$207.0$s ($\mathbf{0\%}$)} & $\mathbf{0/10}$ \textbf{flip ($0$ diff)} \\
+\textbf{Hyb.\ \texttt{1.5B} (L4)} & $196$L+\texttt{E}, $16$-Q & $\mathbf{-27.8\%}$ ($\mathbf{2.61}$\textbf{G}) & $34.3$t/s; $1.39$s & $\mathbf{57.5}$\textbf{t/s; $\mathbf{0.96}$s} & $\mathbf{1.68\times}$\textbf{; $\mathbf{12.9\times}/\mathbf{1.45\times}$} \\
+\textbf{Hyb.\ \texttt{3B} (L4)} & $252$L+\texttt{E}, $16$-Q & $\mathbf{-26.2\%}$ ($\mathbf{4.81}$\textbf{G}) & $26.4$t/s; $2.19$s & $\mathbf{29.5}$\textbf{t/s; $\mathbf{1.83}$s} & \textbf{8G fit; $\mathbf{8.86\times}/\mathbf{1.20\times}$} \\
+\textbf{Hyb.\ \texttt{7B} (L4)} & $197$L+\texttt{E}, $16$-Q & $\mathbf{-27.3\%}$ ($\mathbf{11.25}$\textbf{G}) & $17.25$t/s; $24.7$s & $\mathbf{20.74}$\textbf{t/s$^*$; $\mathbf{2.01}$s$^*$} & \textbf{12G; $\mathbf{+20.2\%}^*$; $\mathbf{12.3\times}/\mathbf{1.85\times}$} \\
+\textbf{\texttt{7B} 8G Stream} & $26$r+$94$s (L4) & $\mathbf{5.19}$G ($\mathbf{5.92}$\textbf{G}) & OOM ($16$G/$24.7$s) & \textbf{$2.04$t/s; $\mathbf{12.67}$s} & \textbf{0-ULP; $\mathbf{1.95\times}$ 16G seq} \\
+\textbf{\texttt{GPT-2} / \texttt{XL}} & $124\text{M}$ / $1.56\text{B}$ & $\mathbf{-28.0 / -23.0\%}$ & $102$ / $29.1$t/s ($14$fl) & $\mathbf{357} / \mathbf{51.9}$\textbf{t/s ($\mathbf{0}$d)} & \textbf{28.6\% / 56.1\% wait ($\mathbf{3.50\times}$)} \\
+\textbf{\texttt{Llama-3.2-1B/3B}} & $1.2\text{B}$ / $3.2\text{B}$ & $\mathbf{-28.0 / -28.1\%}$ & $47.5 / 27.5$t/s ($11$fl) & $\mathbf{79.6} / \mathbf{31.7}$\textbf{t/s ($\mathbf{0}$d)} & \textbf{59.7\% wait; 8G fit; $\mathbf{13.7\times}$} \\
+\textbf{\texttt{Phi-3.5} / \texttt{Mistral-7B}} & $3.8\text{B}$ / $7.25\text{B}$ & $\mathbf{-28.6 / -27.8\%}$ & $27.3 / 16.7$t/s ($6/5$fl) & $\mathbf{28.6} / \mathbf{20.1}$\textbf{t/s$^*$; $\mathbf{2.24}$s} & \textbf{\texttt{Mistral} 83.3\% wait ($\mathbf{1.86\times}$b)} \\
+\textbf{\texttt{Llama-3.1-8B}} & $8.03\text{B}$+\texttt{8G Strm} & $\mathbf{-28.1\%}$ / $\mathbf{7.09}$\textbf{G} & $15.8$t/s; $25.8$s ($17$G) & $\mathbf{19.2}$\textbf{t/s$^*$; $\mathbf{2.17}$s ($\mathbf{15.3}$s)} & \textbf{82.2\% wait ($\mathbf{+21.6\%}$); 8G fit!} \\
+\bottomrule
+\end{tabular*}
+\vspace{1pt}
+{\scriptsize $^*$\texttt{Qwen2.5-7B}, \texttt{Mistral-7B-v0.3}, and \texttt{Llama-3.1-8B} report \texttt{codebook\_bits=0} VRAM-priority ($11.25$~GiB peak / $9.74$~GiB wt / $10.75$~GiB wt, $0$~B scratch) alongside \texttt{codebook\_bits=12} speed-priority ($20.74$~tok/s [$+20.2\%$], $20.08$~tok/s [$+20.0\%$, $2.24$~s 16-Q $=1.86\times$ bat], and $19.17$~tok/s [$+21.6\%$, $2.17$~s 16-Q $=1.67\times$ bat]); \texttt{Llama-3.1-8B} parenthesized $15.3$~s is 8~GB auto-stream ($7.09$~GiB peak, $1.69\times$ vs.\ $16.85$~GiB Stock seq).}
+\end{table}
+
+% ============================================================================
+\section{Discussion and Resolution: What the Two Engines Establish}
+\label{sec:discussion}
+
+The three-model accounting of Section~\ref{sec:intro} and Table~\ref{tab:three-models} is now completely discharged across formal Lean~4 proof, compiled CPU/GPU software, and synthesized RTL: Model~1's $N^{9/4}$ lower bound constrains only single-shot polynomial syntax over $2N^2$ formal indeterminates, whereas concrete computation reuses geometric incidence across columns, reuses dense base products across update streams, and reuses signed-ternary subset sums across finite-word bit-planes. Three practical resolutions follow:
+
+\paragraph{1. Geometric and Temporal Reuse (Engine~I): GPU PTX Outrunning \texttt{cuBLAS} \texttt{FP64} by 342$\times$--794$\times$ (\& Tensor-Core \texttt{INT8} by 1.37$\times$) and Pure Rust Outrunning All 11 Sapphire Rapids AVX-512 Cores by 11.30$\times$.}
+Replacing $N^3$ dense sweeps ($3.81\text{T}$ multiplications at $N=15{,}625$) with $O(N^2\log N)$ canonical projective-prefix zero-multiply radix-5 additions plus $4N^2$ tap gathers ($976.6\text{M}$ multiplications, $0.716\times(N^{9/4}/2)$; $7.51\text{B}$ total ops) lifts 1-thread Cloud Xeon C11 speedup over 1-thread AVX-512 \texttt{DGEMM} from \textbf{2.29$\times$} ($N=625$) to \textbf{6.60$\times$} ($N=3{,}125$, \textbf{1.30$\times$} cold) and \textbf{28.73$\times$} at $N=15{,}625$ ($3.75$~s vs.\ $107.88$~s; \textbf{5.31$\times$} fully cold, \textbf{2.52$\times$ faster on one core than all 11 physical AVX-512 cores combined}, and \textbf{1.30$\times$ faster than 1-thread hardware \texttt{AMX-INT8}}), lets \textbf{22-thread pure-Rust CPU ($0.836$~s) outrun all 11 physical Sapphire Rapids AVX-512 cores combined ($9.46$~s) by 11.30$\times$ ($25.63\times$ vs.\ 4-slice 22-T \texttt{AMX-INT8} on 24-bit $B$)}, and lets \textbf{pure-Rust \texttt{SM~7.0+} GPU PTX ($54.3$~ms on Cloud \texttt{L4}; $81.7$~ms on RTX~3060~Ti) outrun GPU \texttt{cuBLAS} \texttt{FP64} by 341.67$\times$--793.8$\times$, approximate \texttt{cuBLAS} \texttt{FP32} by 14.11$\times$--17.42$\times$, and Ada Tensor-Core \texttt{INT8} by 1.37$\times$ ($2.26\times$ on 24-bit $B$)}. Block-tiled $\F_5^d$ padding carries that win onto non-power-of-$5$ orders (\textbf{1.34$\times$--2.47$\times$} vs.\ unpadded 1-T AVX-512 \texttt{DGEMM} at $n=1{,}024, 2{,}500$), $O(N)$-block determinants and solvers outrun \texttt{FLINT~0.9.0}~\cite{flint} by \textbf{44.9$\times$--29{,}450$\times$}, and 384-bit-guarded unimodular unit shears and continued updates carry exact sub-$N^{2.25}$ trajectories onto completely unstructured dense bases from $N\ge 258$ up to the $O(N^{1/4})$ quarter-power rank ceiling ($\overline{r+s}\le N^{1/4}/8$, $\forall N\ge 1$).
+
+\paragraph{2. Zero-Multiplier Primacy Today in Software and Tomorrow in 0-DSP Silicon (Engine~II).}
+Even on server CPUs equipped with dedicated hardware multipliers and zero custom bit-plane silicon, compact \texttt{K64} sub-panel zero-multiplier \texttt{CSD-Horner-T5} \textbf{beats Classical C11 integer multiply outright by 2.78$\times$--12.75$\times$ ($2.11\times$--$4.44\times$ smaller live plans than original sparse \texttt{T5}, $2.76\times$ smaller than dense \texttt{FP64}) and in 22-thread pure Rust ($3.03$~ms; $11.62$~ms at $625^2$) beats 1-thread AVX-512 OpenBLAS \texttt{DGEMM} ($19.84$~ms pre-stacked / $31.76$~ms 3-call; $21.63$~ms at $625^2$) by 6.55$\times$ ($1.86\times$ at $625^2$) and reaches $0.68\times$ of pre-stacked 22-T \texttt{DGEMM} ($2.06$~ms; $2.51\times$ faster than 3-call $7.60$~ms) with $0$ multiplications}, while BF16 \texttt{SharedTernaryHornerT4} beats 128-bin scatter by \textbf{2.53$\times$--5.67$\times$} (partitioned mixed-drive \textbf{2.23$\times$--3.74$\times$}; up to \textbf{772.1$\times$} shift collapse on \texttt{Qwen2.5-7B} \texttt{DownProj}), and its 4-slot SystemVerilog tile (\texttt{t4\_\allowbreak horner\_\allowbreak tile.sv}) synthesizes to \textbf{$0$ \texttt{DSP48E1} and $0$ \texttt{RAMB18E1}} with \textbf{3.69$\times$--3.83$\times$ fewer clocks} than 2-clock RMW bucket pipelines. Whereas today's GPUs dedicate vast die area to approximate Tensor Core multipliers that mutate $87.98\%$ of \texttt{Qwen2.5-1.5B} logits across batch sizes, custom 0-DSP bit-plane silicon turns that $772\times$ shift collapse, single-pass affine projection, and infinite-precision $\Z\cdot 2^{-266}$ residual accumulation directly into area, energy, and clock-cycle throughput.
+
+\paragraph{3. Immediate Plug-and-Play Open-Weight Deployment and Companion Complexity Cliffs~\cite{companion_audit}.}
+Until dedicated 0-DSP silicon ships, \texttt{pip install ./rust\_backend} gives both everyday GPU users and exact-reproducibility researchers immediate cross-platform (Linux/Windows, \texttt{SM~7.0+}/\texttt{SM~8.0+} Volta--Blackwell CUDA + multi-core AVX2) gains: \texttt{patch\_\allowbreak hybrid\_\allowbreak gpu\_\allowbreak llm} exploits finite-alphabet BF16 repetition ($1.25$--$1.50$~B/wt sign-split \texttt{cb10--12} \texttt{.shared} codebooks + $0$-ULP \texttt{u16} CSR tail + shared compressed \texttt{Embed+LMHead} + 3-gear zero-scratch \texttt{.shared}$\to$\texttt{mma.sync} Tensor Cores + \texttt{FP64}-folded \texttt{UnitRMSNorm} + fused \texttt{QKV}/\texttt{GateUp+SwiGLU} + 1-flip \texttt{CUDAGraph} decode + built-in async 8~GB auto-streaming) to permanently cut total model weight VRAM by $23.0\%$--$28.6\%$ across 10 models in 5 families (\texttt{GPT-2}, \texttt{Llama-3.1/3.2}, \texttt{Phi-3.5}, \texttt{Mistral-7B}, \texttt{Qwen2.5}; $-37.4\%$ on \texttt{cb10} blocks, $0$~B scratch across all modes)---fitting \texttt{Qwen2.5-3B}, \texttt{Llama-3.2-3B}, and \texttt{Phi-3.5-mini} ($4.24$--$5.08$~GiB weights) resident on 8~GB cards, fitting \texttt{Qwen2.5-7B} ($11.25$--$11.56$~GiB peak) and resident \texttt{Mistral-7B} / \texttt{Llama-3.1-8B} weights ($9.74$--$11.26$~GiB) on 12~GB cards, auto-streaming \texttt{Qwen2.5-7B} and $8.03\text{B}$ \texttt{Llama-3.1-8B} inside $5.92$~GiB and $7.09$~GiB peak VRAM on 8~GB cards ($51.3\%$--$59.1\%$ of $16$--$17$~GiB Stock sequential time [$1.69\times$--$1.95\times$]), cutting \texttt{B=1} GPU token wait down to $28.6\%$ of Stock on \texttt{GPT-2} ($3.50\times$), $53.5\%$--$59.7\%$ on $1\text{B}$--$1.56\text{B}$ (\texttt{Qwen-1.5B}, \texttt{GPT-2-XL}, \texttt{Llama-3.2-1B}; $1.68\times$--$1.87\times$), and $82.2\%$--$83.3\%$ on $7\text{B}$--$8\text{B}$ \texttt{cb12} (\texttt{Qwen-7B} $+20.2\%$, \texttt{Mistral-7B} $+20.0\%$, \texttt{Llama-3.1-8B} $+21.6\%$; fused blocks $1.21\times$--$2.12\times$), and cutting 16-question shared-document wait down to $6.1\%$--$16.1\%$ of Stock sequential ($6.21\times$--$16.30\times$; $53.8\%$--$86.9\%$ of Stock batched [$1.15\times$--$1.86\times$])---while \texttt{patch\_\allowbreak exact\_\allowbreak zero\_\allowbreak mul\_\allowbreak bf16} delivers bit-exact zero-multiplier inference ($0$ CPU/GPU or batch drift across \texttt{GPT-2}, \texttt{GPT-2-XL}, \texttt{Llama-3.2-1B}, and \texttt{Qwen2.5-1.5B/3B} vs.\ $83.3\%$--$100.0\%$ mutated logits and $2/10$ to $14/16$ flipped batch answers in Stock \texttt{BF16}, accelerated $5.95\times$--$5.97\times$ by shared-owner big-bite serving), and compiled \texttt{RustIncidenceLinear} cuts Stock PyTorch \texttt{FP32}/\texttt{FP64} runtime by $59.5\%$--$79.3\%$ (\textbf{2.47$\times$--4.83$\times$ on CPU}) and by $92.9\%$--$99.87\%$ (\textbf{14.11$\times$--793.8$\times$ on GPU}; $369.0\times$ / $9.19\times$ on $15{,}625\times 256$ + $1.82\times$ $N=3{,}125$ 3-bank Shared-$Z$ on Cloud \texttt{L4}) while cutting stored weights by $99.96\%$ (\textbf{2{,}404$\times$ smaller})---motivating native training toward bounded-tap $\F_5^d$ incidence and $723\times$--$1{,}986\times$ single-CTA \texttt{.shared} 2D \texttt{BCCB} layers ($0.87\times$ at $d=1{,}536$ and \textbf{1.05$\times$--2.07$\times$} faster than \texttt{cuBLAS} \texttt{BF16} at \texttt{B=1} for $d=2{,}048..4{,}096$) alongside channel-outlier structure in \emph{LLM.int8()}~\cite{dettmers22} and \emph{SmoothQuant}~\cite{xiao23}. Finally, one degree-3 port-connector matrix of order $2n^2-n$ bridges our companion specification audit~\cite{companion_audit} (126 Lean~4 theorems; 237 distinct jointly) and Table~\ref{tab:exp7}: preserving the $\mathrm{VNP}$-complete permanent $\per(X)$ while executing linear solves in $O(N)$ work (\textbf{2.35$\times$} vs.\ C11 CSR, \textbf{5.22$\times$} vs.\ SuperLU, \textbf{3{,}259$\times$} cold vs.\ \texttt{FLINT}). Model~1's $9/4$ bound stands inside its syntactic box; Models~2 and~3 operate decisively beyond it.
+
+% ============================================================================
+\section{Reproducibility and Formal Verification Manifest}
+\label{sec:repro}
+
+The companion verification archive (\texttt{paper2\_\allowbreak arxiv\_\allowbreak matrix\_\allowbreak breakthrough/}, distributed under \texttt{LICENSE}) provides four one-command verification suites:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Lean~4 Formal Proofs (\texttt{lean/}, Table~\ref{tab:lean-map}):} Pinned to \texttt{leanprover/\allowbreak lean4:\allowbreak v4.28.0-rc1} and \texttt{mathlib4} commit \texttt{507f18fc\allowbreak 9044549f\allowbreak c730d8d0\allowbreak 270521e3\allowbreak b090360a}. Running \texttt{python verify\_lean.py} executes \texttt{lake build}, extracts complete signatures, and runs \texttt{\#print axioms} across all 118 public theorems ($0$ \texttt{sorry}, $0$ \texttt{native\_decide}, $0$ custom axioms), writing \texttt{lean\_\allowbreak verification\_\allowbreak receipt.json}.
+  \item \textbf{Compiled C11 Kernels \& Cloud Xeon Benchmarks (\texttt{code/}):} \texttt{matrix\_\allowbreak minimal.h/.c}, \texttt{build\_\allowbreak code.ps1}, \texttt{build\_\allowbreak receipt.json}, \texttt{check\_\allowbreak vectorizer\_\allowbreak and\_\allowbreak multicore.py}, and \texttt{benchmark\_\allowbreak against\_\allowbreak prior\_\allowbreak methods.py} reproduce Tables~\ref{tab:exp1}--\ref{tab:exp3b} (Exps.~1--7 \& 9, including compact \texttt{K64} sub-panel \texttt{T5}, partitioned mixed-drive BF16, \texttt{FLINT~0.9.0}~\cite{flint}, lossless \texttt{INT8} \texttt{torch.\_int\_mm}, and 22-T Rust comparators) alongside boundary/rational/subnormal regressions, $5/5$ caller-precondition checks, 384-bit continued-update and atomic unwind guards, $600$-case randomized overflow fuzzing ($3{,}000$ kernel calls), $30/30$ \texttt{MM\_NONFINITE}/\texttt{MM\_BAD\_ARGUMENT} BF16 plan guard tests, and \texttt{benchmark\_\allowbreak results.json}.
+  \item \textbf{Synthesized Zero-DSP SystemVerilog Silicon (\texttt{code/*.sv}):} Running \texttt{python verify\_\allowbreak rtl.py} executes Icarus Verilog~12.0 simulation ($277/277$ assertions across \texttt{tb\_\allowbreak resident\_\allowbreak plan\_\allowbreak tile.sv} and \texttt{tb\_\allowbreak t4\_\allowbreak horner\_\allowbreak tile.sv}) and Yosys~0.52 Xilinx 7-series synthesis ($0$ \texttt{DSP48E1}, $0$ \texttt{RAMB18E1} across all 7 targets; external SRAM integration and post-route FPGA/ASIC timing closure are downstream), writing \texttt{rtl\_\allowbreak synthesis\_\allowbreak receipt.json}.
+  \item \textbf{Plug-and-Play Cross-Platform Rust AVX2 + \texttt{SM~7.0+}/\texttt{SM~8.0+} CUDA PTX Suite \& Companion White Paper (\texttt{rust\_\allowbreak backend/}, \texttt{WHITE\_\allowbreak PAPER\_\allowbreak HOW\_\allowbreak AND\_\allowbreak WHY.md}):} \texttt{pip install ./rust\_backend} (\texttt{pyproject.toml}, \texttt{setup.py}), \texttt{build.sh}, \texttt{build\_all.ps1}, \texttt{src/cb10\_\allowbreak core.rs}, \texttt{src/cb12\_\allowbreak core.rs}, \texttt{src/cb\_\allowbreak gather.rs}, \texttt{src/odd128\_\allowbreak core.rs}, \texttt{build/t4\_\allowbreak zero\_\allowbreak mul\_\allowbreak sm70.ptx} + \texttt{build/t4\_\allowbreak cb\_\allowbreak mma\_\allowbreak sm80.ptx} ($0$ \texttt{.local} spill bytes across all $51/51$ \texttt{SM~7.0+}/\texttt{SM~8.0+} kernels), \texttt{zero\_\allowbreak mul\_\allowbreak bf16.py}, \texttt{\_hybrid\_\allowbreak embed\_\allowbreak head.py}, \texttt{\_hybrid\_\allowbreak cudagraph.py}, \texttt{\_hybrid\_\allowbreak autostreamer.py}, \texttt{\_hybrid\_\allowbreak bccb.py}, \texttt{matrix\_\allowbreak breakthrough\_\allowbreak solvers.py}, \texttt{benchmark\_\allowbreak open\_\allowbreak weight\_\allowbreak qwen.py}, \texttt{benchmark\_\allowbreak cloud\_\allowbreak qwen\_\allowbreak 4way.py}, and \texttt{benchmark\_\allowbreak cloud\_\allowbreak gpu\_\allowbreak l4.py} reproduce Table~\ref{tab:exp8_rust}, \texttt{rust\_\allowbreak qwen\_\allowbreak benchmark\_\allowbreak receipt.json}, \texttt{cloud\_\allowbreak qwen\_\allowbreak 4way\_\allowbreak benchmark\_\allowbreak receipt.json}, and \texttt{cloud\_\allowbreak gpu\_\allowbreak l4\_\allowbreak hybrid\_\allowbreak receipt.json}.
+\end{enumerate}
+
+{\scriptsize
+\renewcommand{\arraystretch}{1.09}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\caption{Exact concordance between manuscript results and compiled Lean~4 declarations (\texttt{lean/}, 118 public theorems across 4 pure-MIT modules; 237 distinct jointly with~\cite{companion_audit}; \texttt{lake build} exit code 0, all \texttt{\#print axioms} $\subseteq \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$).}
+\label{tab:lean-map}\\
+\toprule
+Manuscript Result & Lean~4 Module \& Exact Line(s) & Verified Lean~4 Theorem Identifier(s) \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\scriptsize\textbf{Table~\thetable\ (continued):} Exact concordance between manuscript results and compiled Lean~4 declarations.}\\
+\toprule
+Manuscript Result & Lean~4 Module \& Exact Line(s) & Verified Lean~4 Theorem Identifier(s) \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r@{}}{\scriptsize\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Prop.~\ref{prop:grid-forcing} (Model~1 rational Cartesian-grid forcing) & \texttt{CartesianGridBoundary.lean:\allowbreak 39,\allowbreak 102,\allowbreak 162,\allowbreak 197} & \leanref{mvPoly\_eq\_zero\_of\_eval\_zero\_on\_infinite\_grid}, \leanref{finite\_branch\_cartesian\_grid\_forces\_poly}, \leanref{finite\_branch\_rational\_cartesian\_grid\_forces\_poly}, \leanref{finite\_branch\_rational\_cartesian\_grid\_forces\_permanent} \\
+Lem.~\ref{lem:canon-dirs} \& Thm.~\ref{thm:incidence-inv} (Projective $\F_5^d$ inverse) & \texttt{HyperplaneIncidence.lean:\allowbreak 132,\allowbreak 148,\allowbreak 182,\allowbreak 314,\allowbreak 322,\allowbreak 404} & \leanref{existsUnique\_unit\_smul\_canonDir}, \leanref{card\_canonDirs}, \leanref{canonDir\_top\_digit\_zero\_or\_one}, \leanref{hyperplane\_fibre\_card}, \leanref{orthogonality\_canonDirs}, \leanref{incidence\_inversion\_exact} \\
+Prop.~\ref{prop:pruned-adds} (0-mul sparse \& projective-prefix radix-5) & \texttt{Sub225Complexity.lean:\allowbreak 51,\allowbreak 153,\allowbreak 168,\allowbreak 1220,\allowbreak 1236,\allowbreak 1250,\allowbreak 1263,\allowbreak 1275} & \leanref{prunedRadixStageAdds\_eq\_closed\_form}, \leanref{sparse\_radix5\_butterfly\_branch\_zero}, \leanref{sparse\_radix5\_butterfly\_branch\_unit}, \leanref{projectivePrefix\_intermediate\_formula}, \leanref{projectivePrefix\_forward\_formula}, \leanref{projectivePrefix\_concrete\_counts}, \leanref{projectivePrefix\_residue\_lookup\_exact}, \leanref{projectivePrefix\_fourTap\_crossings} \\
+Thm.~\ref{thm:hybrid-matmul} (4-term $AB$, $u$-annihilation \& $A^\top G$) & \texttt{HyperplaneIncidence.lean:\allowbreak 383,\allowbreak 460,\allowbreak 1067} & \leanref{row\_baseline\_annihilated}, \leanref{four\_term\_hybrid\_matmul\_exact}, \leanref{four\_term\_hybrid\_transpose\_exact} \\
+Thm.~\ref{thm:blind-recovery} (Slice, 5-pt line \& Boyer--Moore recovery) & \texttt{HyperplaneIncidence.lean:\allowbreak 616,\allowbreak 635,\allowbreak 691,\allowbreak 770,\allowbreak 838,\allowbreak 863,\allowbreak 882,\allowbreak 1002,\allowbreak 1035} & \leanref{linearIndep\_hyperplane\_joint\_fiber\_card}, \leanref{linearIndep\_nuisance\_slice\_count\_eq}, \leanref{mode\_unique\_under\_bounded\_support\_perturbation}, \leanref{slice\_mode\_diff\_recovers\_tap\_exact}, \leanref{exists\_canonDir\_orth\_subspace}, \leanref{multiDirWave\_const\_on\_affineLine}, \leanref{affineLine\_five\_point\_mode\_denoises\_exact}, \leanref{boyerMoore\_recovers\_strict\_majority}, \leanref{refRow\_boyerMoore\_recovers\_row\_offset\_exact} \\
+Thm.~\ref{thm:sub225} ($<N^{9/4}$ \& $<\frac{1}{2}N^{9/4}$ ops/muls) & \texttt{Sub225Complexity.lean:\allowbreak 197,\allowbreak 205,\allowbreak 213,\allowbreak 221,\allowbreak 263,\allowbreak 300,\allowbreak 334,\allowbreak 364} & \leanref{sub225\_muls\_d3\_1tap}, \leanref{sub225\_muls\_d4\_4tap}, \leanref{sub225\_half\_gate\_bound\_d5\_1tap}, \leanref{sub225\_half\_gate\_bound\_d6\_4tap}, \leanref{affine\_pow\_four\_eventually\_lt\_five\_pow}, \leanref{hybrid\_total\_ops\_eventually\_below\_n225}, \leanref{hybrid\_muls\_eventually\_below\_half\_n225}, \leanref{hybrid\_total\_ops\_eventually\_below\_half\_n225} \\
+Prop.~\ref{prop:extensions}(a) (Single-block \& tiled completed pad) & \texttt{Sub225Complexity.lean:\allowbreak 406,\allowbreak 433,\allowbreak 470,\allowbreak 1018} & \leanref{paddedOrder5\_bounds}, \leanref{zeroPadded\_matmul\_extract\_exact}, \leanref{paddedOrder5\_ktap\_muls\_lt}, \leanref{blockTiled\_arbitraryColCompletion\_matmul\_extract\_exact} \\
+Prop.~\ref{prop:extensions}(c)--(d) ($4{\times}4$ solve \& origin-contrast $\det$) & \texttt{HyperplaneIncidence.lean:\allowbreak 1093,\allowbreak 1137,\allowbreak 1171,\allowbreak 1182,\allowbreak 1209,\allowbreak 1219,\allowbreak 1233,\allowbreak 1281} & \leanref{projective\_line\_4x4\_contrast\_exact}, \leanref{odd\_mul\_two\_pow\_inj}, \leanref{f5\_basis\_pairing\_identifies\_coord}, \leanref{det\_reindex\_mul\_colScale\_exact}, \leanref{det\_blockDiag\_fin\_prod}, \leanref{det\_origin\_plus\_blockTriangular\_exact}, \leanref{det\_total\_plus\_contrast\_factorization\_exact}, \leanref{gram4\_slice\_block\_det\_exact} \\
+Prop.~\ref{prop:extensions}(e) (Degree-3 \texttt{PortSolve} Schur/Woodbury) & \texttt{Sub225Complexity.lean:\allowbreak 583,\allowbreak 601,\allowbreak 652,\allowbreak 672} & \leanref{portGraphOrder\_eq}, \leanref{portGraph\_sparse\_edges\_vs\_dense}, \leanref{woodbury\_port\_background\_solve\_exact}, \leanref{bidiag\_connector\_recurrence\_exact} \\
+Thm.~\ref{thm:continued} (Shears, sharp small-$N$ \& $O(N^{1/4})$ rank) & \texttt{Sub225Complexity.lean:\allowbreak 491,\allowbreak 502,\allowbreak 512,\allowbreak 535,\allowbreak 545,\allowbreak 709,\allowbreak 740,\allowbreak 773,\allowbreak 792,\allowbreak 844,\allowbreak 876,\allowbreak 928,\allowbreak 1104,\allowbreak 1147} & \leanref{two\_sided\_continued\_product\_exact}, \leanref{inner\_frame\_shear\_product\_invariant}, \leanref{sheared\_two\_sided\_continued\_product\_exact}, \leanref{continued\_product\_update\_muls\_closed\_form}, \leanref{continued\_product\_update\_eventually\_below\_half\_n225}, \leanref{unitShear2\_unimodular\_and\_fullRankDiff}, \leanref{unitShear3\_unimodular\_and\_fullRankDiff}, \leanref{every\_dim\_ge\_two\_two\_three\_block\_decomp}, \leanref{unimodular\_shear\_perturbation\_det\_exact}, \leanref{continued\_product\_r1\_refresh0\_below\_n225\_d4}, \leanref{continued\_product\_r1\_refresh1\_below\_n225\_d5}, \leanref{continued\_product\_r1\_refresh0\_below\_half\_n225\_d6}, \leanref{refreshed\_factor\_continued\_product\_exact}, \leanref{refreshed\_factor\_quarter\_power\_rank\_below\_half\_n225} \\
+Thm.~\ref{thm:naf} \& Thm.~\ref{thm:horner-matmul} (NAF \& 0-mul \texttt{T4}/\texttt{T5} products) & \texttt{SharedTernaryHorner.lean:\allowbreak 149,\allowbreak 183,\allowbreak 237,\allowbreak 254,\allowbreak 291,\allowbreak 302,\allowbreak 424,\allowbreak 494,\allowbreak 567,\allowbreak 588,\allowbreak 659,\allowbreak 735} & \leanref{nafEval\_recode\_exact}, \leanref{naf\_nonadjacent}, \leanref{nafRecode\_unique}, \leanref{t4Code\_injective}, \leanref{lookupT4\_eq\_four\_applyAdd}, \leanref{lookupT4\_eq\_four\_sum}, \leanref{hornerT4MatMul\_exact}, \leanref{t5Code\_injective}, \leanref{lookupT5\_eq\_five\_sum}, \leanref{lookupT5\_eq\_five\_ring\_sum}, \leanref{hornerT5MatMul\_exact}, \leanref{bf16\_odd\_mantissas\_naf\_stats} \\
+Cor.~\ref{cor:affine-residual-t5sub} (0-mul affine, \texttt{i576} stream \& sub-panel \texttt{T5}) & \texttt{SharedTernaryHorner.lean:\allowbreak 803,\allowbreak 873,\allowbreak 988} & \leanref{hornerT4Affine\_exact}, \leanref{hornerT4ResidualAccum\_exact}, \leanref{hornerT5Subpanel\_exact} \\\end{longtable}
+}
+
+\paragraph{Acknowledgments.}
+AI tools (\emph{Google Gemini~4 Carbon} and \emph{OpenAI GPT~6.2 Astra}) assisted with Lean~4 proof formalization against \texttt{Mathlib4}, C11/Rust/CUDA/SystemVerilog benchmark engineering, and manuscript drafting. All mathematical formulations, algorithmic designs, and deterministic verification runs were directed and verified by the author, who assumes full responsibility for the contents of this work.
+
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{1.1pt}
+
+\bibitem{tensorvalue}
+M.~L.~Do\u{g}an, V.~Lysikov, K.~Sakabe, and M.~Walter. \emph{Tensor value and the $9/4$ bound for matrix multiplication}. arXiv:2611.09716, November 6, 2026.
+
+\bibitem{squareexponent}
+OpenAI. \emph{The matrix multiplication exponent is nine fourths}. Preprint and Lean~4 formalization (\texttt{openai/math}), November 24, 2026.
+
+\bibitem{companion_audit}
+S.~Meucci, Gemini~4 Carbon, and GPT~6.2 Astra. \emph{The Map Is Not the Territory: When Zero-\texttt{sorry} Lean Proofs Quietly Change the Theorem in Claude's $\mathrm{VP}\neq\mathrm{VNP}$ and OpenAI's $N^{9/4}$ Releases}. Companion Hexagon preprint and Lean~4 verification archive, December 2026.
+
+\bibitem{winograd68}
+S.~Winograd. A new algorithm for inner product. \emph{IEEE Trans.\ Comput.}\ \textbf{C-17}(7) (1968), 693--694.
+
+\bibitem{strassen69}
+V.~Strassen. Gaussian elimination is not optimal. \emph{Numer.\ Math.}\ \textbf{13} (1969), 354--356.
+
+\bibitem{strassen73}
+V.~Strassen. Vermeidung von Divisionen. \emph{J.\ Reine Angew.\ Math.}\ \textbf{264} (1973), 184--202.
+
+\bibitem{carranza21}
+C.~Carranza, D.~Llamocca, and M.~Pattichis. \emph{Fast and scalable computation of the forward and inverse discrete periodic Radon transform}. arXiv:2112.13149, December 2021.
+
+\bibitem{perles26}
+S.~A.~Perles and O.~Weinstein. \emph{A fast algorithm for subspace convolution}. arXiv:2611.13134, November 2026.
+
+\bibitem{sankowski04}
+P.~Sankowski. Dynamic transitive closure via dynamic matrix inverse. In \emph{Proc.\ 45th Annu.\ IEEE Symp.\ Foundations of Computer Science (FOCS)}, 2004, pp.~509--517.
+
+\bibitem{vandenbrand19}
+J.~van~den~Brand, D.~Nanongkai, and T.~Saranurak. Dynamic matrix inverse: Improved algorithms and matching conditional lower bounds. In \emph{Proc.\ 60th Annu.\ IEEE Symp.\ Foundations of Computer Science (FOCS)}, 2019, pp.~456--480.
+
+\bibitem{arlazarov70}
+V.~L.~Arlazarov, E.~A.~Dinic, M.~A.~Kronrod, and I.~A.~Farad\v{z}ev. On economical construction of the transitive closure of a directed graph. \emph{Soviet Math.\ Dokl.}\ \textbf{11} (1970), 1209--1210.
+
+\bibitem{kulisch81}
+U.~W.~Kulisch and W.~L.~Miranker. \emph{Computer Arithmetic in Theory and Practice}. Academic Press, 1981.
+
+\bibitem{neal15}
+R.~M.~Neal. \emph{Fast exact summation using small and large superaccumulators}. arXiv:1505.05571, May 2015.
+
+\bibitem{ucnn}
+K.~Hegde, J.~Yu, R.~Agrawal, M.~Yan, M.~Pellauer, and C.~W.~Fletcher. UCNN: Exploiting computational reuse in deep neural networks via weight repetition. In \emph{Proc.\ 45th ACM/IEEE Int.\ Symp.\ Computer Architecture (ISCA)}, 2018, pp.~674--687.
+
+\bibitem{decodelate}
+J.~Tapson. \emph{Decode Late, Multiply Once: Rethinking the dot product for quantized weights}. arXiv:2610.31913, October 2026.
+
+\bibitem{vaswani17}
+A.~Vaswani et al. Attention is all you need. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, Vol.~30, 2017.
+
+\bibitem{dettmers22}
+T.~Dettmers, M.~Lewis, Y.~Belkada, and L.~Zettlemoyer. LLM.int8(): 8-bit matrix multiplication for Transformers at scale. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, Vol.~35, 2022, pp.~30318--30332.
+
+\bibitem{xiao23}
+G.~Xiao, J.~Lin, M.~Seznec, H.~Wu, J.~Demouth, and S.~Han. SmoothQuant: Accurate and efficient post-training quantization for large language models. In \emph{Proc.\ 40th Int.\ Conf.\ Machine Learning (ICML)}, PMLR~202, 2023, pp.~38087--38099.
+
+\bibitem{mathlib}
+The mathlib Community. The Lean mathematical library. In \emph{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ Certified Programs and Proofs (CPP)}, 2020, pp.~367--381.
+
+\bibitem{flint}
+The FLINT Team. \emph{FLINT: Fast Library for Number Theory} (\texttt{python-flint 0.9.0}). \url{https://flintlib.org}, 2025.
+
+\bibitem{dfloat11}
+T.~Zhang, X.~Yi, Z.~Xu, and A.~Shrivastava. \emph{DFloat11: Lossless LLM compression for efficient GPU inference}. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025 (arXiv:2504.11651).
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,29 @@
+[package]
+name = "zero_mul_bf16_rust"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "zero_mul_bf16_rust"
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = ["std"]
+std = []
+
+[[bin]]
+name = "qwen_safetensors_cli"
+path = "src/bin/qwen_safetensors_cli.rs"
+required-features = ["std"]
+
+[[bin]]
+name = "matrix_bench_cli"
+path = "src/bin/matrix_bench_cli.rs"
+required-features = ["std"]
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 1
+panic = "abort"

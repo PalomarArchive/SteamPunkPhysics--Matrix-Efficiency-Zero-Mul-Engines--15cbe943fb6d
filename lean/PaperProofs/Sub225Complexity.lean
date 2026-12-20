@@ -5,7 +5,7 @@ Formal verification of the Sub-`N^(9/4) = N^2.25` Algebraic Complexity Crossing 
 for the four-term hybrid affine-hyperplane incidence matrix multiplication family over `(ZMod 5)^d`.
 -/
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.ZMod.Basic
+public import PaperProofs.HyperplaneIncidence
 public import Mathlib.Tactic
 
 @[expose] public section
@@ -1296,6 +1296,1656 @@ theorem projectivePrefix_fourTap_crossings :
     (5 ^ 11) ^ 9 ≤ (2 * projectivePrefixFourTapOps 10) ^ 4 ∧
     (2 * projectivePrefixFourTapOps 11) ^ 4 < (5 ^ 12) ^ 9 := by
   decide
+
+/-! ## Part 10: Counted Uniform `[AddCommGroup R]` and `[CommRing R]` Circuits Executing the
+Canonical Projective-Prefix Radix-5 Transform, Four-Term Incidence Products, and Generic-Base Updates -/
+
+open PaperProofs.HyperplaneIncidence
+
+private theorem card_vec5_local (d : ℕ) : Fintype.card (Vec5 d) = 5 ^ d := by
+  rw [Fintype.card_fun, ZMod.card 5, Fintype.card_fin]
+
+private theorem card_units5_local : Fintype.card (ZMod 5)ˣ = 4 := by decide
+
+private theorem card_nonzero5_local : Fintype.card {t : ZMod 5 // t ≠ 0} = 4 := by decide
+
+private def fin5EquivZMod5 : Fin 5 ≃ ZMod 5 where
+  toFun r := (r.val : ZMod 5)
+  invFun a := ⟨a.val, a.val_lt⟩
+  left_inv r := by
+    ext
+    simp [ZMod.val_natCast, Nat.mod_eq_of_lt r.isLt]
+  right_inv a := ZMod.natCast_zmod_val a
+
+private def snocEquiv5 (r : ℕ) : (ZMod 5 × Vec5 r) ≃ Vec5 (r + 1) where
+  toFun ay := Fin.snoc ay.2 ay.1
+  invFun x := (x (Fin.last r), Fin.init x)
+  left_inv := by
+    rintro ⟨a, y⟩
+    apply Prod.ext
+    · simp [Fin.snoc]
+    · funext i
+      simp [Fin.init, Fin.snoc]
+  right_inv x := by
+    funext i
+    refine Fin.lastCases ?_ ?_ i
+    · simp [Fin.snoc]
+    · intro j
+      simp [Fin.init, Fin.snoc]
+
+private theorem dot5_snoc {r : ℕ} (q y : Vec5 r) (b a : ZMod 5) :
+    dot5 (Fin.snoc q b) (Fin.snoc y a) = dot5 q y + b * a := by
+  unfold dot5
+  rw [Fin.sum_univ_castSucc]
+  simp [Fin.snoc]
+
+private theorem totalSum_snoc {R : Type*} [AddCommMonoid R] {r : ℕ} (f : Vec5 (r + 1) → R) :
+    totalSum f = ∑ a : ZMod 5, totalSum (fun y : Vec5 r => f (Fin.snoc y a)) := by
+  unfold totalSum
+  rw [← Equiv.sum_comp (snocEquiv5 r) f, Fintype.sum_prod_type]
+  rfl
+
+private theorem sliceSum_snoc_eq {R : Type*} [AddCommMonoid R] {r : ℕ}
+    (f : Vec5 (r + 1) → R) (q : Vec5 r) (b t : ZMod 5) :
+    sliceSum f (Fin.snoc q b) t =
+      ∑ a : ZMod 5,
+        ∑ y ∈ Finset.univ.filter (fun y : Vec5 r => dot5 q y + b * a = t),
+          f (Fin.snoc y a) := by
+  unfold sliceSum
+  simp_rw [Finset.sum_filter]
+  rw [← Equiv.sum_comp (snocEquiv5 r), Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro a _
+  apply Finset.sum_congr rfl
+  intro y _
+  simp only [snocEquiv5, Equiv.coe_fn_mk, dot5_snoc]
+
+private theorem sliceSum_snoc_zero_top {R : Type*} [AddCommMonoid R] {r : ℕ}
+    (f : Vec5 (r + 1) → R) (q : Vec5 r) (t : ZMod 5) :
+    sliceSum f (Fin.snoc q 0) t =
+      ∑ a : ZMod 5, sliceSum (fun y : Vec5 r => f (Fin.snoc y a)) q t := by
+  rw [sliceSum_snoc_eq]
+  apply Finset.sum_congr rfl
+  intro a _
+  simp [sliceSum]
+
+private theorem sliceSum_snoc_zero_init {R : Type*} [AddCommMonoid R] {r : ℕ}
+    (f : Vec5 (r + 1) → R) (t : ZMod 5) :
+    sliceSum f (Fin.snoc 0 1) t = totalSum (fun y : Vec5 r => f (Fin.snoc y t)) := by
+  rw [sliceSum_snoc_eq]
+  rw [Finset.sum_eq_single t]
+  · simp [totalSum]
+  · intro a _ hat
+    have hempty :
+        Finset.univ.filter (fun y : Vec5 r => dot5 (0 : Vec5 r) y + (1 : ZMod 5) * a = t) = ∅ := by
+      ext y
+      simp [hat]
+    rw [hempty, Finset.sum_empty]
+  · intro hnot
+    exact False.elim (hnot (Finset.mem_univ t))
+
+private theorem sliceSum_snoc_unitScale {R : Type*} [AddCommMonoid R] {r : ℕ}
+    (f : Vec5 (r + 1) → R) (c : (ZMod 5)ˣ) (q : Vec5 r) (t : ZMod 5) :
+    sliceSum f (Fin.snoc (unitScale c q) 1) t =
+      ∑ a : ZMod 5,
+        sliceSum (fun y : Vec5 r => f (Fin.snoc y a)) q
+          (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t - a)) := by
+  rw [sliceSum_snoc_eq]
+  apply Finset.sum_congr rfl
+  intro a _
+  unfold sliceSum
+  congr 1
+  ext y
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, dot5_unitScale_left, one_mul]
+  constructor
+  · intro h
+    have h1 : c.val * dot5 q y = t - a := eq_sub_iff_add_eq.mpr h
+    calc dot5 q y = 1 * dot5 q y := (one_mul _).symm
+      _ = (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * c.val) * dot5 q y := by rw [Units.inv_mul]
+      _ = ((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (c.val * dot5 q y) := mul_assoc _ _ _
+      _ = ((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t - a) := by rw [h1]
+  · intro h
+    rw [h, ← mul_assoc, Units.mul_inv, one_mul, sub_add_cancel]
+
+private theorem init_mem_canonDirs_of_last_zero {r : ℕ} {p : Vec5 (r + 1)}
+    (hp : p ∈ canonDirs (r + 1)) (h0 : p (Fin.last r) = 0) :
+    Fin.init p ∈ canonDirs r := by
+  obtain ⟨m, hm1, hgt⟩ := mem_canonDirs.mp hp
+  have hmlt : m < Fin.last r := by
+    refine lt_of_le_of_ne (Fin.le_last m) ?_
+    intro heq
+    rw [heq, h0] at hm1
+    exact one_ne_zero hm1.symm
+  rw [mem_canonDirs]
+  refine ⟨⟨m.val, hmlt⟩, ?_, ?_⟩
+  · simpa [Fin.init] using hm1
+  · intro j hj
+    have hmj : m < j.castSucc := hj
+    simpa [Fin.init] using hgt j.castSucc hmj
+
+private abbrev InterWire (r : ℕ) :=
+  Unit ⊕ ({q : Vec5 r // q ∈ canonDirs r} × ZMod 5)
+
+private abbrev ForwardWire (s : ℕ) :=
+  Unit ⊕ ({p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)} × {t : ZMod 5 // t ≠ 0})
+
+private noncomputable def routeInterStage (r : ℕ) :
+    InterWire (r + 1) →
+      ZMod 5 ⊕ (Unit ⊕ ({q : Vec5 r // q ∈ canonDirs r} × Option (ZMod 5)ˣ × ZMod 5))
+  | .inl () => .inr (.inl ())
+  | .inr (p, t) =>
+    if h0 : p.1 (Fin.last r) = 0 then
+      .inr (.inr (⟨Fin.init p.1, init_mem_canonDirs_of_last_zero p.2 h0⟩, none, t))
+    else if hinit : Fin.init p.1 = 0 then
+      .inl t
+    else
+      let hc := Classical.choose_spec (exists_unit_canonDir_of_ne_zero hinit)
+      let c := Classical.choose (exists_unit_canonDir_of_ne_zero hinit)
+      let q := Classical.choose hc
+      let hq := (Classical.choose_spec hc).1
+      .inr (.inr (⟨q, hq⟩, some c, t))
+
+private noncomputable def projPrefixInterCircuit :
+    (r : ℕ) → AddCircuit (Vec5 r) (InterWire r)
+  | 0 => AddCircuit.copyLayer (fun _ => (0 : Vec5 0))
+  | r + 1 =>
+    let splitIn : AddCircuit (Vec5 (r + 1)) (ZMod 5 × Vec5 r) :=
+      AddCircuit.copyLayer (fun ay => Fin.snoc ay.2 ay.1)
+    let childPar := (projPrefixInterCircuit r).mapOuter (ZMod 5)
+    let sumStep := AddCircuit.copyAndFinSumCircuit 4
+      (C_out := ZMod 5)
+      (S_out := Unit ⊕ ({q : Vec5 r // q ∈ canonDirs r} × Option (ZMod 5)ˣ × ZMod 5))
+      (fun t => (t, Sum.inl ()))
+      (fun s idx =>
+        match s with
+        | .inl () => (fin5EquivZMod5 idx, .inl ())
+        | .inr (q, none, t) => (fin5EquivZMod5 idx, .inr (q, t))
+        | .inr (q, some c, t) =>
+          (fin5EquivZMod5 idx, .inr (q, (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t - fin5EquivZMod5 idx)))))
+    let routeOut := AddCircuit.copyLayer (routeInterStage r)
+    ((splitIn.comp childPar).comp sumStep).comp routeOut
+
+private theorem eval_projPrefixInterCircuit {R : Type*} [AddCommGroup R] :
+    ∀ (r : ℕ) (f : Vec5 r → R),
+      (projPrefixInterCircuit r).eval f (.inl ()) = totalSum f ∧
+      ∀ (p : {q : Vec5 r // q ∈ canonDirs r}) (t : ZMod 5),
+        (projPrefixInterCircuit r).eval f (.inr (p, t)) = sliceSum f p.1 t
+  | 0, f => by
+    refine ⟨?_, ?_⟩
+    · simp only [projPrefixInterCircuit, AddCircuit.eval_copyLayer, totalSum]
+      have huniv : (Finset.univ : Finset (Vec5 0)) = {0} := by
+        ext x
+        simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+        exact Subsingleton.elim x 0
+      rw [huniv, Finset.sum_singleton]
+    · intro p
+      obtain ⟨m, _⟩ := mem_canonDirs.mp p.2
+      exact Fin.elim0 m
+  | r + 1, f => by
+    have ih := fun (a : ZMod 5) =>
+      eval_projPrefixInterCircuit r (fun y : Vec5 r => f (Fin.snoc y a))
+    let childEnv : ZMod 5 × InterWire r → R :=
+      ((projPrefixInterCircuit r).mapOuter (ZMod 5)).eval
+        (fun ay : ZMod 5 × Vec5 r => f (Fin.snoc ay.2 ay.1))
+    have hchild_tot : ∀ a : ZMod 5, childEnv (a, .inl ()) =
+        totalSum (fun y : Vec5 r => f (Fin.snoc y a)) := by
+      intro a
+      simpa [childEnv, AddCircuit.eval_mapOuter] using (ih a).1
+    have hchild_slice : ∀ (a : ZMod 5) (q : {q : Vec5 r // q ∈ canonDirs r}) (s : ZMod 5),
+        childEnv (a, .inr (q, s)) = sliceSum (fun y : Vec5 r => f (Fin.snoc y a)) q.1 s := by
+      intro a q s
+      simpa [childEnv, AddCircuit.eval_mapOuter] using (ih a).2 q s
+    have hsum := AddCircuit.eval_copyAndFinSumCircuit 4
+      (C_out := ZMod 5)
+      (S_out := Unit ⊕ ({q : Vec5 r // q ∈ canonDirs r} × Option (ZMod 5)ˣ × ZMod 5))
+      (fun t => (t, Sum.inl ()))
+      (fun s idx =>
+        match s with
+        | .inl () => (fin5EquivZMod5 idx, .inl ())
+        | .inr (q, none, t) => (fin5EquivZMod5 idx, .inr (q, t))
+        | .inr (q, some c, t) =>
+          (fin5EquivZMod5 idx, .inr (q, (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t - fin5EquivZMod5 idx)))))
+      childEnv
+    refine ⟨?_, ?_⟩
+    · simp only [projPrefixInterCircuit, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+      change _ = totalSum f
+      dsimp only [routeInterStage]
+      rw [hsum.2 (.inl ())]
+      simp only [hchild_tot]
+      rw [Equiv.sum_comp fin5EquivZMod5 (fun a : ZMod 5 => totalSum (fun y => f (Fin.snoc y a)))]
+      exact (totalSum_snoc f).symm
+    · intro p t
+      simp only [projPrefixInterCircuit, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+      dsimp only [routeInterStage]
+      by_cases h0 : p.1 (Fin.last r) = 0
+      · rw [dif_pos h0, hsum.2 (.inr (⟨Fin.init p.1, init_mem_canonDirs_of_last_zero p.2 h0⟩, none, t))]
+        simp only [hchild_slice]
+        rw [Equiv.sum_comp fin5EquivZMod5
+          (fun a : ZMod 5 => sliceSum (fun y => f (Fin.snoc y a)) (Fin.init p.1) t)]
+        have hp_eq : p.1 = Fin.snoc (Fin.init p.1) 0 := by
+          conv_lhs => rw [← Fin.snoc_init_self p.1, h0]
+        conv_rhs => rw [hp_eq]
+        exact (sliceSum_snoc_zero_top f (Fin.init p.1) t).symm
+      · rw [dif_neg h0]
+        have hp1 : p.1 (Fin.last r) = 1 :=
+          ((canonDir_top_digit_zero_or_one p.2).1).resolve_left h0
+        by_cases hinit : Fin.init p.1 = 0
+        · rw [dif_pos hinit, hsum.1 t, hchild_tot t]
+          have hp_eq : p.1 = Fin.snoc 0 1 := by
+            conv_lhs => rw [← Fin.snoc_init_self p.1, hinit, hp1]
+          conv_rhs => rw [hp_eq]
+          exact (sliceSum_snoc_zero_init f t).symm
+        · rw [dif_neg hinit]
+          let ex := exists_unit_canonDir_of_ne_zero hinit
+          let c := Classical.choose ex
+          let hc := Classical.choose_spec ex
+          let q := Classical.choose hc
+          have hq : q ∈ canonDirs r := (Classical.choose_spec hc).1
+          have hfac : Fin.init p.1 = unitScale c q := (Classical.choose_spec hc).2
+          rw [hsum.2 (.inr (⟨q, hq⟩, some c, t))]
+          simp only [hchild_slice]
+          rw [Equiv.sum_comp fin5EquivZMod5
+            (fun a : ZMod 5 =>
+              sliceSum (fun y => f (Fin.snoc y a)) q (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t - a)))]
+          have hp_eq : p.1 = Fin.snoc (unitScale c q) 1 := by
+            conv_lhs => rw [← Fin.snoc_init_self p.1, hfac, hp1]
+          conv_rhs => rw [hp_eq]
+          exact (sliceSum_snoc_unitScale f c q t).symm
+
+private theorem adds_projPrefixInterCircuit :
+    ∀ r : ℕ, (projPrefixInterCircuit r).adds = projectivePrefixIntermediate r ∧
+      (projPrefixInterCircuit r).negs = 0
+  | 0 => by simp [projPrefixInterCircuit, projectivePrefixIntermediate]
+  | r + 1 => by
+    obtain ⟨ih_adds, ih_negs⟩ := adds_projPrefixInterCircuit r
+    refine ⟨?_, ?_⟩
+    · simp only [projPrefixInterCircuit, AddCircuit.adds_comp,
+        AddCircuit.adds_copyLayer, AddCircuit.adds_mapOuter,
+        AddCircuit.adds_copyAndFinSumCircuit, ih_adds, ZMod.card 5,
+        Nat.zero_add, Nat.add_zero]
+      have hcardS :
+          Fintype.card (Unit ⊕ ({q : Vec5 r // q ∈ canonDirs r} × Option (ZMod 5)ˣ × ZMod 5)) =
+          1 + (canonDirs r).card * 25 := by
+        rw [Fintype.card_sum, Fintype.card_unit, Fintype.card_prod, Fintype.card_prod,
+          Fintype.card_coe (canonDirs r), Fintype.card_option, card_units5_local, ZMod.card 5]
+      rw [hcardS, projectivePrefixIntermediate]
+      have hcanon := card_canonDirs r
+      have hp : 1 ≤ 5 ^ r := Nat.one_le_pow r 5 (by decide)
+      omega
+    · simp only [projPrefixInterCircuit, AddCircuit.negs_comp, AddCircuit.negs_copyLayer,
+        AddCircuit.negs_mapOuter, AddCircuit.negs_copyAndFinSumCircuit,
+        ih_negs, Nat.mul_zero, Nat.add_zero]
+
+private noncomputable def routeForwardStage (s : ℕ) :
+    ForwardWire s →
+      {t : ZMod 5 // t ≠ 0} ⊕
+        (Unit ⊕ ({q : Vec5 s // q ∈ canonDirs s} × Option (ZMod 5)ˣ × {t : ZMod 5 // t ≠ 0}))
+  | .inl () => .inr (.inl ())
+  | .inr (p, t) =>
+    if h0 : p.1 (Fin.last s) = 0 then
+      .inr (.inr (⟨Fin.init p.1, init_mem_canonDirs_of_last_zero p.2 h0⟩, none, t))
+    else if hinit : Fin.init p.1 = 0 then
+      .inl t
+    else
+      let hc := Classical.choose_spec (exists_unit_canonDir_of_ne_zero hinit)
+      let c := Classical.choose (exists_unit_canonDir_of_ne_zero hinit)
+      let q := Classical.choose hc
+      let hq := (Classical.choose_spec hc).1
+      .inr (.inr (⟨q, hq⟩, some c, t))
+
+private noncomputable def projPrefixForwardCircuit (s : ℕ) :
+    AddCircuit (Vec5 (s + 1)) (ForwardWire s) :=
+  let splitIn : AddCircuit (Vec5 (s + 1)) (ZMod 5 × Vec5 s) :=
+    AddCircuit.copyLayer (fun ay => Fin.snoc ay.2 ay.1)
+  let childPar := (projPrefixInterCircuit s).mapOuter (ZMod 5)
+  let sumStep := AddCircuit.copyAndFinSumCircuit 4
+    (C_out := {t : ZMod 5 // t ≠ 0})
+    (S_out := Unit ⊕ ({q : Vec5 s // q ∈ canonDirs s} × Option (ZMod 5)ˣ × {t : ZMod 5 // t ≠ 0}))
+    (fun t => (t.1, Sum.inl ()))
+    (fun st idx =>
+      match st with
+      | .inl () => (fin5EquivZMod5 idx, .inl ())
+      | .inr (q, none, t) => (fin5EquivZMod5 idx, .inr (q, t.1))
+      | .inr (q, some c, t) =>
+        (fin5EquivZMod5 idx, .inr (q, (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t.1 - fin5EquivZMod5 idx)))))
+  let routeOut := AddCircuit.copyLayer (routeForwardStage s)
+  ((splitIn.comp childPar).comp sumStep).comp routeOut
+
+private theorem eval_projPrefixForwardCircuit {R : Type*} [AddCommGroup R]
+    (s : ℕ) (f : Vec5 (s + 1) → R) :
+    (projPrefixForwardCircuit s).eval f (.inl ()) = totalSum f ∧
+    ∀ (p : {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)}) (t : {t : ZMod 5 // t ≠ 0}),
+      (projPrefixForwardCircuit s).eval f (.inr (p, t)) = sliceSum f p.1 t.1 := by
+  have ih := fun (a : ZMod 5) =>
+    eval_projPrefixInterCircuit s (fun y : Vec5 s => f (Fin.snoc y a))
+  let childEnv : ZMod 5 × InterWire s → R :=
+    ((projPrefixInterCircuit s).mapOuter (ZMod 5)).eval
+      (fun ay : ZMod 5 × Vec5 s => f (Fin.snoc ay.2 ay.1))
+  have hchild_tot : ∀ a : ZMod 5, childEnv (a, .inl ()) =
+      totalSum (fun y : Vec5 s => f (Fin.snoc y a)) := by
+    intro a
+    simpa [childEnv, AddCircuit.eval_mapOuter] using (ih a).1
+  have hchild_slice : ∀ (a : ZMod 5) (q : {q : Vec5 s // q ∈ canonDirs s}) (r : ZMod 5),
+      childEnv (a, .inr (q, r)) = sliceSum (fun y : Vec5 s => f (Fin.snoc y a)) q.1 r := by
+    intro a q r
+    simpa [childEnv, AddCircuit.eval_mapOuter] using (ih a).2 q r
+  have hsum := AddCircuit.eval_copyAndFinSumCircuit 4
+    (C_out := {t : ZMod 5 // t ≠ 0})
+    (S_out := Unit ⊕ ({q : Vec5 s // q ∈ canonDirs s} × Option (ZMod 5)ˣ × {t : ZMod 5 // t ≠ 0}))
+    (fun t => (t.1, Sum.inl ()))
+    (fun st idx =>
+      match st with
+      | .inl () => (fin5EquivZMod5 idx, .inl ())
+      | .inr (q, none, t) => (fin5EquivZMod5 idx, .inr (q, t.1))
+      | .inr (q, some c, t) =>
+        (fin5EquivZMod5 idx, .inr (q, (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t.1 - fin5EquivZMod5 idx)))))
+    childEnv
+  refine ⟨?_, ?_⟩
+  · simp only [projPrefixForwardCircuit, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+    dsimp only [routeForwardStage]
+    rw [hsum.2 (.inl ())]
+    simp only [hchild_tot]
+    rw [Equiv.sum_comp fin5EquivZMod5 (fun a : ZMod 5 => totalSum (fun y => f (Fin.snoc y a)))]
+    exact (totalSum_snoc f).symm
+  · intro p t
+    simp only [projPrefixForwardCircuit, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+    dsimp only [routeForwardStage]
+    by_cases h0 : p.1 (Fin.last s) = 0
+    · rw [dif_pos h0, hsum.2 (.inr (⟨Fin.init p.1, init_mem_canonDirs_of_last_zero p.2 h0⟩, none, t))]
+      simp only [hchild_slice]
+      rw [Equiv.sum_comp fin5EquivZMod5
+        (fun a : ZMod 5 => sliceSum (fun y => f (Fin.snoc y a)) (Fin.init p.1) t.1)]
+      have hp_eq : p.1 = Fin.snoc (Fin.init p.1) 0 := by
+        conv_lhs => rw [← Fin.snoc_init_self p.1, h0]
+      conv_rhs => rw [hp_eq]
+      exact (sliceSum_snoc_zero_top f (Fin.init p.1) t.1).symm
+    · rw [dif_neg h0]
+      have hp1 : p.1 (Fin.last s) = 1 :=
+        ((canonDir_top_digit_zero_or_one p.2).1).resolve_left h0
+      by_cases hinit : Fin.init p.1 = 0
+      · rw [dif_pos hinit, hsum.1 t, hchild_tot t.1]
+        have hp_eq : p.1 = Fin.snoc 0 1 := by
+          conv_lhs => rw [← Fin.snoc_init_self p.1, hinit, hp1]
+        conv_rhs => rw [hp_eq]
+        exact (sliceSum_snoc_zero_init f t.1).symm
+      · rw [dif_neg hinit]
+        let ex := exists_unit_canonDir_of_ne_zero hinit
+        let c := Classical.choose ex
+        let hc := Classical.choose_spec ex
+        let q := Classical.choose hc
+        have hq : q ∈ canonDirs s := (Classical.choose_spec hc).1
+        have hfac : Fin.init p.1 = unitScale c q := (Classical.choose_spec hc).2
+        rw [hsum.2 (.inr (⟨q, hq⟩, some c, t))]
+        simp only [hchild_slice]
+        rw [Equiv.sum_comp fin5EquivZMod5
+          (fun a : ZMod 5 =>
+            sliceSum (fun y => f (Fin.snoc y a)) q (((c⁻¹ : (ZMod 5)ˣ) : ZMod 5) * (t.1 - a)))]
+        have hp_eq : p.1 = Fin.snoc (unitScale c q) 1 := by
+          conv_lhs => rw [← Fin.snoc_init_self p.1, hfac, hp1]
+        conv_rhs => rw [hp_eq]
+        exact (sliceSum_snoc_unitScale f c q t.1).symm
+
+private theorem adds_projPrefixForwardCircuit (s : ℕ) :
+    (projPrefixForwardCircuit s).adds = projectivePrefixForward s ∧
+    (projPrefixForwardCircuit s).negs = 0 := by
+  obtain ⟨ih_adds, ih_negs⟩ := adds_projPrefixInterCircuit s
+  refine ⟨?_, ?_⟩
+  · simp only [projPrefixForwardCircuit, AddCircuit.adds_comp,
+      AddCircuit.adds_copyLayer, AddCircuit.adds_mapOuter,
+      AddCircuit.adds_copyAndFinSumCircuit, ih_adds, ZMod.card 5,
+      Nat.zero_add, Nat.add_zero]
+    have hcardS :
+        Fintype.card
+          (Unit ⊕ ({q : Vec5 s // q ∈ canonDirs s} × Option (ZMod 5)ˣ × {t : ZMod 5 // t ≠ 0})) =
+        1 + (canonDirs s).card * 20 := by
+      rw [Fintype.card_sum, Fintype.card_unit, Fintype.card_prod, Fintype.card_prod,
+        Fintype.card_coe (canonDirs s), Fintype.card_option, card_units5_local, card_nonzero5_local]
+    rw [hcardS, projectivePrefixForward]
+    have hcanon := card_canonDirs s
+    have hp : 1 ≤ 5 ^ s := Nat.one_le_pow s 5 (by decide)
+    omega
+  · simp only [projPrefixForwardCircuit, AddCircuit.negs_comp, AddCircuit.negs_copyLayer,
+      AddCircuit.negs_mapOuter, AddCircuit.negs_copyAndFinSumCircuit,
+      ih_negs, Nat.mul_zero, Nat.add_zero]
+
+private theorem projectivePrefixForward_le_pruned (s : ℕ) :
+    projectivePrefixForward s ≤ prunedRadixAddsPerVec (s + 1) ∧
+    (2 ≤ s → projectivePrefixForward s < prunedRadixAddsPerVec (s + 1)) := by
+  rcases s with _ | _ | m
+  · decide
+  · decide
+  · change projectivePrefixForward (m + 2) ≤ prunedRadixAddsPerVec (m + 3) ∧
+      (2 ≤ m + 2 → projectivePrefixForward (m + 2) < prunedRadixAddsPerVec (m + 3))
+    have hpr : prunedRadixAddsPerVec (m + 3) = 20 * (m + 1) * 5 ^ (m + 3) + 104 := rfl
+    have h4 : 4 * projectivePrefixForward (m + 2) + 25 * 5 ^ (m + 3) =
+        20 * (m + 3) * 5 ^ (m + 3) + 41 := projectivePrefix_forward_formula (m + 2)
+    have hlt4 : 4 * projectivePrefixForward (m + 2) < 4 * prunedRadixAddsPerVec (m + 3) := by
+      rw [hpr]
+      have hgap :
+          4 * (20 * (m + 1) * 5 ^ (m + 3) + 104) + 25 * 5 ^ (m + 3) =
+          (20 * (m + 3) * 5 ^ (m + 3) + 41) + (60 * m * 5 ^ (m + 3) + 45 * 5 ^ (m + 3) + 375) := by
+        ring
+      omega
+    exact ⟨by omega, fun _ => by omega⟩
+
+/-- **Counted Universal `[AddCommGroup R]` Circuit Executing the Canonical Projective-Prefix
+Radix-5 Hyperplane Transform (`counted_projectivePrefix_radix5_addCircuit_exact`):**
+For every dimension `d = s + 1`, there exists a single uniform pure-addition circuit
+`C : AddCircuit (Vec5 (s + 1)) (Unit ⊕ ({p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)} × {t : ZMod 5 // t ≠ 0}))`
+(`0` multiplications and `C.negs = 0` unary negations) that simultaneously evaluates the global sum
+`totalSum f` and all `5^(s + 1) - 1` canonical nonzero-residue hyperplane slice sums
+`sliceSum f p.1 t.1` over **every** `[AddCommGroup R]` and input `f : Vec5 (s + 1) → R` using
+`C.adds = projectivePrefixForward s` binary additions (`4 * C.adds + 25 * 5^(s + 1) = 20 * (s + 1) * 5^(s + 1) + 41`,
+strictly below final-stage-only `prunedRadixAddsPerVec (s + 1)` for all `s ≥ 2`). -/
+theorem counted_projectivePrefix_radix5_addCircuit_exact (s : ℕ) :
+    ∃ C : AddCircuit (Vec5 (s + 1))
+      (Unit ⊕ ({p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)} × {t : ZMod 5 // t ≠ 0})),
+      (∀ {R : Type} [AddCommGroup R] (f : Vec5 (s + 1) → R),
+        C.eval f (.inl ()) = totalSum f ∧
+        ∀ (p : {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)}) (t : {t : ZMod 5 // t ≠ 0}),
+          C.eval f (.inr (p, t)) = sliceSum f p.1 t.1) ∧
+      C.negs = 0 ∧
+      C.adds = projectivePrefixForward s ∧
+      4 * C.adds + 25 * 5 ^ (s + 1) = 20 * (s + 1) * 5 ^ (s + 1) + 41 ∧
+      (2 ≤ s → C.adds < prunedRadixAddsPerVec (s + 1)) := by
+  refine ⟨projPrefixForwardCircuit s, fun f => eval_projPrefixForwardCircuit s f,
+    (adds_projPrefixForwardCircuit s).2, (adds_projPrefixForwardCircuit s).1, ?_, ?_⟩
+  · rw [(adds_projPrefixForwardCircuit s).1]
+    exact projectivePrefix_forward_formula s
+  · intro hs
+    rw [(adds_projPrefixForwardCircuit s).1]
+    exact (projectivePrefixForward_le_pruned s).2 hs
+
+/-- `N × N` (`N = 5^d`) four-tap hyperplane-incidence operator
+`A_{i, x} = ∑_{r < 4} w_{i, r} · 1[⟨p_{i, r}, x⟩ = t_{i, r}]`. -/
+def pureFourTapMatrix {R : Type*} [AddCommMonoid R] {d : ℕ}
+    (p_tap : Vec5 d → Fin 4 → {p : Vec5 d // p ∈ canonDirs d})
+    (t_tap : Vec5 d → Fin 4 → {t : ZMod 5 // t ≠ 0})
+    (w_tap : Vec5 d → Fin 4 → R) : Matrix (Vec5 d) (Vec5 d) R :=
+  Matrix.of fun i x =>
+    ∑ r : Fin 4, if dot5 (p_tap i r).1 x = (t_tap i r).1 then w_tap i r else 0
+
+/-- `N × N` (`N = 5^d`) four-term hybrid affine-incidence operator
+`A_{i, x} = u_i + v_x + ∑_{r < k} w_tap_{i, r} · 1[⟨p_{i, r}, x⟩ = t_{i, r}] + ∑_{q < e} w_res_{i, q} · 1[x = col_res_{i, q}]`. -/
+def hybridIncidenceMatrix {R : Type*} [AddCommMonoid R] {d k e : ℕ}
+    (u v : Vec5 d → R)
+    (p_tap : Vec5 d → Fin k → {p : Vec5 d // p ∈ canonDirs d})
+    (t_tap : Vec5 d → Fin k → {t : ZMod 5 // t ≠ 0})
+    (w_tap : Vec5 d → Fin k → R)
+    (col_res : Vec5 d → Fin e → Vec5 d)
+    (w_res : Vec5 d → Fin e → R) : Matrix (Vec5 d) (Vec5 d) R :=
+  Matrix.of fun i x =>
+    u i + v x +
+    (∑ r : Fin k, if dot5 (p_tap i r).1 x = (t_tap i r).1 then w_tap i r else 0) +
+    (∑ q : Fin e, if x = col_res i q then w_res i q else 0)
+
+private def liftRightAddCircuit (L : Type) [Fintype L] :
+    {W₁ W₂ : Type} → AddCircuit W₁ W₂ → AddCircuit (L ⊕ W₁) (L ⊕ W₂)
+  | _, _, .id _ => .id _
+  | _, _, .step inst layer rest =>
+    .step (@instFintypeSum L _ _ inst)
+      (Sum.elim (fun l => .copy (.inl l)) (fun r => (layer r).mapWire Sum.inr))
+      (liftRightAddCircuit L rest)
+
+private theorem eval_liftRightAddCircuit {R : Type*} [AddCommGroup R] (L : Type) [Fintype L]
+    {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) (env : L ⊕ W₁ → R) :
+    (∀ l : L, (liftRightAddCircuit L c).eval env (.inl l) = env (.inl l)) ∧
+    (∀ w₂ : W₂, (liftRightAddCircuit L c).eval env (.inr w₂) = c.eval (fun w₁ => env (.inr w₁)) w₂) := by
+  induction c with
+  | id _ => exact ⟨fun _ => rfl, fun _ => rfl⟩
+  | step _ layer rest ih =>
+    simp only [liftRightAddCircuit, AddCircuit.eval]
+    have hnext := ih (fun lw => (Sum.elim (fun l => AddOp.copy (Sum.inl l))
+      (fun r => (layer r).mapWire Sum.inr) lw).eval env)
+    refine ⟨fun l => ?_, fun w₂ => ?_⟩
+    · rw [hnext.1 l]
+      rfl
+    · rw [hnext.2 w₂]
+      congr 1
+      funext u
+      simp [AddOp.eval_mapWire]
+
+private theorem adds_liftRightAddCircuit (L : Type) [Fintype L]
+    {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) :
+    (liftRightAddCircuit L c).adds = c.adds ∧
+    (liftRightAddCircuit L c).negs = c.negs := by
+  induction c with
+  | id _ => exact ⟨rfl, rfl⟩
+  | step inst layer rest ih =>
+    simp only [liftRightAddCircuit, AddCircuit.adds, AddCircuit.negs, ih.1, ih.2]
+    have hadd :
+        ((@Finset.univ (L ⊕ _) (@instFintypeSum L _ _ inst)).filter
+          (fun lw =>
+            (Sum.elim (fun l => AddOp.copy (Sum.inl l))
+              (fun r => (layer r).mapWire Sum.inr) lw).isAdd = true)).card =
+        ((@Finset.univ _ inst).filter (fun r => (layer r).isAdd = true)).card := by
+      have hmap :
+          (@Finset.univ (L ⊕ _) (@instFintypeSum L _ _ inst)).filter
+            (fun lw =>
+              (Sum.elim (fun l => AddOp.copy (Sum.inl l))
+                (fun r => (layer r).mapWire Sum.inr) lw).isAdd = true) =
+          ((@Finset.univ _ inst).filter (fun r => (layer r).isAdd = true)).map
+            ⟨@Sum.inr L _, @Sum.inr_injective L _⟩ := by
+        ext lw
+        rw [Finset.mem_filter, Finset.mem_map]
+        rcases lw with l | r
+        · simp [AddOp.isAdd, @Finset.mem_univ (L ⊕ _) (@instFintypeSum L _ _ inst)]
+        · simp [Finset.mem_filter, @Finset.mem_univ _ inst,
+            @Finset.mem_univ (L ⊕ _) (@instFintypeSum L _ _ inst)]
+      rw [hmap, Finset.card_map]
+    have hneg :
+        ((@Finset.univ (L ⊕ _) (@instFintypeSum L _ _ inst)).filter
+          (fun lw =>
+            (Sum.elim (fun l => AddOp.copy (Sum.inl l))
+              (fun r => (layer r).mapWire Sum.inr) lw).isNeg = true)).card =
+        ((@Finset.univ _ inst).filter (fun r => (layer r).isNeg = true)).card := by
+      have hmap :
+          (@Finset.univ (L ⊕ _) (@instFintypeSum L _ _ inst)).filter
+            (fun lw =>
+              (Sum.elim (fun l => AddOp.copy (Sum.inl l))
+                (fun r => (layer r).mapWire Sum.inr) lw).isNeg = true) =
+          ((@Finset.univ _ inst).filter (fun r => (layer r).isNeg = true)).map
+            ⟨@Sum.inr L _, @Sum.inr_injective L _⟩ := by
+        ext lw
+        rw [Finset.mem_filter, Finset.mem_map]
+        rcases lw with l | r
+        · simp [AddOp.isNeg, @Finset.mem_univ (L ⊕ _) (@instFintypeSum L _ _ inst)]
+        · simp [Finset.mem_filter, @Finset.mem_univ _ inst,
+            @Finset.mem_univ (L ⊕ _) (@instFintypeSum L _ _ inst)]
+      rw [hmap, Finset.card_map]
+    exact ⟨by rw [hadd], by rw [hneg]⟩
+
+/-- **Counted Uniform `RingCircuit` Executing Four-Tap `𝔽_5^d` Incidence Matrix Multiplication Below
+`(1/2) N^(9/4)` Multiplications and Total Gates (`counted_pureFourTap_ringCircuit_crossings_exact`):**
+For every dimension `d = s + 1` (`N = 5^(s + 1)`) and every 4-tap hyperplane assignment `(p_tap, t_tap)`,
+there exists a single uniform algebraic circuit `C` over `[CommRing R]` computing
+`(pureFourTapMatrix p_tap t_tap w_tap * B) i j` for all tap weights `w_tap` and dense right operands `B`
+with `C.negs = 0`, exact multiplication gate count `C.muls = 4 * (5^(s + 1))^2`, and exact total
+gate count `C.totalOps = projectivePrefixFourTapOps s` — certifying `(2 * C.muls)^4 < (5^6)^9`
+at `N = 15,625` (`s = 5`), sharp total-gate crossing `< N^(9/4)` at `d = 10` (`s = 9`), and
+sharp half-gate crossing `< (1/2) N^(9/4)` at `d = 12` (`s = 11`). -/
+theorem counted_pureFourTap_ringCircuit_crossings_exact :
+    (∀ (s : ℕ)
+       (p_tap : Vec5 (s + 1) → Fin 4 → {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)})
+       (t_tap : Vec5 (s + 1) → Fin 4 → {t : ZMod 5 // t ≠ 0}),
+      ∃ C : RingCircuit
+        ((Vec5 (s + 1) × Fin 4) ⊕ (Vec5 (s + 1) × Vec5 (s + 1)))
+        (Vec5 (s + 1) × Vec5 (s + 1)),
+        (∀ {R : Type} [CommRing R]
+           (w_tap : Vec5 (s + 1) → Fin 4 → R)
+           (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R)
+           (i j : Vec5 (s + 1)),
+          C.eval (Sum.elim (fun ir => w_tap ir.1 ir.2) (fun xj => B xj.1 xj.2)) (i, j) =
+            (pureFourTapMatrix p_tap t_tap w_tap * B) i j) ∧
+        C.negs = 0 ∧
+        C.muls = 4 * (5 ^ (s + 1)) ^ 2 ∧
+        C.totalOps = projectivePrefixFourTapOps s) ∧
+    (2 * (4 * (5 ^ 6) ^ 2)) ^ 4 < (5 ^ 6) ^ 9 ∧
+    projectivePrefixFourTapOps 5 = 7507484375 ∧
+    (5 ^ 9) ^ 9 ≤ (projectivePrefixFourTapOps 8) ^ 4 ∧
+    (projectivePrefixFourTapOps 9) ^ 4 < (5 ^ 10) ^ 9 ∧
+    (5 ^ 11) ^ 9 ≤ (2 * projectivePrefixFourTapOps 10) ^ 4 ∧
+    (2 * projectivePrefixFourTapOps 11) ^ 4 < (5 ^ 12) ^ 9 := by
+  refine ⟨?_, by decide, by decide,
+    (projectivePrefix_fourTap_crossings).1,
+    (projectivePrefix_fourTap_crossings).2.1,
+    (projectivePrefix_fourTap_crossings).2.2.1,
+    (projectivePrefix_fourTap_crossings).2.2.2⟩
+  intro s p_tap t_tap
+  let d := s + 1
+  let stage1Add :
+      AddCircuit
+        ((Vec5 d × Fin 4) ⊕ (Vec5 d × Vec5 d))
+        ((Vec5 d × Fin 4) ⊕ (Vec5 d × ForwardWire s)) :=
+    (AddCircuit.copyLayer
+      (Sum.elim
+        (fun ir : Vec5 d × Fin 4 => Sum.inl ir)
+        (fun jx : Vec5 d × Vec5 d => Sum.inr (jx.2, jx.1)))).comp
+      (liftRightAddCircuit (Vec5 d × Fin 4) ((projPrefixForwardCircuit s).mapOuter (Vec5 d)))
+  let mulLayer : (Vec5 d × Vec5 d × Fin 4) → RingOp ((Vec5 d × Fin 4) ⊕ (Vec5 d × ForwardWire s)) :=
+    fun ijr => .mul (.inl (ijr.1, ijr.2.2)) (.inr (ijr.2.1, .inr (p_tap ijr.1 ijr.2.2, t_tap ijr.1 ijr.2.2)))
+  let sumAdd : AddCircuit (Vec5 d × Vec5 d × Fin 4) (Vec5 d × Vec5 d) :=
+    (AddCircuit.copyAndFinSumCircuit 3
+      (C_out := Empty) (S_out := Vec5 d × Vec5 d)
+      Empty.elim (fun ij r => (ij.1, ij.2, r))).comp
+    (AddCircuit.copyLayer Sum.inr)
+  let C := (RingCircuit.ofAddCircuit stage1Add).comp
+    (.step inferInstance mulLayer (RingCircuit.ofAddCircuit sumAdd))
+  refine ⟨C, ?_, ?_, ?_, ?_⟩
+  · intro R _ w_tap B i j
+    let env0 : (Vec5 d × Fin 4) ⊕ (Vec5 d × Vec5 d) → R :=
+      Sum.elim (fun ir => w_tap ir.1 ir.2) (fun xj => B xj.1 xj.2)
+    have hlift := eval_liftRightAddCircuit (Vec5 d × Fin 4)
+      ((projPrefixForwardCircuit s).mapOuter (Vec5 d))
+      ((AddCircuit.copyLayer
+        (Sum.elim (fun ir : Vec5 d × Fin 4 => Sum.inl ir)
+          (fun jx : Vec5 d × Vec5 d => Sum.inr (jx.2, jx.1)))).eval env0)
+    have hsum := AddCircuit.eval_copyAndFinSumCircuit 3
+      (C_out := Empty) (S_out := Vec5 d × Vec5 d)
+      Empty.elim (fun ij r => (ij.1, ij.2, r))
+      (fun ijr => (mulLayer ijr).eval (stage1Add.eval env0))
+    simp only [C, RingCircuit.eval_comp, RingCircuit.eval_ofAddCircuit, RingCircuit.eval,
+      sumAdd, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+    rw [hsum.2 (i, j)]
+    have hterm : ∀ r : Fin 4,
+        (mulLayer (i, j, r)).eval (stage1Add.eval env0) =
+        w_tap i r * sliceSum (fun x => B x j) (p_tap i r).1 (t_tap i r).1 := by
+      intro r
+      simp only [mulLayer, RingOp.eval, stage1Add, AddCircuit.eval_comp]
+      rw [hlift.1 (i, r), hlift.2 (j, .inr (p_tap i r, t_tap i r)), AddCircuit.eval_mapOuter]
+      have hf := (eval_projPrefixForwardCircuit s (fun x => B x j)).2 (p_tap i r) (t_tap i r)
+      simpa [env0] using congrArg (fun z => w_tap i r * z) hf
+    simp_rw [hterm]
+    simp only [Matrix.mul_apply, pureFourTapMatrix, Matrix.of_apply, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro r _
+    unfold sliceSum
+    rw [Finset.mul_sum, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro x _
+    by_cases h : dot5 (p_tap i r).1 x = (t_tap i r).1 <;> simp [h]
+  · have hl := adds_liftRightAddCircuit (Vec5 d × Fin 4)
+      ((projPrefixForwardCircuit s).mapOuter (Vec5 d))
+    have hm_neg :
+        ((Finset.univ : Finset (Vec5 d × Vec5 d × Fin 4)).filter
+          (fun ijr => (mulLayer ijr).isNeg = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      intro ijr _
+      exact Bool.false_ne_true
+    simp [C, stage1Add, sumAdd, RingCircuit.negs, hl.2,
+      (adds_projPrefixForwardCircuit s).2, AddCircuit.negs_copyAndFinSumCircuit, hm_neg]
+  · have hm_mul :
+        ((Finset.univ : Finset (Vec5 d × Vec5 d × Fin 4)).filter
+          (fun ijr => (mulLayer ijr).isMul = true)) = Finset.univ := by
+      rw [Finset.filter_eq_self]
+      intro ijr _
+      rfl
+    simp only [C, RingCircuit.muls_comp, RingCircuit.muls_ofAddCircuit, RingCircuit.muls,
+      hm_mul, Finset.card_univ, Fintype.card_prod, card_vec5_local, Fintype.card_fin]
+    ring
+  · have hl := adds_liftRightAddCircuit (Vec5 d × Fin 4)
+      ((projPrefixForwardCircuit s).mapOuter (Vec5 d))
+    have hm_mul :
+        ((Finset.univ : Finset (Vec5 d × Vec5 d × Fin 4)).filter
+          (fun ijr => (mulLayer ijr).isMul = true)) = Finset.univ := by
+      rw [Finset.filter_eq_self]
+      intro ijr _
+      rfl
+    have hm_add :
+        ((Finset.univ : Finset (Vec5 d × Vec5 d × Fin 4)).filter
+          (fun ijr => (mulLayer ijr).isAdd = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      intro ijr _
+      exact Bool.false_ne_true
+    simp only [RingCircuit.totalOps, C, RingCircuit.muls_comp, RingCircuit.adds_comp,
+      RingCircuit.muls_ofAddCircuit, RingCircuit.adds_ofAddCircuit,
+      RingCircuit.muls, RingCircuit.adds, hm_mul, hm_add, Finset.card_empty,
+      stage1Add, sumAdd, AddCircuit.adds_comp, AddCircuit.adds_copyLayer,
+      hl.1, AddCircuit.adds_mapOuter, (adds_projPrefixForwardCircuit s).1,
+      AddCircuit.adds_copyAndFinSumCircuit, Finset.card_univ, Fintype.card_prod,
+      card_vec5_local, Fintype.card_fin, projectivePrefixFourTapOps, d]
+    ring
+
+/-- Input wire bundle `(u, v, w_tap, w_res, B)` for the four-term hybrid incidence `RingCircuit`. -/
+abbrev HybridCircuitIn (d k e : ℕ) :=
+  Vec5 d ⊕ Vec5 d ⊕ (Vec5 d × Fin k) ⊕ (Vec5 d × Fin e) ⊕ (Vec5 d × Vec5 d)
+
+/-- **Counted Uniform `RingCircuit` Executing Four-Term Hybrid Affine-Incidence Matrix Products
+Below `(1/2) N^(9/4)` (`counted_hybrid_incidence_ringCircuit_sub225_exact`):**
+For every dimension `d = s + 1` (`N = 5^(s + 1)`), every per-row tap count `k`, every per-row
+exception count `e`, tap assignment `(p_tap, t_tap)`, and exception coordinates `col_res`, there
+exists a single uniform algebraic circuit `C` over `[CommRing R]` computing
+`(hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j` across all `(u, v, w_tap, w_res, B)`
+with `C.negs = 0`, exact multiplication count `C.muls = hybridMuls (s + 1) k e = (2 + k + e) * N^2`,
+and `C.totalOps ≤ hybridPrunedTotalOps (s + 1) k e ≤ hybridTotalOps (s + 1) k e` — certifying
+`< (1/2) N^(9/4)` multiplications at `N = 15,625` (`s = 5`) for `k + e ≤ 2` and universal
+all-`(k, e)` asymptotic half-gate total-operation crossing `(2 * (C s).totalOps)^4 < (5^(s + 1))^9`. -/
+theorem counted_hybrid_incidence_ringCircuit_sub225_exact (k e : ℕ) :
+    (∀ (s : ℕ)
+       (p_tap : Vec5 (s + 1) → Fin k → {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)})
+       (t_tap : Vec5 (s + 1) → Fin k → {t : ZMod 5 // t ≠ 0})
+       (col_res : Vec5 (s + 1) → Fin e → Vec5 (s + 1)),
+      ∃ C : RingCircuit (HybridCircuitIn (s + 1) k e) (Vec5 (s + 1) × Vec5 (s + 1)),
+        (∀ {R : Type} [CommRing R]
+           (u v : Vec5 (s + 1) → R)
+           (w_tap : Vec5 (s + 1) → Fin k → R)
+           (w_res : Vec5 (s + 1) → Fin e → R)
+           (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R)
+           (i j : Vec5 (s + 1)),
+          C.eval
+            (Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2)
+              (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))) (i, j) =
+            (hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j) ∧
+        C.negs = 0 ∧
+        C.muls = hybridMuls (s + 1) k e ∧
+        C.totalOps ≤ hybridPrunedTotalOps (s + 1) k e ∧
+        C.totalOps ≤ hybridTotalOps (s + 1) k e ∧
+        (s = 5 → k + e ≤ 2 → (2 * C.muls) ^ 4 < (orderN 6) ^ 9)) ∧
+    ∃ s₀ : ℕ, ∀ s ≥ s₀,
+      ∀ (p_tap : Vec5 (s + 1) → Fin k → {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)})
+        (t_tap : Vec5 (s + 1) → Fin k → {t : ZMod 5 // t ≠ 0})
+        (col_res : Vec5 (s + 1) → Fin e → Vec5 (s + 1)),
+      ∃ C : RingCircuit (HybridCircuitIn (s + 1) k e) (Vec5 (s + 1) × Vec5 (s + 1)),
+        (∀ {R : Type} [CommRing R]
+           (u v : Vec5 (s + 1) → R)
+           (w_tap : Vec5 (s + 1) → Fin k → R)
+           (w_res : Vec5 (s + 1) → Fin e → R)
+           (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R)
+           (i j : Vec5 (s + 1)),
+          C.eval
+            (Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2)
+              (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))) (i, j) =
+            (hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j) ∧
+        (2 * C.totalOps) ^ 4 < (orderN (s + 1)) ^ 9 := by
+  have hbuild :
+      ∀ (s : ℕ)
+        (p_tap : Vec5 (s + 1) → Fin k → {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)})
+        (t_tap : Vec5 (s + 1) → Fin k → {t : ZMod 5 // t ≠ 0})
+        (col_res : Vec5 (s + 1) → Fin e → Vec5 (s + 1)),
+      ∃ C : RingCircuit (HybridCircuitIn (s + 1) k e) (Vec5 (s + 1) × Vec5 (s + 1)),
+        (∀ {R : Type} [CommRing R]
+           (u v : Vec5 (s + 1) → R)
+           (w_tap : Vec5 (s + 1) → Fin k → R)
+           (w_res : Vec5 (s + 1) → Fin e → R)
+           (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R)
+           (i j : Vec5 (s + 1)),
+          C.eval
+            (Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2)
+              (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))) (i, j) =
+            (hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j) ∧
+        C.negs = 0 ∧
+        C.muls = hybridMuls (s + 1) k e ∧
+        C.totalOps ≤ hybridPrunedTotalOps (s + 1) k e ∧
+        C.totalOps ≤ hybridTotalOps (s + 1) k e ∧
+        (s = 5 → k + e ≤ 2 → (2 * C.muls) ^ 4 < (orderN 6) ^ 9) := by
+    intro s p_tap t_tap col_res
+    let d := s + 1
+    let LeftPass := HybridCircuitIn d k e
+    let route1 : AddCircuit (HybridCircuitIn d k e) (LeftPass ⊕ (Vec5 d × Vec5 d)) :=
+      AddCircuit.copyLayer
+        (Sum.elim id (fun jx : Vec5 d × Vec5 d => Sum.inr (Sum.inr (Sum.inr (Sum.inr (jx.2, jx.1))))))
+    let stage1Add : AddCircuit (HybridCircuitIn d k e) (LeftPass ⊕ (Vec5 d × ForwardWire s)) :=
+      route1.comp (liftRightAddCircuit LeftPass ((projPrefixForwardCircuit s).mapOuter (Vec5 d)))
+    let MulWire :=
+      (Vec5 d × Vec5 d) ⊕ (Vec5 d × Vec5 d) ⊕
+      (Vec5 d × Vec5 d × Fin k) ⊕ (Vec5 d × Vec5 d × Fin e)
+    let mulLayer : MulWire → RingOp (LeftPass ⊕ (Vec5 d × ForwardWire s)) :=
+      Sum.elim
+        (fun ij => .mul (.inl (.inl ij.1)) (.inr (ij.2, .inl ())))
+        (Sum.elim
+          (fun xj => .mul (.inl (.inr (.inl xj.1)))
+            (.inl (.inr (.inr (.inr (.inr xj))))))
+          (Sum.elim
+            (fun ijr => .mul (.inl (.inr (.inr (.inl (ijr.1, ijr.2.2)))))
+              (.inr (ijr.2.1, .inr (p_tap ijr.1 ijr.2.2, t_tap ijr.1 ijr.2.2))))
+            (fun ijq => .mul (.inl (.inr (.inr (.inr (.inl (ijq.1, ijq.2.2))))))
+              (.inl (.inr (.inr (.inr (.inr (col_res ijq.1 ijq.2.2, ijq.2.1)))))))))
+    let PassAfterV :=
+      (Vec5 d × Vec5 d) ⊕ (Vec5 d × Vec5 d × Fin k) ⊕ (Vec5 d × Vec5 d × Fin e)
+    let eVec : Fin (Fintype.card (Vec5 d)) ≃ Vec5 d := (Fintype.equivFin (Vec5 d)).symm
+    let vSumAdd : AddCircuit MulWire (PassAfterV ⊕ Vec5 d) :=
+      AddCircuit.copyAndGeneralFinSumCircuit (Fintype.card (Vec5 d))
+        (C_out := PassAfterV) (S_out := Vec5 d)
+        (Sum.elim Sum.inl (Sum.elim (fun ijr => .inr (.inr (.inl ijr)))
+          (fun ijq => .inr (.inr (.inr ijq)))))
+        (fun j idx => .inr (.inl (eVec idx, j)))
+    let finalSumAdd : AddCircuit (PassAfterV ⊕ Vec5 d) (Vec5 d × Vec5 d) :=
+      (AddCircuit.copyAndFinSumCircuit (1 + k + e)
+        (C_out := Empty) (S_out := Vec5 d × Vec5 d)
+        Empty.elim
+        (fun ij idx =>
+          if h0 : idx.val = 0 then .inl (.inl ij)
+          else if h1 : idx.val = 1 then .inr ij.2
+          else if hk : idx.val - 2 < k then .inl (.inr (.inl (ij.1, ij.2, ⟨idx.val - 2, hk⟩)))
+          else .inl (.inr (.inr (ij.1, ij.2, ⟨idx.val - 2 - k, by omega⟩))))).comp
+      (AddCircuit.copyLayer Sum.inr)
+    let C := (RingCircuit.ofAddCircuit stage1Add).comp
+      (.step inferInstance mulLayer (RingCircuit.ofAddCircuit (vSumAdd.comp finalSumAdd)))
+    refine ⟨C, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro R _ u v w_tap w_res B i j
+      let env0 : HybridCircuitIn d k e → R :=
+        Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2)
+          (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))
+      have hlift := eval_liftRightAddCircuit LeftPass
+        ((projPrefixForwardCircuit s).mapOuter (Vec5 d))
+        (route1.eval env0)
+      let envMul : MulWire → R := fun mw => (mulLayer mw).eval (stage1Add.eval env0)
+      have hvSum := AddCircuit.eval_copyAndGeneralFinSumCircuit (Fintype.card (Vec5 d))
+        (C_out := PassAfterV) (S_out := Vec5 d)
+        (Sum.elim Sum.inl (Sum.elim (fun ijr => .inr (.inr (.inl ijr)))
+          (fun ijq => .inr (.inr (.inr ijq)))))
+        (fun j idx => .inr (.inl (eVec idx, j)))
+        envMul
+      have hfinal := AddCircuit.eval_copyAndFinSumCircuit (1 + k + e)
+        (C_out := Empty) (S_out := Vec5 d × Vec5 d)
+        Empty.elim
+        (fun ij idx =>
+          if h0 : idx.val = 0 then .inl (.inl ij)
+          else if h1 : idx.val = 1 then .inr ij.2
+          else if hk : idx.val - 2 < k then .inl (.inr (.inl (ij.1, ij.2, ⟨idx.val - 2, hk⟩)))
+          else .inl (.inr (.inr (ij.1, ij.2, ⟨idx.val - 2 - k, by omega⟩))))
+        (vSumAdd.eval envMul)
+      simp only [C, RingCircuit.eval_comp, RingCircuit.eval_ofAddCircuit, RingCircuit.eval,
+        finalSumAdd, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+      rw [hfinal.2 (i, j)]
+      have hu_val : vSumAdd.eval envMul (.inl (.inl (i, j))) = u i * totalSum (fun x => B x j) := by
+        rw [hvSum.1 (.inl (i, j))]
+        simp only [envMul, mulLayer, Sum.elim_inl, RingOp.eval, stage1Add, AddCircuit.eval_comp]
+        rw [hlift.1 (.inl i), hlift.2 (j, .inl ()), AddCircuit.eval_mapOuter]
+        have hf := (eval_projPrefixForwardCircuit s (fun x => B x j)).1
+        simpa [route1, env0] using congrArg (fun z => u i * z) hf
+      have hv_val : vSumAdd.eval envMul (.inr j) = ∑ x : Vec5 d, v x * B x j := by
+        rw [hvSum.2 j]
+        have h1 : ∀ idx : Fin (Fintype.card (Vec5 d)),
+            envMul (.inr (.inl (eVec idx, j))) = v (eVec idx) * B (eVec idx) j := by
+          intro idx
+          simp only [envMul, mulLayer, Sum.elim_inr, Sum.elim_inl, RingOp.eval,
+            stage1Add, AddCircuit.eval_comp]
+          rw [hlift.1 (.inr (.inl (eVec idx))),
+            hlift.1 (.inr (.inr (.inr (.inr (eVec idx, j)))))]
+          rfl
+        simp_rw [h1]
+        exact Equiv.sum_comp eVec (fun x => v x * B x j)
+      have htap_val : ∀ r : Fin k,
+          vSumAdd.eval envMul (.inl (.inr (.inl (i, j, r)))) =
+          w_tap i r * sliceSum (fun x => B x j) (p_tap i r).1 (t_tap i r).1 := by
+        intro r
+        rw [hvSum.1 (.inr (.inl (i, j, r)))]
+        simp only [envMul, mulLayer, Sum.elim_inr, Sum.elim_inl, RingOp.eval,
+          stage1Add, AddCircuit.eval_comp]
+        rw [hlift.1 (.inr (.inr (.inl (i, r)))),
+          hlift.2 (j, .inr (p_tap i r, t_tap i r)), AddCircuit.eval_mapOuter]
+        have hf := (eval_projPrefixForwardCircuit s (fun x => B x j)).2 (p_tap i r) (t_tap i r)
+        simpa [route1, env0] using congrArg (fun z => w_tap i r * z) hf
+      have hres_val : ∀ q : Fin e,
+          vSumAdd.eval envMul (.inl (.inr (.inr (i, j, q)))) =
+          w_res i q * B (col_res i q) j := by
+        intro q
+        rw [hvSum.1 (.inr (.inr (i, j, q)))]
+        simp only [envMul, mulLayer, Sum.elim_inr, RingOp.eval, stage1Add, AddCircuit.eval_comp]
+        rw [hlift.1 (.inr (.inr (.inr (.inl (i, q))))),
+          hlift.1 (.inr (.inr (.inr (.inr (col_res i q, j)))))]
+        rfl
+      have hsplit_fin :
+          (∑ idx : Fin (1 + k + e + 1),
+            vSumAdd.eval envMul
+              (if h0 : idx.val = 0 then .inl (.inl (i, j))
+               else if h1 : idx.val = 1 then .inr j
+               else if hk : idx.val - 2 < k then .inl (.inr (.inl (i, j, ⟨idx.val - 2, hk⟩)))
+               else .inl (.inr (.inr (i, j, ⟨idx.val - 2 - k, by omega⟩))))) =
+          u i * totalSum (fun x => B x j) +
+          (∑ x : Vec5 d, v x * B x j) +
+          (∑ r : Fin k, w_tap i r * sliceSum (fun x => B x j) (p_tap i r).1 (t_tap i r).1) +
+          (∑ q : Fin e, w_res i q * B (col_res i q) j) := by
+        let eqv : Fin ((2 + k) + e) ≃ Fin (1 + k + e + 1) := finCongr (by omega)
+        rw [← Equiv.sum_comp eqv]
+        rw [Fin.sum_univ_add]
+        have hleft :
+            (∑ idx : Fin (2 + k),
+              vSumAdd.eval envMul
+                (if h0 : (eqv (Fin.castAdd e idx)).val = 0 then .inl (.inl (i, j))
+                 else if h1 : (eqv (Fin.castAdd e idx)).val = 1 then .inr j
+                 else if hk : (eqv (Fin.castAdd e idx)).val - 2 < k then
+                   .inl (.inr (.inl (i, j, ⟨(eqv (Fin.castAdd e idx)).val - 2, hk⟩)))
+                 else .inl (.inr (.inr (i, j, ⟨(eqv (Fin.castAdd e idx)).val - 2 - k, by omega⟩))))) =
+            u i * totalSum (fun x => B x j) +
+            (∑ x : Vec5 d, v x * B x j) +
+            (∑ r : Fin k, w_tap i r * sliceSum (fun x => B x j) (p_tap i r).1 (t_tap i r).1) := by
+          rw [Fin.sum_univ_add]
+          congr 1
+          · rw [Fin.sum_univ_two]
+            have h0v : (eqv (Fin.castAdd e (Fin.castAdd k 0))).val = 0 := rfl
+            have h1v : (eqv (Fin.castAdd e (Fin.castAdd k 1))).val = 1 := rfl
+            simp only [h0v, h1v, ↓reduceDIte, Nat.one_ne_zero, hu_val, hv_val]
+          · apply Finset.sum_congr rfl
+            intro r _
+            have hrv : (eqv (Fin.castAdd e (Fin.natAdd 2 r))).val = 2 + r.val := rfl
+            have hn0 : ¬ (2 + r.val = 0) := by omega
+            have hn1 : ¬ (2 + r.val = 1) := by omega
+            have hsub : (2 + r.val) - 2 = r.val := by omega
+            simp only [hrv, hn0, hn1, ↓reduceDIte, hsub, r.isLt]
+            exact htap_val r
+        rw [hleft]
+        congr 1
+        apply Finset.sum_congr rfl
+        intro q _
+        have hqv : (eqv (Fin.natAdd (2 + k) q)).val = 2 + k + q.val := rfl
+        have hn0 : ¬ (2 + k + q.val = 0) := by omega
+        have hn1 : ¬ (2 + k + q.val = 1) := by omega
+        have hnk : ¬ ((2 + k + q.val) - 2 < k) := by omega
+        have hsub : (2 + k + q.val) - 2 - k = q.val := by omega
+        simp only [hqv, hn0, hn1, hnk, ↓reduceDIte, hsub]
+        exact hres_val q
+      rw [hsplit_fin]
+      have hpart3 :
+          (∑ r : Fin k, w_tap i r * sliceSum (fun x => B x j) (p_tap i r).1 (t_tap i r).1) =
+          ∑ x : Vec5 (s + 1),
+            (∑ r : Fin k, if dot5 (p_tap i r).1 x = (t_tap i r).1 then w_tap i r else 0) * B x j := by
+        simp only [Finset.sum_mul]
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro r _
+        unfold sliceSum
+        rw [Finset.mul_sum, Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro x _
+        by_cases h : dot5 (p_tap i r).1 x = (t_tap i r).1 <;> simp [h]
+      have hpart4 :
+          (∑ q : Fin e, w_res i q * B (col_res i q) j) =
+          ∑ x : Vec5 (s + 1),
+            (∑ q : Fin e, if x = col_res i q then w_res i q else 0) * B x j := by
+        simp only [Finset.sum_mul]
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro q _
+        have hite : ∀ x : Vec5 (s + 1),
+            (if x = col_res i q then w_res i q else 0) * B x j =
+            if x = col_res i q then w_res i q * B x j else 0 := by
+          intro x
+          by_cases hx : x = col_res i q <;> simp [hx]
+        simp_rw [hite]
+        simp
+      have hv_cast : (∑ x : Vec5 d, v x * B x j) = ∑ x : Vec5 (s + 1), v x * B x j := rfl
+      rw [hv_cast, hpart3, hpart4]
+      simp only [Matrix.mul_apply, hybridIncidenceMatrix, Matrix.of_apply, add_mul,
+        Finset.sum_add_distrib, ← Finset.mul_sum, totalSum]
+    · have hl := adds_liftRightAddCircuit LeftPass
+        ((projPrefixForwardCircuit s).mapOuter (Vec5 d))
+      have hm_neg :
+          ((Finset.univ : Finset MulWire).filter (fun mw => (mulLayer mw).isNeg = true)) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro mw _
+        rcases mw with _ | (_ | (_ | _)) <;> exact Bool.false_ne_true
+      simp [C, stage1Add, route1, vSumAdd, finalSumAdd, RingCircuit.negs, hl.2,
+        (adds_projPrefixForwardCircuit s).2, AddCircuit.negs_copyAndGeneralFinSumCircuit,
+        AddCircuit.negs_copyAndFinSumCircuit, hm_neg]
+    · have hm_mul :
+          ((Finset.univ : Finset MulWire).filter (fun mw => (mulLayer mw).isMul = true)) =
+          Finset.univ := by
+        rw [Finset.filter_eq_self]
+        intro mw _
+        rcases mw with _ | (_ | (_ | _)) <;> rfl
+      simp only [C, RingCircuit.muls_comp, RingCircuit.muls_ofAddCircuit, RingCircuit.muls,
+        hm_mul, Finset.card_univ, MulWire, Fintype.card_sum, Fintype.card_prod,
+        card_vec5_local, Fintype.card_fin, hybridMuls, orderN, d]
+      ring
+    · have hl := adds_liftRightAddCircuit LeftPass
+        ((projPrefixForwardCircuit s).mapOuter (Vec5 d))
+      have hm_mul :
+          ((Finset.univ : Finset MulWire).filter (fun mw => (mulLayer mw).isMul = true)) =
+          Finset.univ := by
+        rw [Finset.filter_eq_self]
+        intro mw _
+        rcases mw with _ | (_ | (_ | _)) <;> rfl
+      have hm_add :
+          ((Finset.univ : Finset MulWire).filter (fun mw => (mulLayer mw).isAdd = true)) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro mw _
+        rcases mw with _ | (_ | (_ | _)) <;> exact Bool.false_ne_true
+      have htot_le_pruned :
+          (5 ^ (s + 1) * 5 ^ (s + 1) +
+            (5 ^ (s + 1) * 5 ^ (s + 1) +
+              (5 ^ (s + 1) * (5 ^ (s + 1) * k) + 5 ^ (s + 1) * (5 ^ (s + 1) * e)))) +
+          (5 ^ (s + 1) * projectivePrefixForward s +
+            ((5 ^ (s + 1) - 1) * 5 ^ (s + 1) +
+              (1 + k + e) * (5 ^ (s + 1) * 5 ^ (s + 1)))) ≤
+          prunedRadixAddsPerVec (s + 1) * 5 ^ (s + 1) +
+            (5 + 2 * k + 2 * e) * (5 ^ (s + 1)) ^ 2 := by
+        have h1 : 5 ^ (s + 1) * projectivePrefixForward s ≤
+            prunedRadixAddsPerVec (s + 1) * 5 ^ (s + 1) := by
+          rw [Nat.mul_comm]
+          exact Nat.mul_le_mul_right (5 ^ (s + 1)) (projectivePrefixForward_le_pruned s).1
+        have h2 : (5 ^ (s + 1) - 1) * 5 ^ (s + 1) ≤ 5 ^ (s + 1) * 5 ^ (s + 1) :=
+          Nat.mul_le_mul_right (5 ^ (s + 1)) (Nat.sub_le (5 ^ (s + 1)) 1)
+        have h3 :
+            (5 ^ (s + 1) * 5 ^ (s + 1) +
+              (5 ^ (s + 1) * 5 ^ (s + 1) +
+                (5 ^ (s + 1) * (5 ^ (s + 1) * k) + 5 ^ (s + 1) * (5 ^ (s + 1) * e)))) +
+            (5 ^ (s + 1) * 5 ^ (s + 1) +
+              (1 + k + e) * (5 ^ (s + 1) * 5 ^ (s + 1))) ≤
+            (5 + 2 * k + 2 * e) * (5 ^ (s + 1)) ^ 2 := by
+          have hid :
+              (5 + 2 * k + 2 * e) * (5 ^ (s + 1)) ^ 2 =
+              ((5 ^ (s + 1) * 5 ^ (s + 1) +
+                (5 ^ (s + 1) * 5 ^ (s + 1) +
+                  (5 ^ (s + 1) * (5 ^ (s + 1) * k) + 5 ^ (s + 1) * (5 ^ (s + 1) * e)))) +
+              (5 ^ (s + 1) * 5 ^ (s + 1) +
+                (1 + k + e) * (5 ^ (s + 1) * 5 ^ (s + 1)))) +
+              (5 ^ (s + 1)) ^ 2 := by
+            ring
+          omega
+        omega
+      simp only [RingCircuit.totalOps, C, RingCircuit.muls_comp, RingCircuit.adds_comp,
+        RingCircuit.muls_ofAddCircuit, RingCircuit.adds_ofAddCircuit,
+        RingCircuit.muls, RingCircuit.adds, hm_mul, hm_add, Finset.card_empty,
+        stage1Add, route1, vSumAdd, finalSumAdd, AddCircuit.adds_comp, AddCircuit.adds_copyLayer,
+        hl.1, AddCircuit.adds_mapOuter, (adds_projPrefixForwardCircuit s).1,
+        AddCircuit.adds_copyAndGeneralFinSumCircuit, AddCircuit.adds_copyAndFinSumCircuit,
+        Finset.card_univ, MulWire, Fintype.card_sum, Fintype.card_prod,
+        card_vec5_local, Fintype.card_fin, hybridPrunedTotalOps, orderN, d,
+        Nat.zero_add, Nat.add_zero]
+      exact htot_le_pruned
+    · have hl := adds_liftRightAddCircuit LeftPass
+        ((projPrefixForwardCircuit s).mapOuter (Vec5 d))
+      have hm_mul :
+          ((Finset.univ : Finset MulWire).filter (fun mw => (mulLayer mw).isMul = true)) =
+          Finset.univ := by
+        rw [Finset.filter_eq_self]
+        intro mw _
+        rcases mw with _ | (_ | (_ | _)) <;> rfl
+      have hm_add :
+          ((Finset.univ : Finset MulWire).filter (fun mw => (mulLayer mw).isAdd = true)) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro mw _
+        rcases mw with _ | (_ | (_ | _)) <;> exact Bool.false_ne_true
+      have htot_le_pruned :
+          (5 ^ (s + 1) * 5 ^ (s + 1) +
+            (5 ^ (s + 1) * 5 ^ (s + 1) +
+              (5 ^ (s + 1) * (5 ^ (s + 1) * k) + 5 ^ (s + 1) * (5 ^ (s + 1) * e)))) +
+          (5 ^ (s + 1) * projectivePrefixForward s +
+            ((5 ^ (s + 1) - 1) * 5 ^ (s + 1) +
+              (1 + k + e) * (5 ^ (s + 1) * 5 ^ (s + 1)))) ≤
+          prunedRadixAddsPerVec (s + 1) * 5 ^ (s + 1) +
+            (5 + 2 * k + 2 * e) * (5 ^ (s + 1)) ^ 2 := by
+        have h1 : 5 ^ (s + 1) * projectivePrefixForward s ≤
+            prunedRadixAddsPerVec (s + 1) * 5 ^ (s + 1) := by
+          rw [Nat.mul_comm]
+          exact Nat.mul_le_mul_right (5 ^ (s + 1)) (projectivePrefixForward_le_pruned s).1
+        have h2 : (5 ^ (s + 1) - 1) * 5 ^ (s + 1) ≤ 5 ^ (s + 1) * 5 ^ (s + 1) :=
+          Nat.mul_le_mul_right (5 ^ (s + 1)) (Nat.sub_le (5 ^ (s + 1)) 1)
+        have h3 :
+            (5 ^ (s + 1) * 5 ^ (s + 1) +
+              (5 ^ (s + 1) * 5 ^ (s + 1) +
+                (5 ^ (s + 1) * (5 ^ (s + 1) * k) + 5 ^ (s + 1) * (5 ^ (s + 1) * e)))) +
+            (5 ^ (s + 1) * 5 ^ (s + 1) +
+              (1 + k + e) * (5 ^ (s + 1) * 5 ^ (s + 1))) ≤
+            (5 + 2 * k + 2 * e) * (5 ^ (s + 1)) ^ 2 := by
+          have hid :
+              (5 + 2 * k + 2 * e) * (5 ^ (s + 1)) ^ 2 =
+              ((5 ^ (s + 1) * 5 ^ (s + 1) +
+                (5 ^ (s + 1) * 5 ^ (s + 1) +
+                  (5 ^ (s + 1) * (5 ^ (s + 1) * k) + 5 ^ (s + 1) * (5 ^ (s + 1) * e)))) +
+              (5 ^ (s + 1) * 5 ^ (s + 1) +
+                (1 + k + e) * (5 ^ (s + 1) * 5 ^ (s + 1)))) +
+              (5 ^ (s + 1)) ^ 2 := by
+            ring
+          omega
+        omega
+      have hle1 : C.totalOps ≤ hybridPrunedTotalOps (s + 1) k e := by
+        simp only [RingCircuit.totalOps, C, RingCircuit.muls_comp, RingCircuit.adds_comp,
+          RingCircuit.muls_ofAddCircuit, RingCircuit.adds_ofAddCircuit,
+          RingCircuit.muls, RingCircuit.adds, hm_mul, hm_add, Finset.card_empty,
+          stage1Add, route1, vSumAdd, finalSumAdd, AddCircuit.adds_comp, AddCircuit.adds_copyLayer,
+          hl.1, AddCircuit.adds_mapOuter, (adds_projPrefixForwardCircuit s).1,
+          AddCircuit.adds_copyAndGeneralFinSumCircuit, AddCircuit.adds_copyAndFinSumCircuit,
+          Finset.card_univ, MulWire, Fintype.card_sum, Fintype.card_prod,
+          card_vec5_local, Fintype.card_fin, hybridPrunedTotalOps, orderN, d,
+          Nat.zero_add, Nat.add_zero]
+        exact htot_le_pruned
+      exact le_trans hle1 (hybridPrunedTotalOps_le_hybridTotalOps (s + 1) k e)
+    · have hm_mul :
+          ((Finset.univ : Finset MulWire).filter (fun mw => (mulLayer mw).isMul = true)) =
+          Finset.univ := by
+        rw [Finset.filter_eq_self]
+        intro mw _
+        rcases mw with _ | (_ | (_ | _)) <;> rfl
+      have hcm : C.muls = hybridMuls (s + 1) k e := by
+        simp only [C, RingCircuit.muls_comp, RingCircuit.muls_ofAddCircuit, RingCircuit.muls,
+          hm_mul, Finset.card_univ, MulWire, Fintype.card_sum, Fintype.card_prod,
+          card_vec5_local, Fintype.card_fin, hybridMuls, orderN, d]
+        ring
+      rw [hcm]
+      intro hs5 hke
+      rw [hs5]
+      unfold hybridMuls
+      have hle4 : 2 * ((2 + k + e) * (orderN 6) ^ 2) ≤ 2 * (4 * (orderN 6) ^ 2) := by
+        have h1 : 2 + k + e ≤ 4 := by omega
+        exact Nat.mul_le_mul_left 2 (Nat.mul_le_mul_right ((orderN 6) ^ 2) h1)
+      exact lt_of_le_of_lt (Nat.pow_le_pow_left hle4 4) (sub225_half_gate_bound_d6_4tap).1
+  refine ⟨hbuild, ?_⟩
+  obtain ⟨d₀, hd₀⟩ := hybrid_total_ops_eventually_below_half_n225 k e
+  refine ⟨d₀, ?_⟩
+  intro s hs p_tap t_tap col_res
+  obtain ⟨C, heval, _, _, _, htot_le, _⟩ := hbuild s p_tap t_tap col_res
+  refine ⟨C, heval, ?_⟩
+  have hlt := (hd₀ (s + 1) (by omega)).1
+  exact lt_of_le_of_lt (Nat.pow_le_pow_left (Nat.mul_le_mul_left 2 htot_le) 4) hlt
+
+/-- Input wire bundle `(A₀, B₀, C₀, U, V, S, T)` for one generic-base rank-`(r, s)` continued update. -/
+abbrev ContinuedUpdateIn (N r s : ℕ) :=
+  (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕
+  (Fin N × Fin r) ⊕ (Fin N × Fin r) ⊕ (Fin N × Fin s) ⊕ (Fin N × Fin s)
+
+/-- Output wire bundle `(A', B', C')` of refreshed dense factors and updated dense product. -/
+abbrev ContinuedUpdateOut (N : ℕ) :=
+  (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N)
+
+/-- **Counted Uniform `RingCircuit` for Online Generic-Base Two-Sided Continued Matrix Updates
+Below `(1/2) Q N^(9/4)` (`counted_refreshed_continued_update_ringCircuit_sub225`):**
+1. For every order `N` and update ranks `(r, s)`, there exist uniform algebraic circuits
+   `C_base : RingCircuit ((Fin N × Fin N) ⊕ (Fin N × Fin N)) (Fin N × Fin N)` (`C_base.muls = N^3`,
+   computing `A₀ * B₀`) and `C_upd : RingCircuit (ContinuedUpdateIn N r s) (ContinuedUpdateOut N)`
+   (`C_upd.muls = 3 * (r + s) * N^2`, `C_upd.negs = 0`) that output the refreshed dense factors
+   `A' = A₀ + U * V^T`, `B' = B₀ + S * T^T`, and the exact updated product
+   `C' = (A₀ + U * V^T) * (B₀ + S * T^T)` over every `[CommRing R]` whenever `C₀ = A₀ * B₀`.
+2. Across any `Q`-step variable-rank stream `(r_step, s_step : Fin Q → ℕ)` with `1 ≤ N`,
+   `9^4 * N^3 ≤ Q^4` (`Q ≥ 9 N^(3/4)`), and `(8 * ∑ q : Fin Q, (r_step q + s_step q))^4 ≤ Q^4 * N`
+   (mean rank `r̄ + s̄ ≤ N^(1/4) / 8`), the setup-inclusive total circuit multiplications satisfy
+   `(2 * (C_base.muls + ∑ q : Fin Q, (C_upd (r_step q) (s_step q)).muls))^4 < Q^4 * N^9`. -/
+theorem counted_refreshed_continued_update_ringCircuit_sub225 :
+    (∀ N : ℕ,
+      ∃ C_base : RingCircuit ((Fin N × Fin N) ⊕ (Fin N × Fin N)) (Fin N × Fin N),
+        (∀ {R : Type} [CommRing R] (A₀ B₀ : Matrix (Fin N) (Fin N) R) (i j : Fin N),
+          C_base.eval (Sum.elim (fun ik => A₀ ik.1 ik.2) (fun kj => B₀ kj.1 kj.2)) (i, j) =
+            (A₀ * B₀) i j) ∧
+        C_base.muls = N ^ 3) ∧
+    (∀ N r s : ℕ,
+      ∃ C_upd : RingCircuit (ContinuedUpdateIn N r s) (ContinuedUpdateOut N),
+        (∀ {R : Type} [CommRing R]
+           (A₀ B₀ C₀ : Matrix (Fin N) (Fin N) R)
+           (U V : Matrix (Fin N) (Fin r) R)
+           (S T : Matrix (Fin N) (Fin s) R),
+          C₀ = A₀ * B₀ →
+          let env := Sum.elim (fun ij => A₀ ij.1 ij.2)
+            (Sum.elim (fun ij => B₀ ij.1 ij.2)
+              (Sum.elim (fun ij => C₀ ij.1 ij.2)
+                (Sum.elim (fun ia => U ia.1 ia.2)
+                  (Sum.elim (fun ka => V ka.1 ka.2)
+                    (Sum.elim (fun kb => S kb.1 kb.2) (fun jb => T jb.1 jb.2))))))
+          (∀ i j : Fin N, C_upd.eval env (.inl (i, j)) = (A₀ + U * V.transpose) i j) ∧
+          (∀ i j : Fin N, C_upd.eval env (.inr (.inl (i, j))) = (B₀ + S * T.transpose) i j) ∧
+          (∀ i j : Fin N,
+            C_upd.eval env (.inr (.inr (i, j))) =
+              ((A₀ + U * V.transpose) * (B₀ + S * T.transpose)) i j)) ∧
+        C_upd.negs = 0 ∧
+        C_upd.muls = 3 * (r + s) * N ^ 2) ∧
+    (∀ (N Q : ℕ) (r_step s_step : Fin Q → ℕ),
+      1 ≤ N →
+      9 ^ 4 * N ^ 3 ≤ Q ^ 4 →
+      (8 * ∑ q : Fin Q, (r_step q + s_step q)) ^ 4 ≤ Q ^ 4 * N →
+      (2 * (N ^ 3 + ∑ q : Fin Q, 3 * (r_step q + s_step q) * N ^ 2)) ^ 4 < Q ^ 4 * N ^ 9) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro N
+    let mulBase : (Fin N × Fin N × Fin N) → RingOp ((Fin N × Fin N) ⊕ (Fin N × Fin N)) :=
+      fun ikj => .mul (.inl (ikj.1, ikj.2.1)) (.inr (ikj.2.1, ikj.2.2))
+    let sumBase : AddCircuit (Fin N × Fin N × Fin N) (Fin N × Fin N) :=
+      (AddCircuit.copyAndGeneralFinSumCircuit N
+        (C_out := Empty) (S_out := Fin N × Fin N)
+        Empty.elim (fun ij k => (ij.1, k, ij.2))).comp
+      (AddCircuit.copyLayer Sum.inr)
+    let C_base : RingCircuit ((Fin N × Fin N) ⊕ (Fin N × Fin N)) (Fin N × Fin N) :=
+      .step inferInstance mulBase (RingCircuit.ofAddCircuit sumBase)
+    refine ⟨C_base, ?_, ?_⟩
+    · intro R _ A₀ B₀ i j
+      have hs := AddCircuit.eval_copyAndGeneralFinSumCircuit N
+        (C_out := Empty) (S_out := Fin N × Fin N)
+        Empty.elim (fun ij k => (ij.1, k, ij.2))
+        (fun ikj => (mulBase ikj).eval (Sum.elim (fun ik => A₀ ik.1 ik.2) (fun kj => B₀ kj.1 kj.2)))
+      simp only [C_base, RingCircuit.eval, RingCircuit.eval_ofAddCircuit,
+        sumBase, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+      rw [hs.2 (i, j)]
+      simp [mulBase, RingOp.eval, Matrix.mul_apply]
+    · have hm :
+          ((Finset.univ : Finset (Fin N × Fin N × Fin N)).filter
+            (fun ikj => (mulBase ikj).isMul = true)) = Finset.univ := by
+        rw [Finset.filter_eq_self]
+        intro ikj _
+        rfl
+      simp only [C_base, RingCircuit.muls, RingCircuit.muls_ofAddCircuit, hm,
+        Finset.card_univ, Fintype.card_prod, Fintype.card_fin]
+      ring
+  · intro N r s
+    -- Stage 1 Mul: V^T * B₀ (r * N^2) and U * V^T (r * N^2), plus pass-through A₀, B₀, C₀, U, S, T
+    let Pass1 :=
+      (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕
+      (Fin N × Fin r) ⊕ (Fin N × Fin s) ⊕ (Fin N × Fin s)
+    let Mul1 := Pass1 ⊕ (Fin r × Fin N × Fin N) ⊕ (Fin N × Fin N × Fin r)
+    let layer1 : Mul1 → RingOp (ContinuedUpdateIn N r s) :=
+      Sum.elim
+        (Sum.elim (fun ij => .copy (.inl ij))
+          (Sum.elim (fun ij => .copy (.inr (.inl ij)))
+            (Sum.elim (fun ij => .copy (.inr (.inr (.inl ij))))
+              (Sum.elim (fun ia => .copy (.inr (.inr (.inr (.inl ia)))))
+                (Sum.elim (fun kb => .copy (.inr (.inr (.inr (.inr (.inr (.inl kb)))))))
+                  (fun jb => .copy (.inr (.inr (.inr (.inr (.inr (.inr jb))))))))))))
+        (Sum.elim
+          (fun akj => .mul (.inr (.inr (.inr (.inr (.inl (akj.2.1, akj.1))))))
+            (.inr (.inl (akj.2.1, akj.2.2))))
+          (fun ika => .mul (.inr (.inr (.inr (.inl (ika.1, ika.2.2)))))
+            (.inr (.inr (.inr (.inr (.inl (ika.2.1, ika.2.2))))))))
+    -- Stage 1 Add: compute Z (Fin r × Fin N) and A' (Fin N × Fin N), passing B₀, C₀, U, S, T
+    let Rest1 :=
+      (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕
+      (Fin N × Fin r) ⊕ (Fin N × Fin s) ⊕ (Fin N × Fin s)
+    let zSumAdd : AddCircuit Mul1 ((Rest1 ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N × Fin r)) ⊕ (Fin r × Fin N)) :=
+      AddCircuit.copyAndGeneralFinSumCircuit N
+        (C_out := Rest1 ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N × Fin r))
+        (S_out := Fin r × Fin N)
+        (Sum.elim
+          (Sum.elim (fun ij => .inl (.inr (.inl ij)))
+            (Sum.elim (fun ij => .inl (.inr (.inr (.inl ij))))
+              (Sum.elim (fun ia => .inl (.inr (.inr (.inr (.inl ia)))))
+                (Sum.elim (fun kb => .inl (.inr (.inr (.inr (.inr (.inl kb))))))
+                  (fun jb => .inl (.inr (.inr (.inr (.inr (.inr jb))))))))))
+          (Sum.elim (fun ik => .inl (.inl ik)) (fun ika => .inr (.inr ika))))
+        (fun aj k => .inr (.inl (aj.1, k, aj.2)))
+    let aPrimeAdd :
+        AddCircuit ((Rest1 ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N × Fin r)) ⊕ (Fin r × Fin N))
+          ((Rest1 ⊕ (Fin r × Fin N)) ⊕ (Fin N × Fin N)) :=
+      AddCircuit.copyAndFinSumCircuit r
+        (C_out := Rest1 ⊕ (Fin r × Fin N))
+        (S_out := Fin N × Fin N)
+        (Sum.elim (fun w => .inl (.inl w)) (fun aj => .inr aj))
+        (fun ik idx =>
+          if h0 : idx.val = 0 then .inl (.inr (.inl ik))
+          else .inl (.inr (.inr (ik.1, ik.2, ⟨idx.val - 1, by omega⟩))))
+    -- Stage 2 Mul: U * Z (r * N^2), A' * S (s * N^2), S * T^T (s * N^2), pass A', B₀, C₀, T
+    let Pass2 := (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin s)
+    let Mul2 := Pass2 ⊕ (Fin N × Fin N × Fin r) ⊕ (Fin N × Fin N × Fin s) ⊕ (Fin N × Fin N × Fin s)
+    let layer2 : Mul2 → RingOp ((Rest1 ⊕ (Fin r × Fin N)) ⊕ (Fin N × Fin N)) :=
+      Sum.elim
+        (Sum.elim (fun ik => .copy (.inr ik))
+          (Sum.elim (fun ij => .copy (.inl (.inl (.inl ij))))
+            (Sum.elim (fun ij => .copy (.inl (.inl (.inr (.inl ij)))))
+              (fun jb => .copy (.inl (.inl (.inr (.inr (.inr (.inr jb))))))))))
+        (Sum.elim
+          (fun ija => .mul (.inl (.inl (.inr (.inr (.inl (ija.1, ija.2.2))))))
+            (.inl (.inr (ija.2.2, ija.2.1))))
+          (Sum.elim
+            (fun ikb => .mul (.inr (ikb.1, ikb.2.1))
+              (.inl (.inl (.inr (.inr (.inr (.inl (ikb.2.1, ikb.2.2))))))))
+            (fun ijb => .mul (.inl (.inl (.inr (.inr (.inr (.inl (ijb.1, ijb.2.2)))))))
+              (.inl (.inl (.inr (.inr (.inr (.inr (ijb.2.1, ijb.2.2))))))))))
+    -- Stage 2 Add: compute W = A' * S (Fin N × Fin s) and B' = B₀ + S * T^T (Fin N × Fin N)
+    let Keep2 :=
+      (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin s) ⊕
+      (Fin N × Fin N × Fin r) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N × Fin s)
+    let wSumAdd : AddCircuit Mul2 (Keep2 ⊕ (Fin N × Fin s)) :=
+      AddCircuit.copyAndGeneralFinSumCircuit N
+        (C_out := Keep2) (S_out := Fin N × Fin s)
+        (Sum.elim (fun ik => .inl (.inl ik))
+          (Sum.elim (fun ij => .inl (.inr (.inr (.inl ij))))
+            (Sum.elim (fun jb => .inl (.inr (.inr (.inr jb))))
+              (Sum.elim (fun ija => .inr (.inl ija))
+                (Sum.elim (fun ij => .inl (.inr (.inl ij)))
+                  (fun ijb => .inr (.inr (.inr ijb))))))))
+        (fun ib k => .inr (.inr (.inl (ib.1, k, ib.2))))
+    let Keep2B :=
+      (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin s) ⊕
+      (Fin N × Fin N × Fin r) ⊕ (Fin N × Fin s)
+    let bPrimeAdd : AddCircuit (Keep2 ⊕ (Fin N × Fin s)) (Keep2B ⊕ (Fin N × Fin N)) :=
+      AddCircuit.copyAndFinSumCircuit s
+        (C_out := Keep2B) (S_out := Fin N × Fin N)
+        (Sum.elim (fun ik => .inl (.inl ik))
+          (Sum.elim (fun ij => .inl (.inr (.inl ij)))
+            (Sum.elim (fun jb => .inl (.inr (.inr (.inl jb))))
+              (Sum.elim (fun ija => .inl (.inr (.inr (.inr (.inl ija)))))
+                (fun ib => .inr ib)))))
+        (fun ij idx =>
+          if h0 : idx.val = 0 then .inl (.inr (.inr (.inr (.inr (.inl ij)))))
+          else .inl (.inr (.inr (.inr (.inr (.inr (ij.1, ij.2, ⟨idx.val - 1, by omega⟩)))))))
+    -- Stage 3 Mul: W * T^T (s * N^2), passing A', B', C₀, U*Z
+    let Pass3 :=
+      (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N × Fin r)
+    let Mul3 := Pass3 ⊕ (Fin N × Fin N × Fin s)
+    let layer3 : Mul3 → RingOp (Keep2B ⊕ (Fin N × Fin N)) :=
+      Sum.elim
+        (Sum.elim (fun ik => .copy (.inl (.inl ik)))
+          (Sum.elim (fun ij => .copy (.inr ij))
+            (Sum.elim (fun ij => .copy (.inl (.inr (.inl ij))))
+              (fun ija => .copy (.inl (.inr (.inr (.inr (.inl ija)))))))))
+        (fun ijb => .mul (.inl (.inr (.inr (.inr (.inr (ijb.1, ijb.2.2))))))
+          (.inl (.inr (.inr (.inl (ijb.2.1, ijb.2.2))))))
+    -- Stage 3 Add: C' = C₀ + ∑_a (U_ia * Z_aj) + ∑_b (W_ib * T_jb), passing A' and B'
+    let cPrimeAdd : AddCircuit Mul3 (((Fin N × Fin N) ⊕ (Fin N × Fin N)) ⊕ (Fin N × Fin N)) :=
+      AddCircuit.copyAndFinSumCircuit (r + s)
+        (C_out := (Fin N × Fin N) ⊕ (Fin N × Fin N))
+        (S_out := Fin N × Fin N)
+        (Sum.elim (fun ik => .inl (.inl ik)) (fun ij => .inl (.inr (.inl ij))))
+        (fun ij idx =>
+          if h0 : idx.val = 0 then .inl (.inr (.inr (.inl ij)))
+          else if hr : idx.val - 1 < r then
+            .inl (.inr (.inr (.inr (ij.1, ij.2, ⟨idx.val - 1, hr⟩))))
+          else .inr (ij.1, ij.2, ⟨idx.val - 1 - r, by omega⟩))
+    let routeFinal : AddCircuit (((Fin N × Fin N) ⊕ (Fin N × Fin N)) ⊕ (Fin N × Fin N))
+        (ContinuedUpdateOut N) :=
+      AddCircuit.copyLayer
+        (Sum.elim (fun ij => .inl (.inl ij))
+          (Sum.elim (fun ij => .inl (.inr ij)) (fun ij => .inr ij)))
+    let C_upd : RingCircuit (ContinuedUpdateIn N r s) (ContinuedUpdateOut N) :=
+      .step inferInstance layer1
+        ((RingCircuit.ofAddCircuit (zSumAdd.comp aPrimeAdd)).comp
+          (.step inferInstance layer2
+            ((RingCircuit.ofAddCircuit (wSumAdd.comp bPrimeAdd)).comp
+              (.step inferInstance layer3
+                (RingCircuit.ofAddCircuit (cPrimeAdd.comp routeFinal))))))
+    refine ⟨C_upd, ?_, ?_, ?_⟩
+    · intro R _ A₀ B₀ C₀ U V S T hC₀
+      dsimp only
+      let env : ContinuedUpdateIn N r s → R :=
+        Sum.elim (fun ij => A₀ ij.1 ij.2)
+          (Sum.elim (fun ij => B₀ ij.1 ij.2)
+            (Sum.elim (fun ij => C₀ ij.1 ij.2)
+              (Sum.elim (fun ia => U ia.1 ia.2)
+                (Sum.elim (fun ka => V ka.1 ka.2)
+                  (Sum.elim (fun kb => S kb.1 kb.2) (fun jb => T jb.1 jb.2))))))
+      let e1 : Mul1 → R := fun w => (layer1 w).eval env
+      have hz := AddCircuit.eval_copyAndGeneralFinSumCircuit N
+        (C_out := Rest1 ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N × Fin r))
+        (S_out := Fin r × Fin N)
+        (Sum.elim
+          (Sum.elim (fun ij => .inl (.inr (.inl ij)))
+            (Sum.elim (fun ij => .inl (.inr (.inr (.inl ij))))
+              (Sum.elim (fun ia => .inl (.inr (.inr (.inr (.inl ia)))))
+                (Sum.elim (fun kb => .inl (.inr (.inr (.inr (.inr (.inl kb))))))
+                  (fun jb => .inl (.inr (.inr (.inr (.inr (.inr jb))))))))))
+          (Sum.elim (fun ik => .inl (.inl ik)) (fun ika => .inr (.inr ika))))
+        (fun aj k => .inr (.inl (aj.1, k, aj.2)))
+        e1
+      let ez := zSumAdd.eval e1
+      have haP := AddCircuit.eval_copyAndFinSumCircuit r
+        (C_out := Rest1 ⊕ (Fin r × Fin N))
+        (S_out := Fin N × Fin N)
+        (Sum.elim (fun w => .inl (.inl w)) (fun aj => .inr aj))
+        (fun ik idx =>
+          if h0 : idx.val = 0 then .inl (.inr (.inl ik))
+          else .inl (.inr (.inr (ik.1, ik.2, ⟨idx.val - 1, by omega⟩))))
+        ez
+      let ea := aPrimeAdd.eval ez
+      have hZ_val : ∀ (a : Fin r) (j : Fin N),
+          ea (.inl (.inr (a, j))) = (V.transpose * B₀) a j := by
+        intro a j
+        dsimp only [ea]
+        rw [haP.1 (.inr (a, j)), Sum.elim_inr]
+        dsimp only [ez]
+        rw [hz.2 (a, j)]
+        simp [e1, layer1, env, RingOp.eval, Matrix.mul_apply, Matrix.transpose_apply]
+      have hA_val : ∀ i k : Fin N,
+          ea (.inr (i, k)) = (A₀ + U * V.transpose) i k := by
+        intro i k
+        dsimp only [ea]
+        rw [haP.2 (i, k), Fin.sum_univ_succ]
+        have h0 : ez (.inl (.inr (.inl (i, k)))) = A₀ i k := by
+          dsimp only [ez]
+          rw [hz.1 (.inr (.inl (i, k)))]; rfl
+        have hsucc : ∀ a : Fin r,
+            ez (.inl (.inr (.inr (i, k, a)))) = U i a * V k a := by
+          intro a
+          dsimp only [ez]
+          rw [hz.1 (.inr (.inr (i, k, a)))]; rfl
+        simp only [Fin.val_zero, ↓reduceDIte, Fin.val_succ, Nat.succ_ne_zero,
+          Nat.add_sub_cancel, Fin.eta, h0, hsucc, Matrix.add_apply,
+          Matrix.mul_apply, Matrix.transpose_apply]
+      let e2 : Mul2 → R := fun w => (layer2 w).eval ea
+      have hw := AddCircuit.eval_copyAndGeneralFinSumCircuit N
+        (C_out := Keep2) (S_out := Fin N × Fin s)
+        (Sum.elim (fun ik => .inl (.inl ik))
+          (Sum.elim (fun ij => .inl (.inr (.inr (.inl ij))))
+            (Sum.elim (fun jb => .inl (.inr (.inr (.inr jb))))
+              (Sum.elim (fun ija => .inr (.inl ija))
+                (Sum.elim (fun ij => .inl (.inr (.inl ij)))
+                  (fun ijb => .inr (.inr (.inr ijb))))))))
+        (fun ib k => .inr (.inr (.inl (ib.1, k, ib.2))))
+        e2
+      let ew := wSumAdd.eval e2
+      have hbP := AddCircuit.eval_copyAndFinSumCircuit s
+        (C_out := Keep2B) (S_out := Fin N × Fin N)
+        (Sum.elim (fun ik => .inl (.inl ik))
+          (Sum.elim (fun ij => .inl (.inr (.inl ij)))
+            (Sum.elim (fun jb => .inl (.inr (.inr (.inl jb))))
+              (Sum.elim (fun ija => .inl (.inr (.inr (.inr (.inl ija)))))
+                (fun ib => .inr ib)))))
+        (fun ij idx =>
+          if h0 : idx.val = 0 then .inl (.inr (.inr (.inr (.inr (.inl ij)))))
+          else .inl (.inr (.inr (.inr (.inr (.inr (ij.1, ij.2, ⟨idx.val - 1, by omega⟩)))))))
+        ew
+      let eb := bPrimeAdd.eval ew
+      have hW_val : ∀ (i : Fin N) (b : Fin s),
+          eb (.inl (.inr (.inr (.inr (.inr (i, b)))))) = ((A₀ + U * V.transpose) * S) i b := by
+        intro i b
+        dsimp only [eb]
+        rw [hbP.1 (.inr (.inr (.inr (.inr (i, b)))))]
+        simp only [Sum.elim_inr]
+        dsimp only [ew]
+        rw [hw.2 (i, b)]
+        have hk : ∀ k : Fin N,
+            e2 (.inr (.inr (.inl (i, k, b)))) = (A₀ + U * V.transpose) i k * S k b := by
+          intro k
+          simp only [e2, layer2, Sum.elim_inr, Sum.elim_inl, RingOp.eval, hA_val]
+          dsimp only [ea]
+          rw [haP.1 (.inl (.inr (.inr (.inr (.inl (k, b)))))), Sum.elim_inl]
+          dsimp only [ez]
+          rw [hz.1 (.inl (.inr (.inr (.inr (.inl (k, b))))))]
+          rfl
+        simp_rw [hk, Matrix.mul_apply]
+      have hB_val : ∀ i j : Fin N,
+          eb (.inr (i, j)) = (B₀ + S * T.transpose) i j := by
+        intro i j
+        dsimp only [eb]
+        rw [hbP.2 (i, j), Fin.sum_univ_succ]
+        have h0 : ew (.inl (.inr (.inr (.inr (.inr (.inl (i, j))))))) = B₀ i j := by
+          dsimp only [ew]
+          rw [hw.1 (.inr (.inr (.inr (.inr (.inl (i, j))))))]; simp only [e2, layer2, Sum.elim_inl,
+            Sum.elim_inr, RingOp.eval]
+          dsimp only [ea]
+          rw [haP.1 (.inl (.inl (i, j))), Sum.elim_inl]
+          dsimp only [ez]
+          rw [hz.1 (.inl (.inl (i, j)))]; rfl
+        have hsucc : ∀ b : Fin s,
+            ew (.inl (.inr (.inr (.inr (.inr (.inr (i, j, b))))))) = S i b * T j b := by
+          intro b
+          dsimp only [ew]
+          rw [hw.1 (.inr (.inr (.inr (.inr (.inr (i, j, b))))))]; simp only [e2, layer2, Sum.elim_inr,
+            RingOp.eval]
+          dsimp only [ea]
+          rw [haP.1 (.inl (.inr (.inr (.inr (.inl (i, b)))))),
+            haP.1 (.inl (.inr (.inr (.inr (.inr (j, b)))))),
+            Sum.elim_inl, Sum.elim_inl]
+          dsimp only [ez]
+          rw [hz.1 (.inl (.inr (.inr (.inr (.inl (i, b)))))),
+            hz.1 (.inl (.inr (.inr (.inr (.inr (j, b))))))]
+          rfl
+        simp only [Fin.val_zero, ↓reduceDIte, Fin.val_succ, Nat.succ_ne_zero,
+          Nat.add_sub_cancel, Fin.eta, h0, hsucc, Matrix.add_apply,
+          Matrix.mul_apply, Matrix.transpose_apply]
+      let e3 : Mul3 → R := fun w => (layer3 w).eval eb
+      have hcP := AddCircuit.eval_copyAndFinSumCircuit (r + s)
+        (C_out := (Fin N × Fin N) ⊕ (Fin N × Fin N))
+        (S_out := Fin N × Fin N)
+        (Sum.elim (fun ik => .inl (.inl ik)) (fun ij => .inl (.inr (.inl ij))))
+        (fun ij idx =>
+          if h0 : idx.val = 0 then .inl (.inr (.inr (.inl ij)))
+          else if hr : idx.val - 1 < r then
+            .inl (.inr (.inr (.inr (ij.1, ij.2, ⟨idx.val - 1, hr⟩))))
+          else .inr (ij.1, ij.2, ⟨idx.val - 1 - r, by omega⟩))
+        e3
+      have hC_eval : ∀ out : ContinuedUpdateOut N,
+          C_upd.eval env out = routeFinal.eval (cPrimeAdd.eval e3) out := by
+        intro out
+        simp only [C_upd, RingCircuit.eval, RingCircuit.eval_comp, RingCircuit.eval_ofAddCircuit,
+          AddCircuit.eval_comp]
+        rfl
+      have hA_out : ∀ i j : Fin N, C_upd.eval env (.inl (i, j)) = (A₀ + U * V.transpose) i j := by
+        intro i j
+        rw [hC_eval (.inl (i, j))]
+        simp only [routeFinal, AddCircuit.eval_copyLayer, Sum.elim_inl]
+        rw [hcP.1 (.inl (i, j)), Sum.elim_inl]
+        simp only [e3, layer3, Sum.elim_inl, RingOp.eval]
+        dsimp only [eb]
+        rw [hbP.1 (.inl (i, j)), Sum.elim_inl]
+        dsimp only [ew]
+        rw [hw.1 (.inl (i, j)), Sum.elim_inl]
+        simpa [e2, layer2, RingOp.eval] using hA_val i j
+      have hB_out : ∀ i j : Fin N,
+          C_upd.eval env (.inr (.inl (i, j))) = (B₀ + S * T.transpose) i j := by
+        intro i j
+        rw [hC_eval (.inr (.inl (i, j)))]
+        simp only [routeFinal, AddCircuit.eval_copyLayer, Sum.elim_inr, Sum.elim_inl]
+        rw [hcP.1 (.inr (i, j)), Sum.elim_inr]
+        simpa [e3, layer3, RingOp.eval] using hB_val i j
+      refine ⟨hA_out, hB_out, ?_⟩
+      intro i j
+      rw [hC_eval (.inr (.inr (i, j)))]
+      simp only [routeFinal, AddCircuit.eval_copyLayer, Sum.elim_inr]
+      rw [hcP.2 (i, j)]
+      have hC0_e3 : e3 (.inl (.inr (.inr (.inl (i, j))))) = C₀ i j := by
+        simp only [e3, layer3, Sum.elim_inl, Sum.elim_inr, RingOp.eval]
+        dsimp only [eb]
+        rw [hbP.1 (.inr (.inl (i, j))), Sum.elim_inr, Sum.elim_inl]
+        dsimp only [ew]
+        rw [hw.1 (.inr (.inl (i, j))), Sum.elim_inr, Sum.elim_inl]
+        simp only [e2, layer2, Sum.elim_inl, Sum.elim_inr, RingOp.eval]
+        dsimp only [ea]
+        rw [haP.1 (.inl (.inr (.inl (i, j)))), Sum.elim_inl]
+        dsimp only [ez]
+        rw [hz.1 (.inl (.inr (.inl (i, j))))]
+        rfl
+      have hUZ_e3 : ∀ a : Fin r,
+          e3 (.inl (.inr (.inr (.inr (i, j, a))))) = U i a * (V.transpose * B₀) a j := by
+        intro a
+        simp only [e3, layer3, Sum.elim_inl, Sum.elim_inr, RingOp.eval]
+        dsimp only [eb]
+        rw [hbP.1 (.inr (.inr (.inr (.inl (i, j, a))))), Sum.elim_inr, Sum.elim_inr, Sum.elim_inr,
+          Sum.elim_inl]
+        dsimp only [ew]
+        rw [hw.1 (.inr (.inr (.inr (.inl (i, j, a))))), Sum.elim_inr]
+        simp only [e2, layer2, Sum.elim_inr, Sum.elim_inl, RingOp.eval, hZ_val]
+        dsimp only [ea]
+        rw [haP.1 (.inl (.inr (.inr (.inl (i, a))))), Sum.elim_inl]
+        dsimp only [ez]
+        rw [hz.1 (.inl (.inr (.inr (.inl (i, a)))))]
+        rfl
+      have hWT_e3 : ∀ b : Fin s,
+          e3 (.inr (i, j, b)) = ((A₀ + U * V.transpose) * S) i b * T j b := by
+        intro b
+        simp only [e3, layer3, Sum.elim_inr, RingOp.eval, hW_val]
+        dsimp only [eb]
+        rw [hbP.1 (.inr (.inr (.inl (j, b)))), Sum.elim_inr, Sum.elim_inr, Sum.elim_inl]
+        dsimp only [ew]
+        rw [hw.1 (.inr (.inr (.inl (j, b)))), Sum.elim_inr]
+        simp only [e2, layer2, Sum.elim_inl, Sum.elim_inr, RingOp.eval]
+        dsimp only [ea]
+        rw [haP.1 (.inl (.inr (.inr (.inr (.inr (j, b)))))), Sum.elim_inl]
+        dsimp only [ez]
+        rw [hz.1 (.inl (.inr (.inr (.inr (.inr (j, b))))))]
+        rfl
+      let eqv : Fin ((r + 1) + s) ≃ Fin (r + s + 1) := finCongr (by omega)
+      rw [← Equiv.sum_comp eqv, Fin.sum_univ_add, Fin.sum_univ_succ]
+      have hv0 : (eqv (Fin.castAdd s 0)).val = 0 := rfl
+      have hvr : ∀ a : Fin r, (eqv (Fin.castAdd s a.succ)).val = a.val + 1 := fun _ => rfl
+      have hvs : ∀ b : Fin s, (eqv (Fin.natAdd (r + 1) b)).val = (r + 1) + b.val := fun _ => rfl
+      have hsum_r :
+          (∑ a : Fin r,
+            e3 (if h0 : (eqv (Fin.castAdd s a.succ)).val = 0 then .inl (.inr (.inr (.inl (i, j))))
+                else if hr : (eqv (Fin.castAdd s a.succ)).val - 1 < r then
+                  .inl (.inr (.inr (.inr (i, j, ⟨(eqv (Fin.castAdd s a.succ)).val - 1, hr⟩))))
+                else .inr (i, j, ⟨(eqv (Fin.castAdd s a.succ)).val - 1 - r, by omega⟩))) =
+          (U * (V.transpose * B₀)) i j := by
+        rw [Matrix.mul_apply]
+        apply Finset.sum_congr rfl
+        intro a _
+        have hn0 : ¬ (a.val + 1 = 0) := by omega
+        have hsub : (a.val + 1) - 1 = a.val := by omega
+        simp only [hvr a, hn0, ↓reduceDIte, hsub, a.isLt]
+        exact hUZ_e3 a
+      have hsum_s :
+          (∑ b : Fin s,
+            e3 (if h0 : (eqv (Fin.natAdd (r + 1) b)).val = 0 then .inl (.inr (.inr (.inl (i, j))))
+                else if hr : (eqv (Fin.natAdd (r + 1) b)).val - 1 < r then
+                  .inl (.inr (.inr (.inr (i, j, ⟨(eqv (Fin.natAdd (r + 1) b)).val - 1, hr⟩))))
+                else .inr (i, j, ⟨(eqv (Fin.natAdd (r + 1) b)).val - 1 - r, by omega⟩))) =
+          (((A₀ + U * V.transpose) * S) * T.transpose) i j := by
+        rw [Matrix.mul_apply]
+        apply Finset.sum_congr rfl
+        intro b _
+        have hn0 : ¬ ((r + 1) + b.val = 0) := by omega
+        have hnr : ¬ (((r + 1) + b.val) - 1 < r) := by omega
+        have hsub : ((r + 1) + b.val) - 1 - r = b.val := by omega
+        simp only [hvs b, hn0, hnr, ↓reduceDIte, hsub, Matrix.transpose_apply]
+        exact hWT_e3 b
+      simp only [hv0, ↓reduceDIte, hC0_e3, hsum_r, hsum_s, hC₀]
+      have href := congrFun (congrFun
+        (refreshed_factor_continued_product_exact A₀ U V B₀ S T) i) j
+      simpa only [Matrix.add_apply] using href
+    · have hn1 : ((Finset.univ : Finset Mul1).filter (fun w => (layer1 w).isNeg = true)) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro w _
+        rcases w with (_ | (_ | (_ | (_ | (_ | _))))) | (_ | _) <;> exact Bool.false_ne_true
+      have hn2 : ((Finset.univ : Finset Mul2).filter (fun w => (layer2 w).isNeg = true)) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro w _
+        rcases w with (_ | (_ | (_ | _))) | (_ | (_ | _)) <;> exact Bool.false_ne_true
+      have hn3 : ((Finset.univ : Finset Mul3).filter (fun w => (layer3 w).isNeg = true)) = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro w _
+        rcases w with (_ | (_ | (_ | _))) | _ <;> exact Bool.false_ne_true
+      simp [C_upd, zSumAdd, aPrimeAdd, wSumAdd, bPrimeAdd, cPrimeAdd, routeFinal,
+        RingCircuit.negs, AddCircuit.negs_copyAndGeneralFinSumCircuit,
+        AddCircuit.negs_copyAndFinSumCircuit, hn1, hn2, hn3]
+    · have hm1 :
+          ((Finset.univ : Finset Mul1).filter (fun w => (layer1 w).isMul = true)).card =
+          r * N ^ 2 + r * N ^ 2 := by
+        have hmap :
+            ((Finset.univ : Finset Mul1).filter (fun w => (layer1 w).isMul = true)) =
+            (Finset.univ : Finset ((Fin r × Fin N × Fin N) ⊕ (Fin N × Fin N × Fin r))).map
+              ⟨Sum.inr, Sum.inr_injective⟩ := by
+          ext w
+          rw [Finset.mem_filter, Finset.mem_map]
+          rcases w with (_ | (_ | (_ | (_ | (_ | _))))) | (_ | _) <;>
+            simp [layer1, RingOp.isMul]
+        rw [hmap, Finset.card_map, Finset.card_univ, Fintype.card_sum,
+          Fintype.card_prod, Fintype.card_prod, Fintype.card_prod, Fintype.card_prod]
+        simp only [Fintype.card_fin]
+        ring
+      have hm2 :
+          ((Finset.univ : Finset Mul2).filter (fun w => (layer2 w).isMul = true)).card =
+          r * N ^ 2 + s * N ^ 2 + s * N ^ 2 := by
+        have hmap :
+            ((Finset.univ : Finset Mul2).filter (fun w => (layer2 w).isMul = true)) =
+            (Finset.univ :
+              Finset ((Fin N × Fin N × Fin r) ⊕ (Fin N × Fin N × Fin s) ⊕ (Fin N × Fin N × Fin s))).map
+              ⟨Sum.inr, Sum.inr_injective⟩ := by
+          ext w
+          rw [Finset.mem_filter, Finset.mem_map]
+          rcases w with (_ | (_ | (_ | _))) | (_ | (_ | _)) <;>
+            simp [layer2, RingOp.isMul]
+        simp only [hmap, Finset.card_map, Finset.card_univ, Fintype.card_sum,
+          Fintype.card_prod, Fintype.card_fin]
+        ring
+      have hm3 :
+          ((Finset.univ : Finset Mul3).filter (fun w => (layer3 w).isMul = true)).card =
+          s * N ^ 2 := by
+        have hmap :
+            ((Finset.univ : Finset Mul3).filter (fun w => (layer3 w).isMul = true)) =
+            (Finset.univ : Finset (Fin N × Fin N × Fin s)).map
+              ⟨Sum.inr, Sum.inr_injective⟩ := by
+          ext w
+          rw [Finset.mem_filter, Finset.mem_map]
+          rcases w with (_ | (_ | (_ | _))) | _ <;>
+            simp [layer3, RingOp.isMul]
+        rw [hmap, Finset.card_map, Finset.card_univ, Fintype.card_prod, Fintype.card_prod]
+        simp only [Fintype.card_fin]
+        ring
+      simp only [C_upd, RingCircuit.muls, RingCircuit.muls_comp, RingCircuit.muls_ofAddCircuit,
+        hm1, hm2, hm3]
+      ring
+  · intro N Q r_step s_step hN hQ hRank
+    have hsum_eq :
+        N ^ 3 + (∑ q : Fin Q, 3 * (r_step q + s_step q) * N ^ 2) =
+        refreshedFactorTotalMuls N (∑ q : Fin Q, (r_step q + s_step q)) := by
+      unfold refreshedFactorTotalMuls
+      have hpull :
+          (∑ q : Fin Q, 3 * (r_step q + s_step q) * N ^ 2) =
+          (3 * N ^ 2) * ∑ q : Fin Q, (r_step q + s_step q) := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro q _
+        ring
+      rw [hpull]
+    rw [hsum_eq]
+    exact refreshed_factor_quarter_power_rank_below_half_n225
+      N Q (∑ q : Fin Q, (r_step q + s_step q)) hN hQ hRank
 
 end PaperProofs.Sub225Complexity
 

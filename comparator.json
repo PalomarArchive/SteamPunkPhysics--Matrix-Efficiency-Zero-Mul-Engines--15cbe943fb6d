@@ -2,18 +2,15 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "PaperProofs.CartesianGridBoundary.finite_branch_rational_cartesian_grid_forces_poly",
-    "PaperProofs.HyperplaneIncidence.incidence_inversion_exact",
-    "PaperProofs.HyperplaneIncidence.four_term_hybrid_matmul_exact",
-    "PaperProofs.HyperplaneIncidence.det_total_plus_contrast_factorization_exact",
-    "PaperProofs.Sub225Complexity.sub225_half_gate_bound_d6_4tap",
-    "PaperProofs.Sub225Complexity.hybrid_total_ops_eventually_below_half_n225",
-    "PaperProofs.Sub225Complexity.woodbury_port_background_solve_exact",
-    "PaperProofs.Sub225Complexity.refreshed_factor_quarter_power_rank_below_half_n225",
-    "PaperProofs.Sub225Complexity.projectivePrefix_forward_formula",
-    "PaperProofs.SharedTernaryHorner.nafRecode_unique",
-    "PaperProofs.SharedTernaryHorner.hornerT4MatMul_exact",
-    "PaperProofs.SharedTernaryHorner.hornerT5MatMul_exact"
+    "PaperProofs.Sub225Complexity.counted_projectivePrefix_radix5_addCircuit_exact",
+    "PaperProofs.Sub225Complexity.counted_pureFourTap_ringCircuit_crossings_exact",
+    "PaperProofs.Sub225Complexity.counted_hybrid_incidence_ringCircuit_sub225_exact",
+    "PaperProofs.Sub225Complexity.counted_refreshed_continued_update_ringCircuit_sub225",
+    "PaperProofs.HyperplaneIncidence.invertible5_incidence_reconstruction_exact",
+    "PaperProofs.HyperplaneIncidence.slice_mode_diff_recovers_tap_exact",
+    "PaperProofs.HyperplaneIncidence.affineLine_five_point_mode_denoises_exact",
+    "PaperProofs.SharedTernaryHorner.nafRecode_existsUnique_and_hamming_le",
+    "PaperProofs.SharedTernaryHorner.counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook"
   ],
   "permitted_axioms": [
     "propext",

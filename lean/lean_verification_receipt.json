@@ -1,6 +1,6 @@
 {
   "format": "paper_release.lean_verification_receipt.v2",
-  "verified_utc": "2026-12-18T18:26:04.192944+00:00",
+  "verified_utc": "2026-12-20T21:08:42.339742+00:00",
   "all_checks_passed": true,
   "toolchain": "leanprover/lean4:v4.37.1",
   "lean_version": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
@@ -43,14 +43,14 @@
     "lean-toolchain": "a06f7c65317cd9e1008ab47c3d57d9f7c096b82188dc0d7c3c0e4933ae7d3f89",
     "lakefile.toml": "cade7d9b2531d37a4bd27bc6d0edc0fa9cd40750a4981d389ccd32d4a11fe376",
     "lake-manifest.json": "b7fcbf099eba6b0e880f1e96f49e4f864eead59b83bde51d98a1e4e9f1b161e5",
-    "PaperProofs.lean": "5e4d1955fe0a0e2b55c4d0490cb9820c633abdfcb5fee69b588123c0e69aa216",
+    "PaperProofs.lean": "346fc3b4f8ecc91768828599a64901d6b701dff3eb44dc82a029bba7c90224be",
     "PaperProofs/CartesianGridBoundary.lean": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8",
-    "PaperProofs/HyperplaneIncidence.lean": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d",
-    "PaperProofs/Sub225Complexity.lean": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269",
-    "PaperProofs/SharedTernaryHorner.lean": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+    "PaperProofs/HyperplaneIncidence.lean": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6",
+    "PaperProofs/Sub225Complexity.lean": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4",
+    "PaperProofs/SharedTernaryHorner.lean": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
   },
   "module_count": 4,
-  "theorem_count": 118,
+  "theorem_count": 155,
   "verified_theorems": [
     {
       "name": "mvPoly_eq_zero_of_eval_zero_on_infinite_grid",
@@ -154,7 +154,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "canonDir_ne_zero",
@@ -167,7 +167,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "isCanonicalDir_pivot_unique",
@@ -180,7 +180,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "unitScale_injective",
@@ -193,7 +193,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "exists_unit_canonDir_of_ne_zero",
@@ -206,7 +206,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "existsUnique_unit_smul_canonDir",
@@ -219,7 +219,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "card_canonDirs",
@@ -232,7 +232,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "canonDir_top_digit_zero_or_one",
@@ -245,7 +245,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "dot5_comm",
@@ -258,7 +258,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "dot5_zero_right",
@@ -271,7 +271,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "dot5_zero_left",
@@ -284,7 +284,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "dot5_sub_right",
@@ -297,7 +297,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "dot5_unitScale_left",
@@ -310,7 +310,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "dot5_fibre_card_of_ne_zero",
@@ -323,7 +323,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "hyperplane_fibre_card",
@@ -336,7 +336,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "orthogonality_canonDirs",
@@ -349,7 +349,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "row_baseline_annihilated",
@@ -362,7 +362,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "incidence_inversion_exact",
@@ -375,7 +375,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "four_term_hybrid_matmul_exact",
@@ -388,7 +388,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "jointProjMap_surjective_of_linearIndependent",
@@ -401,7 +401,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "surjective_linear_fiber_card",
@@ -414,7 +414,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "surjective_hyperplane_joint_fiber_card",
@@ -427,7 +427,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "linearIndep_hyperplane_joint_fiber_card",
@@ -440,7 +440,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "linearIndep_nuisance_slice_count_eq",
@@ -453,7 +453,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "IsStrictModeOn.unique",
@@ -465,7 +465,7 @@
         "propext",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "mode_unique_under_bounded_support_perturbation",
@@ -478,7 +478,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "slice_mode_diff_recovers_tap_exact",
@@ -491,7 +491,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "exists_canonDir_orth_subspace",
@@ -504,7 +504,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "multiDirWave_const_on_affineLine",
@@ -517,7 +517,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "affineLine_five_point_mode_denoises_exact",
@@ -530,7 +530,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "boyerMoore_recovers_strict_majority",
@@ -543,7 +543,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "refRow_boyerMoore_recovers_row_offset_exact",
@@ -556,7 +556,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "four_term_hybrid_transpose_exact",
@@ -569,7 +569,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "projective_line_4x4_contrast_exact",
@@ -582,7 +582,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "odd_mul_two_pow_inj",
@@ -595,7 +595,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "f5_basis_pairing_identifies_coord",
@@ -608,7 +608,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "det_reindex_mul_colScale_exact",
@@ -621,7 +621,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "det_blockDiag_fin_prod",
@@ -634,7 +634,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "det_origin_plus_blockTriangular_exact",
@@ -647,7 +647,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "det_total_plus_contrast_factorization_exact",
@@ -660,7 +660,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "gram4_slice_block_det_exact",
@@ -673,7 +673,401 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "3adcc035745c74d98d1909137834f51001f1d3126e85e9c8b9bc2300736cc68d"
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "invertible5_incidence_reconstruction_exact",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.invertible5_incidence_reconstruction_exact",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1307,
+      "signature": "theorem invertible5_incidence_reconstruction_exact {R : Type*} [CommRing R] [Invertible (5 : R)] {d : \u2115} (hd : 1 \u2264 d) (f : Vec5 d \u2192 R) (y : Vec5 d) : (\u215f(5 : R)) ^ (d - 1) * (pooled f y - (mu5 d : R) * totalSum f) = f y \u2227 f y = -(\u215f(5 : R)) ^ (d - 1) * (mu5 d : R) * totalSum f + \u2211 p \u2208 canonDirs d, (\u215f(5 : R)) ^ (d - 1) * sliceSum f p (dot5 p y)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_mapWire",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddOp.eval_mapWire",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1364,
+      "signature": "@[simp] theorem eval_mapWire {R : Type*} [AddCommGroup R] {W\u2081 W\u2082 : Type} (f : W\u2081 \u2192 W\u2082) (op : AddOp W\u2081) (env : W\u2082 \u2192 R) : (op.mapWire f).eval env = op.eval (fun w => env (f w))",
+      "axioms": [
+        "propext"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "isAdd_mapWire",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddOp.isAdd_mapWire",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1369,
+      "signature": "@[simp] theorem isAdd_mapWire {W\u2081 W\u2082 : Type} (f : W\u2081 \u2192 W\u2082) (op : AddOp W\u2081) : (op.mapWire f).isAdd = op.isAdd",
+      "axioms": [
+        "propext",
+        "Classical.choice"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "isNeg_mapWire",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddOp.isNeg_mapWire",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1373,
+      "signature": "@[simp] theorem isNeg_mapWire {W\u2081 W\u2082 : Type} (f : W\u2081 \u2192 W\u2082) (op : AddOp W\u2081) : (op.mapWire f).isNeg = op.isNeg",
+      "axioms": [
+        "propext",
+        "Classical.choice"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_comp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.eval_comp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1411,
+      "signature": "@[simp] theorem eval_comp {R : Type*} [AddCommGroup R] {W\u2081 W\u2082 W\u2083 : Type} (c\u2081 : AddCircuit W\u2081 W\u2082) (c\u2082 : AddCircuit W\u2082 W\u2083) (env : W\u2081 \u2192 R) : (c\u2081.comp c\u2082).eval env = c\u2082.eval (c\u2081.eval env)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "adds_comp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.adds_comp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1418,
+      "signature": "@[simp] theorem adds_comp {W\u2081 W\u2082 W\u2083 : Type} (c\u2081 : AddCircuit W\u2081 W\u2082) (c\u2082 : AddCircuit W\u2082 W\u2083) : (c\u2081.comp c\u2082).adds = c\u2081.adds + c\u2082.adds",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "negs_comp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.negs_comp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1425,
+      "signature": "@[simp] theorem negs_comp {W\u2081 W\u2082 W\u2083 : Type} (c\u2081 : AddCircuit W\u2081 W\u2082) (c\u2082 : AddCircuit W\u2082 W\u2083) : (c\u2081.comp c\u2082).negs = c\u2081.negs + c\u2082.negs",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_copyLayer",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.eval_copyLayer",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1436,
+      "signature": "@[simp] theorem eval_copyLayer {R : Type*} [AddCommGroup R] {W\u2081 W\u2082 : Type} [Fintype W\u2082] (src : W\u2082 \u2192 W\u2081) (env : W\u2081 \u2192 R) : (copyLayer src).eval env = fun w\u2082 => env (src w\u2082)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "adds_copyLayer",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.adds_copyLayer",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1440,
+      "signature": "@[simp] theorem adds_copyLayer {W\u2081 W\u2082 : Type} [Fintype W\u2082] (src : W\u2082 \u2192 W\u2081) : (copyLayer src).adds = 0",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "negs_copyLayer",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.negs_copyLayer",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1444,
+      "signature": "@[simp] theorem negs_copyLayer {W\u2081 W\u2082 : Type} [Fintype W\u2082] (src : W\u2082 \u2192 W\u2081) : (copyLayer src).negs = 0",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_mapOuter",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.eval_mapOuter",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1457,
+      "signature": "@[simp] theorem eval_mapOuter {R : Type*} [AddCommGroup R] (O : Type) [Fintype O] {W\u2081 W\u2082 : Type} (c : AddCircuit W\u2081 W\u2082) (env : O \u00d7 W\u2081 \u2192 R) (ow : O \u00d7 W\u2082) : (c.mapOuter O).eval env ow = c.eval (fun w\u2081 => env (ow.1, w\u2081)) ow.2",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "adds_mapOuter",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.adds_mapOuter",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1471,
+      "signature": "@[simp] theorem adds_mapOuter (O : Type) [Fintype O] {W\u2081 W\u2082 : Type} (c : AddCircuit W\u2081 W\u2082) : (c.mapOuter O).adds = Fintype.card O * c.adds",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "negs_mapOuter",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.negs_mapOuter",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1493,
+      "signature": "@[simp] theorem negs_mapOuter (O : Type) [Fintype O] {W\u2081 W\u2082 : Type} (c : AddCircuit W\u2081 W\u2082) : (c.mapOuter O).negs = Fintype.card O * c.negs",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_copyAndFinSumCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.eval_copyAndFinSumCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1534,
+      "signature": "theorem eval_copyAndFinSumCircuit {R : Type*} [AddCommGroup R] (k : \u2115) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out] (copySrc : C_out \u2192 W_in) (sumSrc : S_out \u2192 Fin (k + 1) \u2192 W_in) (env : W_in \u2192 R) : (\u2200 c : C_out, (copyAndFinSumCircuit k copySrc sumSrc).eval env (.inl c) = env (copySrc c)) \u2227 (\u2200 s : S_out, (copyAndFinSumCircuit k copySrc sumSrc).eval env (.inr s) = \u2211 r : Fin (k + 1), env (sumSrc s r))",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "adds_copyAndFinSumCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.adds_copyAndFinSumCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1556,
+      "signature": "theorem adds_copyAndFinSumCircuit (k : \u2115) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out] (copySrc : C_out \u2192 W_in) (sumSrc : S_out \u2192 Fin (k + 1) \u2192 W_in) : (copyAndFinSumCircuit k copySrc sumSrc).adds = k * Fintype.card S_out",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "negs_copyAndFinSumCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.negs_copyAndFinSumCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1593,
+      "signature": "theorem negs_copyAndFinSumCircuit (k : \u2115) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out] (copySrc : C_out \u2192 W_in) (sumSrc : S_out \u2192 Fin (k + 1) \u2192 W_in) : (copyAndFinSumCircuit k copySrc sumSrc).negs = 0",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_copyAndGeneralFinSumCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.eval_copyAndGeneralFinSumCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1630,
+      "signature": "theorem eval_copyAndGeneralFinSumCircuit {R : Type*} [AddCommGroup R] (m : \u2115) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out] (copySrc : C_out \u2192 W_in) (sumSrc : S_out \u2192 Fin m \u2192 W_in) (env : W_in \u2192 R) : (\u2200 c : C_out, (copyAndGeneralFinSumCircuit m copySrc sumSrc).eval env (.inl c) = env (copySrc c)) \u2227 (\u2200 s : S_out, (copyAndGeneralFinSumCircuit m copySrc sumSrc).eval env (.inr s) = \u2211 r : Fin m, env (sumSrc s r))",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "adds_copyAndGeneralFinSumCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.adds_copyAndGeneralFinSumCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1643,
+      "signature": "theorem adds_copyAndGeneralFinSumCircuit (m : \u2115) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out] (copySrc : C_out \u2192 W_in) (sumSrc : S_out \u2192 Fin m \u2192 W_in) : (copyAndGeneralFinSumCircuit m copySrc sumSrc).adds = (m - 1) * Fintype.card S_out",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "negs_copyAndGeneralFinSumCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.AddCircuit.negs_copyAndGeneralFinSumCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1660,
+      "signature": "theorem negs_copyAndGeneralFinSumCircuit (m : \u2115) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out] (copySrc : C_out \u2192 W_in) (sumSrc : S_out \u2192 Fin m \u2192 W_in) : (copyAndGeneralFinSumCircuit m copySrc sumSrc).negs = 0",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_ofAddOp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingOp.eval_ofAddOp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1718,
+      "signature": "@[simp] theorem eval_ofAddOp {R : Type*} [CommRing R] {W : Type} (op : AddOp W) (env : W \u2192 R) : (ofAddOp op).eval env = op.eval env",
+      "axioms": [
+        "propext"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "isAdd_ofAddOp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingOp.isAdd_ofAddOp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1722,
+      "signature": "@[simp] theorem isAdd_ofAddOp {W : Type} (op : AddOp W) : (ofAddOp op).isAdd = op.isAdd",
+      "axioms": [
+        "propext",
+        "Classical.choice"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "isNeg_ofAddOp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingOp.isNeg_ofAddOp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1726,
+      "signature": "@[simp] theorem isNeg_ofAddOp {W : Type} (op : AddOp W) : (ofAddOp op).isNeg = op.isNeg",
+      "axioms": [
+        "propext",
+        "Classical.choice"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "isMul_ofAddOp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingOp.isMul_ofAddOp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1730,
+      "signature": "@[simp] theorem isMul_ofAddOp {W : Type} (op : AddOp W) : (ofAddOp op).isMul = false",
+      "axioms": [
+        "propext",
+        "Classical.choice"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_comp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.eval_comp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1773,
+      "signature": "@[simp] theorem eval_comp {R : Type*} [CommRing R] {W\u2081 W\u2082 W\u2083 : Type} (c\u2081 : RingCircuit W\u2081 W\u2082) (c\u2082 : RingCircuit W\u2082 W\u2083) (env : W\u2081 \u2192 R) : (c\u2081.comp c\u2082).eval env = c\u2082.eval (c\u2081.eval env)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "muls_comp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.muls_comp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1780,
+      "signature": "@[simp] theorem muls_comp {W\u2081 W\u2082 W\u2083 : Type} (c\u2081 : RingCircuit W\u2081 W\u2082) (c\u2082 : RingCircuit W\u2082 W\u2083) : (c\u2081.comp c\u2082).muls = c\u2081.muls + c\u2082.muls",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "adds_comp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.adds_comp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1787,
+      "signature": "@[simp] theorem adds_comp {W\u2081 W\u2082 W\u2083 : Type} (c\u2081 : RingCircuit W\u2081 W\u2082) (c\u2082 : RingCircuit W\u2082 W\u2083) : (c\u2081.comp c\u2082).adds = c\u2081.adds + c\u2082.adds",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "negs_comp",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.negs_comp",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1794,
+      "signature": "@[simp] theorem negs_comp {W\u2081 W\u2082 W\u2083 : Type} (c\u2081 : RingCircuit W\u2081 W\u2082) (c\u2082 : RingCircuit W\u2082 W\u2083) : (c\u2081.comp c\u2082).negs = c\u2081.negs + c\u2082.negs",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "eval_ofAddCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.eval_ofAddCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1806,
+      "signature": "@[simp] theorem eval_ofAddCircuit {R : Type*} [CommRing R] {W\u2081 W\u2082 : Type} (c : AddCircuit W\u2081 W\u2082) (env : W\u2081 \u2192 R) : (ofAddCircuit c).eval env = c.eval env",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "muls_ofAddCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.muls_ofAddCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1814,
+      "signature": "@[simp] theorem muls_ofAddCircuit {W\u2081 W\u2082 : Type} (c : AddCircuit W\u2081 W\u2082) : (ofAddCircuit c).muls = 0",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "adds_ofAddCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.adds_ofAddCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1820,
+      "signature": "@[simp] theorem adds_ofAddCircuit {W\u2081 W\u2082 : Type} (c : AddCircuit W\u2081 W\u2082) : (ofAddCircuit c).adds = c.adds",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
+    },
+    {
+      "name": "negs_ofAddCircuit",
+      "qualified_name": "PaperProofs.HyperplaneIncidence.RingCircuit.negs_ofAddCircuit",
+      "file": "PaperProofs/HyperplaneIncidence.lean",
+      "line": 1826,
+      "signature": "@[simp] theorem negs_ofAddCircuit {W\u2081 W\u2082 : Type} (c : AddCircuit W\u2081 W\u2082) : (ofAddCircuit c).negs = c.negs",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "0f0515f70f45d832e463a92545945a264024d8a3e38d6552af3faa8aa9c35df6"
     },
     {
       "name": "prunedRadixStageAdds_eq_closed_form",
@@ -686,7 +1080,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "prunedRadixAdds_concrete_values",
@@ -697,7 +1091,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "prunedRadixAddsPerVec_le_unpruned",
@@ -710,7 +1104,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "hybridPrunedTotalOps_le_hybridTotalOps",
@@ -723,7 +1117,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sparse_radix5_butterfly_branch_zero",
@@ -736,7 +1130,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sparse_radix5_butterfly_branch_unit",
@@ -749,7 +1143,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sub225_muls_d3_1tap",
@@ -760,7 +1154,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sub225_muls_d4_4tap",
@@ -771,7 +1165,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sub225_half_gate_bound_d5_1tap",
@@ -782,7 +1176,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sub225_half_gate_bound_d6_4tap",
@@ -793,7 +1187,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sub225_total_ops_d14_pruned_and_d15_unpruned",
@@ -804,7 +1198,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "affine_pow_four_eventually_lt_five_pow",
@@ -817,7 +1211,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "hybrid_total_ops_eventually_below_n225",
@@ -830,7 +1224,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "hybrid_muls_eventually_below_half_n225",
@@ -843,7 +1237,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "hybrid_total_ops_eventually_below_half_n225",
@@ -856,7 +1250,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "paddedOrder5_bounds",
@@ -869,7 +1263,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "zeroPadded_matmul_extract_exact",
@@ -882,7 +1276,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "paddedOrder5_ktap_muls_lt",
@@ -895,7 +1289,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "two_sided_continued_product_exact",
@@ -908,7 +1302,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "inner_frame_shear_product_invariant",
@@ -921,7 +1315,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "sheared_two_sided_continued_product_exact",
@@ -934,7 +1328,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "continued_product_update_muls_closed_form",
@@ -945,7 +1339,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "continued_product_update_eventually_below_half_n225",
@@ -958,7 +1352,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "portGraphOrder_eq",
@@ -971,7 +1365,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "portGraph_sparse_edges_vs_dense",
@@ -984,7 +1378,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "woodbury_port_background_solve_exact",
@@ -997,7 +1391,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "bidiag_connector_recurrence_exact",
@@ -1008,7 +1402,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "unitShear2_unimodular_and_fullRankDiff",
@@ -1021,7 +1415,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "unitShear3_unimodular_and_fullRankDiff",
@@ -1034,7 +1428,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "every_dim_ge_two_two_three_block_decomp",
@@ -1047,7 +1441,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "unimodular_shear_perturbation_det_exact",
@@ -1060,7 +1454,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "continued_product_r1_refresh0_below_n225_d4",
@@ -1073,7 +1467,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "continued_product_r1_refresh1_below_n225_d5",
@@ -1086,7 +1480,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "continued_product_r1_refresh0_below_half_n225_d6",
@@ -1099,7 +1493,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "blockTiled_arbitraryColCompletion_matmul_extract_exact",
@@ -1112,7 +1506,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "refreshed_factor_continued_product_exact",
@@ -1125,7 +1519,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "refreshed_factor_quarter_power_rank_below_half_n225",
@@ -1138,7 +1532,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "projectivePrefix_intermediate_formula",
@@ -1151,7 +1545,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "projectivePrefix_forward_formula",
@@ -1164,7 +1558,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "projectivePrefix_concrete_counts",
@@ -1175,7 +1569,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "projectivePrefix_residue_lookup_exact",
@@ -1188,7 +1582,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "projectivePrefix_fourTap_crossings",
@@ -1199,7 +1593,59 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "b1f66678d92dbb4a4a2f95c82d094c42effbf9e63683f5b38375d13c393db269"
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
+    },
+    {
+      "name": "counted_projectivePrefix_radix5_addCircuit_exact",
+      "qualified_name": "PaperProofs.Sub225Complexity.counted_projectivePrefix_radix5_addCircuit_exact",
+      "file": "PaperProofs/Sub225Complexity.lean",
+      "line": 1740,
+      "signature": "theorem counted_projectivePrefix_radix5_addCircuit_exact (s : \u2115) : \u2203 C : AddCircuit (Vec5 (s + 1)) (Unit \u2295 ({p : Vec5 (s + 1) // p \u2208 canonDirs (s + 1)} \u00d7 {t : ZMod 5 // t \u2260 0})), (\u2200 {R : Type} [AddCommGroup R] (f : Vec5 (s + 1) \u2192 R), C.eval f (.inl ()) = totalSum f \u2227 \u2200 (p : {p : Vec5 (s + 1) // p \u2208 canonDirs (s + 1)}) (t : {t : ZMod 5 // t \u2260 0}), C.eval f (.inr (p, t)) = sliceSum f p.1 t.1) \u2227 C.negs = 0 \u2227 C.adds = projectivePrefixForward s \u2227 4 * C.adds + 25 * 5 ^ (s + 1) = 20 * (s + 1) * 5 ^ (s + 1) + 41 \u2227 (2 \u2264 s \u2192 C.adds < prunedRadixAddsPerVec (s + 1))",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
+    },
+    {
+      "name": "counted_pureFourTap_ringCircuit_crossings_exact",
+      "qualified_name": "PaperProofs.Sub225Complexity.counted_pureFourTap_ringCircuit_crossings_exact",
+      "file": "PaperProofs/Sub225Complexity.lean",
+      "line": 1867,
+      "signature": "theorem counted_pureFourTap_ringCircuit_crossings_exact : (\u2200 (s : \u2115) (p_tap : Vec5 (s + 1) \u2192 Fin 4 \u2192 {p : Vec5 (s + 1) // p \u2208 canonDirs (s + 1)}) (t_tap : Vec5 (s + 1) \u2192 Fin 4 \u2192 {t : ZMod 5 // t \u2260 0}), \u2203 C : RingCircuit ((Vec5 (s + 1) \u00d7 Fin 4) \u2295 (Vec5 (s + 1) \u00d7 Vec5 (s + 1))) (Vec5 (s + 1) \u00d7 Vec5 (s + 1)), (\u2200 {R : Type} [CommRing R] (w_tap : Vec5 (s + 1) \u2192 Fin 4 \u2192 R) (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R) (i j : Vec5 (s + 1)), C.eval (Sum.elim (fun ir => w_tap ir.1 ir.2) (fun xj => B xj.1 xj.2)) (i, j) = (pureFourTapMatrix p_tap t_tap w_tap * B) i j) \u2227 C.negs = 0 \u2227 C.muls = 4 * (5 ^ (s + 1)) ^ 2 \u2227 C.totalOps = projectivePrefixFourTapOps s) \u2227 (2 * (4 * (5 ^ 6) ^ 2)) ^ 4 < (5 ^ 6) ^ 9 \u2227 projectivePrefixFourTapOps 5 = 7507484375 \u2227 (5 ^ 9) ^ 9 \u2264 (projectivePrefixFourTapOps 8) ^ 4 \u2227 (projectivePrefixFourTapOps 9) ^ 4 < (5 ^ 10) ^ 9 \u2227 (5 ^ 11) ^ 9 \u2264 (2 * projectivePrefixFourTapOps 10) ^ 4 \u2227 (2 * projectivePrefixFourTapOps 11) ^ 4 < (5 ^ 12) ^ 9",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
+    },
+    {
+      "name": "counted_hybrid_incidence_ringCircuit_sub225_exact",
+      "qualified_name": "PaperProofs.Sub225Complexity.counted_hybrid_incidence_ringCircuit_sub225_exact",
+      "file": "PaperProofs/Sub225Complexity.lean",
+      "line": 2004,
+      "signature": "theorem counted_hybrid_incidence_ringCircuit_sub225_exact (k e : \u2115) : (\u2200 (s : \u2115) (p_tap : Vec5 (s + 1) \u2192 Fin k \u2192 {p : Vec5 (s + 1) // p \u2208 canonDirs (s + 1)}) (t_tap : Vec5 (s + 1) \u2192 Fin k \u2192 {t : ZMod 5 // t \u2260 0}) (col_res : Vec5 (s + 1) \u2192 Fin e \u2192 Vec5 (s + 1)), \u2203 C : RingCircuit (HybridCircuitIn (s + 1) k e) (Vec5 (s + 1) \u00d7 Vec5 (s + 1)), (\u2200 {R : Type} [CommRing R] (u v : Vec5 (s + 1) \u2192 R) (w_tap : Vec5 (s + 1) \u2192 Fin k \u2192 R) (w_res : Vec5 (s + 1) \u2192 Fin e \u2192 R) (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R) (i j : Vec5 (s + 1)), C.eval (Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2) (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))) (i, j) = (hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j) \u2227 C.negs = 0 \u2227 C.muls = hybridMuls (s + 1) k e \u2227 C.totalOps \u2264 hybridPrunedTotalOps (s + 1) k e \u2227 C.totalOps \u2264 hybridTotalOps (s + 1) k e \u2227 (s = 5 \u2192 k + e \u2264 2 \u2192 (2 * C.muls) ^ 4 < (orderN 6) ^ 9)) \u2227 \u2203 s\u2080 : \u2115, \u2200 s \u2265 s\u2080, \u2200 (p_tap : Vec5 (s + 1) \u2192 Fin k \u2192 {p : Vec5 (s + 1) // p \u2208 canonDirs (s + 1)}) (t_tap : Vec5 (s + 1) \u2192 Fin k \u2192 {t : ZMod 5 // t \u2260 0}) (col_res : Vec5 (s + 1) \u2192 Fin e \u2192 Vec5 (s + 1)), \u2203 C : RingCircuit (HybridCircuitIn (s + 1) k e) (Vec5 (s + 1) \u00d7 Vec5 (s + 1)), (\u2200 {R : Type} [CommRing R] (u v : Vec5 (s + 1) \u2192 R) (w_tap : Vec5 (s + 1) \u2192 Fin k \u2192 R) (w_res : Vec5 (s + 1) \u2192 Fin e \u2192 R) (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R) (i j : Vec5 (s + 1)), C.eval (Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2) (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))) (i, j) = (hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j) \u2227 (2 * C.totalOps) ^ 4 < (orderN (s + 1)) ^ 9",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
+    },
+    {
+      "name": "counted_refreshed_continued_update_ringCircuit_sub225",
+      "qualified_name": "PaperProofs.Sub225Complexity.counted_refreshed_continued_update_ringCircuit_sub225",
+      "file": "PaperProofs/Sub225Complexity.lean",
+      "line": 2436,
+      "signature": "theorem counted_refreshed_continued_update_ringCircuit_sub225 : (\u2200 N : \u2115, \u2203 C_base : RingCircuit ((Fin N \u00d7 Fin N) \u2295 (Fin N \u00d7 Fin N)) (Fin N \u00d7 Fin N), (\u2200 {R : Type} [CommRing R] (A\u2080 B\u2080 : Matrix (Fin N) (Fin N) R) (i j : Fin N), C_base.eval (Sum.elim (fun ik => A\u2080 ik.1 ik.2) (fun kj => B\u2080 kj.1 kj.2)) (i, j) = (A\u2080 * B\u2080) i j) \u2227 C_base.muls = N ^ 3) \u2227 (\u2200 N r s : \u2115, \u2203 C_upd : RingCircuit (ContinuedUpdateIn N r s) (ContinuedUpdateOut N), (\u2200 {R : Type} [CommRing R] (A\u2080 B\u2080 C\u2080 : Matrix (Fin N) (Fin N) R) (U V : Matrix (Fin N) (Fin r) R) (S T : Matrix (Fin N) (Fin s) R), C\u2080 = A\u2080 * B\u2080 \u2192 let env := Sum.elim (fun ij => A\u2080 ij.1 ij.2) (Sum.elim (fun ij => B\u2080 ij.1 ij.2) (Sum.elim (fun ij => C\u2080 ij.1 ij.2) (Sum.elim (fun ia => U ia.1 ia.2) (Sum.elim (fun ka => V ka.1 ka.2) (Sum.elim (fun kb => S kb.1 kb.2) (fun jb => T jb.1 jb.2)))))) (\u2200 i j : Fin N, C_upd.eval env (.inl (i, j)) = (A\u2080 + U * V.transpose) i j) \u2227 (\u2200 i j : Fin N, C_upd.eval env (.inr (.inl (i, j))) = (B\u2080 + S * T.transpose) i j) \u2227 (\u2200 i j : Fin N, C_upd.eval env (.inr (.inr (i, j))) = ((A\u2080 + U * V.transpose) * (B\u2080 + S * T.transpose)) i j)) \u2227 C_upd.negs = 0 \u2227 C_upd.muls = 3 * (r + s) * N ^ 2) \u2227 (\u2200 (N Q : \u2115) (r_step s_step : Fin Q \u2192 \u2115), 1 \u2264 N \u2192 9 ^ 4 * N ^ 3 \u2264 Q ^ 4 \u2192 (8 * \u2211 q : Fin Q, (r_step q + s_step q)) ^ 4 \u2264 Q ^ 4 * N \u2192 (2 * (N ^ 3 + \u2211 q : Fin Q, 3 * (r_step q + s_step q) * N ^ 2)) ^ 4 < Q ^ 4 * N ^ 9)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4"
     },
     {
       "name": "applyAdd_eq_zsmul",
@@ -1210,7 +1656,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "applyAdd_eq_intCast_mul",
@@ -1221,7 +1667,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "applyAdd_eq_mul",
@@ -1232,7 +1678,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "nafStep_spec",
@@ -1245,7 +1691,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "nafStep_next_even",
@@ -1258,7 +1704,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "nafStep_bound",
@@ -1271,7 +1717,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "nafStep_unit_zero",
@@ -1284,7 +1730,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "length_nafRecodeAux",
@@ -1295,7 +1741,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "length_nafRecode",
@@ -1306,7 +1752,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "nafEval_cons",
@@ -1317,7 +1763,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "nafEval_recode_exact",
@@ -1330,7 +1776,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "naf_nonadjacent",
@@ -1343,7 +1789,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "nafRecode_unique",
@@ -1356,7 +1802,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "t4Code_bounds",
@@ -1365,7 +1811,7 @@
       "line": 256,
       "signature": "theorem t4Code_bounds (t0 t1 t2 t3 : Trit) : -40 \u2264 t4Code t0 t1 t2 t3 \u2227 t4Code t0 t1 t2 t3 \u2264 40",
       "axioms": [],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "t4Code_injective",
@@ -1374,7 +1820,7 @@
       "line": 260,
       "signature": "theorem t4Code_injective : Function.Injective (fun t : Trit \u00d7 Trit \u00d7 Trit \u00d7 Trit => t4Code t.1 t.2.1 t.2.2.1 t.2.2.2)",
       "axioms": [],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "lookupT4_eq_four_applyAdd",
@@ -1387,7 +1833,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "lookupT4_eq_four_sum",
@@ -1400,7 +1846,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "hornerFoldTopDown_eq_sum",
@@ -1413,7 +1859,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "hornerT4MatMul_exact",
@@ -1426,7 +1872,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "t5Code_bounds",
@@ -1435,7 +1881,7 @@
       "line": 498,
       "signature": "theorem t5Code_bounds (t0 t1 t2 t3 t4 : Trit) : -121 \u2264 t5Code t0 t1 t2 t3 t4 \u2227 t5Code t0 t1 t2 t3 t4 \u2264 121",
       "axioms": [],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "t5Code_injective",
@@ -1448,7 +1894,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "lookupT5_eq_five_sum",
@@ -1461,7 +1907,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "lookupT5_eq_five_ring_sum",
@@ -1474,7 +1920,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "hornerT5MatMul_exact",
@@ -1487,7 +1933,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "bf16_odd_mantissas_naf_stats",
@@ -1500,7 +1946,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "hornerT4Affine_exact",
@@ -1513,7 +1959,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "hornerT4ResidualAccum_exact",
@@ -1526,7 +1972,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     },
     {
       "name": "hornerT5Subpanel_exact",
@@ -1539,7 +1985,33 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "f1c59f4b5b9bcaa0b29d010b39d6eb6ba426f1dd189ed3a9a46a8a2984079ee0"
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+    },
+    {
+      "name": "nafRecode_existsUnique_and_hamming_le",
+      "qualified_name": "PaperProofs.SharedTernaryHorner.nafRecode_existsUnique_and_hamming_le",
+      "file": "PaperProofs/SharedTernaryHorner.lean",
+      "line": 1101,
+      "signature": "theorem nafRecode_existsUnique_and_hamming_le : (\u2200 (fuel : \u2115) (n : \u2124), n.natAbs < 2 ^ fuel \u2192 (\u2203! ts : List Trit, ts.length = fuel + 1 \u2227 IsNonAdjacent ts \u2227 nafEval ts = n) \u2227 (nafRecode fuel n).countP (fun t => t != Trit.zero) \u2264 (fuel + 2) / 2) \u2227 Function.Injective (fun t : Trit \u00d7 Trit \u00d7 Trit \u00d7 Trit \u00d7 Trit => t5Code t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2) \u2227 (\u2200 t0 t1 t2 t3 t4 : Trit, 0 \u2264 t5Code t0 t1 t2 t3 t4 + 121 \u2227 (t5Code t0 t1 t2 t3 t4 + 121).toNat < 243 \u2227 243 < 2 ^ 8)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+    },
+    {
+      "name": "counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook",
+      "qualified_name": "PaperProofs.SharedTernaryHorner.counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook",
+      "file": "PaperProofs/SharedTernaryHorner.lean",
+      "line": 1572,
+      "signature": "theorem counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook (m B n fuel : \u2115) (hB : 1 \u2264 B) (W : Matrix (Fin m) (Fin (5 * B)) \u2124) (hW : \u2200 i k, (W i k).natAbs < 2 ^ fuel) : \u2203 C : AddCircuit (Fin (5 * B) \u00d7 Fin n) (Fin m \u00d7 Fin n), (\u2200 {R : Type} [AddCommGroup R] (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n), C.eval (fun kj => X kj.1 kj.2) (i, j) = hornerT5MatMul (compileT5Plan fuel W) X i j) \u2227 (\u2200 {R : Type} [CommRing R] (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n), C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : \u2124 \u2192 R) * X) i j) \u2227 C.adds = 116 * B * n + m * n * ((B - 1) * (fuel + 1) + 2 * fuel) \u2227 C.negs = 121 * B * n \u2227 (1 \u2264 n \u2192 30 \u2264 m * (fuel + 1) \u2192 C.adds < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)) \u2227 (1 \u2264 n \u2192 60 \u2264 m * (fuel + 1) \u2192 C.adds + C.negs < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)) \u2227 (m = 5 * B \u2192 n = 5 * B \u2192 fuel = 7 \u2192 16 \u2264 B \u2192 C.adds < 2 * (5 * B) ^ 3 - (5 * B) ^ 2) \u2227 (m = 5 * B \u2192 n = 5 * B \u2192 fuel = 7 \u2192 28 \u2264 B \u2192 C.adds + C.negs < 2 * (5 * B) ^ 3 - (5 * B) ^ 2)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
     }
   ]
 }

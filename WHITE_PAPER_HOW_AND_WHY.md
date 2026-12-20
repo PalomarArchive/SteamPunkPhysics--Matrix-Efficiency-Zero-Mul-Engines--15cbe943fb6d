@@ -94,7 +94,7 @@ Yet a frozen weight matrix is **not** random static noise—and it does not chan
 
 ## 2. How This Module Marries Paper 1 and Paper 2 Into One Unified Architecture
 
-A recurring confusion in computational complexity and machine-learning systems is treating **the map** (an abstract algebraic circuit over uninspected formal polynomial symbols) as if it were **the territory** (concrete digital words, bit-planes, and shared physical memory hierarchies). Companion **Paper 1** (`126` machine-checked Lean 4 theorems) and **Paper 2** (`118` machine-checked Lean 4 theorems—**`237` distinct theorems jointly**, `0` `sorry`, `0` custom axioms) resolve this confusion from opposite sides and meet inside the compiled runtime shipped in `rust_backend/`.
+A recurring confusion in computational complexity and machine-learning systems is treating **the map** (an abstract algebraic circuit over uninspected formal polynomial symbols) as if it were **the territory** (concrete digital words, bit-planes, and shared physical memory hierarchies). Companion **Paper 1** (`128` machine-checked Lean 4 theorems) and **Paper 2** (`155` machine-checked Lean 4 theorems—**`276` distinct theorems jointly**, `0` `sorry`, `0` custom axioms) resolve this confusion from opposite sides and meet inside the compiled runtime shipped in `rust_backend/`.
 
 ### The Three Computational Models (And Why Conflating Them Hides Massive Speedups)
 
@@ -111,16 +111,16 @@ To reason cleanly without sleight of hand, Paper 1 and Paper 2 explicitly separa
 
 ```
 +---------------------------------------------------------------------------------------------------+
-|  PAPER 1: "The Map Is Not the Territory" (126 Lean 4 Theorems, 0 sorry)                           |
+|  PAPER 1: "The Map Is Not the Territory" (128 Lean 4 Theorems, 0 sorry)                           |
 |  -----------------------------------------------------------------------------------------------  |
 |  * Formalizes the Model 1 vs. Model 2/3 boundary (`CartesianGridBoundary`, 7 shared theorems):    |
 |    uninspected polynomial/rational circuits over infinite Cartesian grids are forced into formal  |
 |    identities that concrete finite-alphabet & inspected-matrix algorithms bypass completely.      |
 |  * Audits specification fractures in AI-generated complexity proofs:                              |
-|    - `ClaudeRefutation.lean` (64 thms): 29-node input-independent & 31-node `NS1` decoder splits, |
+|    - `ClaudeRefutation.lean` (65 thms): 29-node input-independent & 31-node `NS1` decoder splits, |
 |      read-only `probeToFm` repair impossibility, canonical-ray homogeneity, and division-free     |
 |      O(N^3 L) `TruncSeries` window repair on shared straight-line `DAGCircuit`s.                  |
-|    - `OpenAIRefutation.lean` (16 thms): Lemma 2.4 finite-field regular-point collapse             |
+|    - `OpenAIRefutation.lean` (17 thms): Lemma 2.4 finite-field regular-point collapse             |
 |      (`X_v^|F| - X_v`), strict F_4/F_2 tensor-rank drop (`2 < 3`) refuting algebraic-closure      |
 |      rank transfer, unbounded 0-vs-m scalar mul/div cost gap in `productQuotientCount`, and       |
 |      ground-field Zariski border-rank collapse.                                                   |
@@ -130,22 +130,23 @@ To reason cleanly without sleight of hand, Paper 1 and Paper 2 explicitly separa
 +-------------------------------------------------+-------------------------------------------------+
                                                   |
                          7 Shared `CartesianGridBoundary` Bridge Theorems
-                        (`126 + 118 - 7 = 237` Distinct Theorems Jointly)
+                        (`128 + 155 - 7 = 276` Distinct Theorems Jointly)
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-|  PAPER 2: "Breaking N^2.25 Beyond Indeterminate Circuits" (118 Lean 4 Theorems, 0 sorry)          |
+|  PAPER 2: "The N^2.25 Barrier Is a Model, Not a Law" (155 Lean 4 Theorems, 0 sorry)               |
 |  -----------------------------------------------------------------------------------------------  |
-|  * Turns every constructive escape from Model 1 into verified theorems AND compiled silicon/code: |
-|    - `CartesianGridBoundary.lean` (7 shared thms), `HyperplaneIncidence.lean` (41 thms) &         |
-|      `Sub225Complexity.lean` (42 thms):                                                           |
-|      0-mul pruned radix-5 `Z = R B`, blind 4-term `A = u 1^T + 1 v^T + C R + E` forward/adjoint   |
-|      untangling, block-tiled arbitrary-N padding, unimodular `E_2/E_3` full-rank unit shears,     |
-|      `< (1/2) N^(9/4)` generic-base continued updates, blind 2-adic/GCD shuffled `F_5^d` chart    |
+|  * Turns every constructive escape from Model 1 into counted circuit theorems & compiled silicon: |
+|    - `CartesianGridBoundary.lean` (7 shared thms), `HyperplaneIncidence.lean` (72 thms) &         |
+|      `Sub225Complexity.lean` (46 thms):                                                           |
+|      0-mul pruned & projective-prefix radix-5 `AddCircuit` (`Z = R B`), `[Invertible (5 : R)]`    |
+|      reconstruction, blind 4-term `A = u 1^T + 1 v^T + C R + E` forward/adjoint untangling,       |
+|      counted `< (1/2) N^(9/4)` incidence & generic-base continued-update `RingCircuit`s,          |
+|      unimodular `E_2/E_3` full-rank unit shears, blind 2-adic/GCD shuffled `F_5^d` chart          |
 |      discovery + `O(N)` `22,595`-bit determinants, and `O(N)` degree-3 Schur-Woodbury `PortSolve`.|
-|    - `SharedTernaryHorner.lean` (28 thms): canonical NAF recoding (`<= 5` trits per BF16 word),   |
-|      40-entry `T4` & 121-entry `T5` zero-mul Horner evaluators, single-rounded affine `[W | b]`,  |
-|      and multi-layer lossless `i576` (`Z * 2^-266`) dyadic residual streams.                      |
+|    - `SharedTernaryHorner.lean` (30 thms): canonical NAF recoding (`<= 5` trits per BF16 word),   |
+|      40-entry `T4` & counted 116-add/block `T5` zero-mul sub-schoolbook `AddCircuit`s,            |
+|      single-rounded affine `[W | b]`, and multi-layer lossless `i576` (`Z * 2^-266`) streams.     |
 |  * Ships as one cross-platform ISO C11 + `#![no_std]` Rust AVX2 + zero-spill `SM 7.0+` CUDA PTX   |
 |    package (`pip install ./rust_backend`) + `0-DSP` SystemVerilog RTL (`277/277` assertions).     |
 +---------------------------------------------------------------------------------------------------+

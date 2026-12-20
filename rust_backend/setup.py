@@ -8,6 +8,7 @@ the shipped `SM 7.0+` PTX module (`t4_zero_mul_sm70.ptx`) and compiled host libr
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,23 +28,25 @@ class _NativeDistribution(Distribution):
         return True
 
 
+def _run_windows_build(script: Path, *args: str) -> None:
+    # Windows PowerShell must resolve its own built-ins (including Get-FileHash)
+    # even when pip was launched from a newer PowerShell.
+    env = os.environ.copy()
+    env.pop("PSMODULEPATH", None)
+    subprocess.check_call(
+        ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), *args],
+        cwd=str(script.parent),
+        env=env,
+    )
+
+
 def _ensure_host_native_build() -> None:
     build_dir = HERE / "build"
     ptx_file = build_dir / "t4_zero_mul_sm70.ptx"
     if sys.platform == "win32":
         host_lib = build_dir / "zero_mul_bf16_rust.dll"
         if not host_lib.exists() or not ptx_file.exists():
-            subprocess.check_call(
-                [
-                    "powershell",
-                    "-ExecutionPolicy",
-                    "Bypass",
-                    "-File",
-                    str(HERE / "build_all.ps1"),
-                    "-SkipLinux",
-                ],
-                cwd=str(HERE),
-            )
+            _run_windows_build(HERE / "build_all.ps1", "-SkipLinux")
     else:
         host_lib = build_dir / "libzero_mul_bf16_rust.so"
         if not host_lib.exists() or not ptx_file.exists():
@@ -64,16 +67,15 @@ def _bundle_c11_matrix_minimal(dst_dir: Path) -> None:
     if sys.platform == "win32":
         mm_dll = code_dir / "build" / "matrix_minimal.dll"
         if not mm_dll.exists() and (code_dir / "build_code.ps1").exists():
-            subprocess.check_call(
-                [
-                    "powershell",
-                    "-ExecutionPolicy",
-                    "Bypass",
-                    "-File",
-                    str(code_dir / "build_code.ps1"),
-                ],
-                cwd=str(code_dir),
-            )
+            # The C11 build writes a receipt beside its script. Keep the
+            # repository's published receipt intact when installing a wheel.
+            with tempfile.TemporaryDirectory() as tmp:
+                stage = Path(tmp)
+                for name in ("build_code.ps1", "matrix_minimal.c", "matrix_minimal.h"):
+                    shutil.copy2(code_dir / name, stage / name)
+                _run_windows_build(stage / "build_code.ps1")
+                shutil.copy2(stage / "build" / "matrix_minimal.dll", dst_dir / "matrix_minimal.dll")
+            return
         if not mm_dll.exists() and (local_data_dir / "matrix_minimal.dll").exists():
             mm_dll = local_data_dir / "matrix_minimal.dll"
         if mm_dll.exists():

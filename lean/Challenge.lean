@@ -1,260 +1,284 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.BigOperators.Pi
-public import Mathlib.Algebra.MvPolynomial.Basic
-public import Mathlib.Algebra.MvPolynomial.Equiv
-public import Mathlib.Algebra.Polynomial.BigOperators
-public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Algebra.GroupWithZero.Units.Fintype
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Units
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Matrix.Permanent
 public import Mathlib.Tactic
-/-! # Challenge Statements: Exact Hyperplane-Incidence Kernels and Zero-Multiplier Matrix Engines
-Twelve principal formal statements across `CartesianGridBoundary`, `HyperplaneIncidence`,
-`Sub225Complexity`, and `SharedTernaryHorner`. -/
+
+/-! # Challenge Statements: Counted Sub-`N^(9/4)` Incidence Circuits, Blind `𝔽_5^d` Recovery, and Zero-Multiplier Shared-`T5` Horner Circuits
+Nine principal formal theorems across three groups: (1) `Sub225Complexity` counted `[AddCommGroup R]`
+and `[CommRing R]` circuits breaking `N^(9/4)` and `(1/2) N^(9/4)`; (2) `HyperplaneIncidence`
+`[Invertible (5 : R)]` reconstruction and outlier-immune blind recovery; (3) `SharedTernaryHorner`
+canonical NAF sparsity and counted zero-multiplier shared-`T5` sub-schoolbook circuits. -/
+
 @[expose] public section
-namespace PaperProofs.CartesianGridBoundary
-open scoped BigOperators Polynomial
-theorem finite_branch_rational_cartesian_grid_forces_poly {R : Type*} [CommRing R] [IsDomain R]
-    {m B : ℕ} (S : Fin m → Set R) (hS : ∀ i : Fin m, (S i).Infinite)
-    (p q : Fin B → MvPolynomial (Fin m) R) (Q : MvPolynomial (Fin m) R)
-    (hcover : ∀ x : Fin m → R, (∀ i : Fin m, x i ∈ S i) →
-      ∃ b : Fin B,
-        MvPolynomial.eval x (q b) ≠ 0 ∧
-        MvPolynomial.eval x (p b) = MvPolynomial.eval x (q b) * MvPolynomial.eval x Q) :
-    ∃ b : Fin B, q b ≠ 0 ∧ p b = q b * Q := by sorry
-end PaperProofs.CartesianGridBoundary
+
 namespace PaperProofs.HyperplaneIncidence
 open scoped BigOperators
 instance factPrime5 : Fact (Nat.Prime 5) := ⟨by decide⟩
 abbrev Vec5 (d : ℕ) := Fin d → ZMod 5
-def q5 (d : ℕ) : ℕ := 5 ^ (d - 1)
 def mu5 (d : ℕ) : ℕ := (5 ^ (d - 1) - 1) / 4
-def IsCanonicalDir {d : ℕ} (p : Vec5 d) : Prop :=
-  ∃ m : Fin d, p m = 1 ∧ ∀ j : Fin d, m < j → p j = 0
-instance {d : ℕ} (p : Vec5 d) : Decidable (IsCanonicalDir p) := by
-  unfold IsCanonicalDir
-  infer_instance
-def isCanonicalDir {d : ℕ} (p : Vec5 d) : Bool :=
-  decide (IsCanonicalDir p)
-def canonDirs (d : ℕ) : Finset (Vec5 d) :=
-  Finset.univ.filter (fun p => isCanonicalDir p = true)
-def dot5 {d : ℕ} (p x : Vec5 d) : ZMod 5 :=
-  ∑ i : Fin d, p i * x i
-def totalSum {R : Type*} [AddCommMonoid R] {d : ℕ} (f : Vec5 d → R) : R :=
-  ∑ x : Vec5 d, f x
+def IsCanonicalDir {d : ℕ} (p : Vec5 d) : Prop := ∃ m : Fin d, p m = 1 ∧ ∀ j : Fin d, m < j → p j = 0
+instance {d : ℕ} (p : Vec5 d) : Decidable (IsCanonicalDir p) := by unfold IsCanonicalDir; infer_instance
+def isCanonicalDir {d : ℕ} (p : Vec5 d) : Bool := decide (IsCanonicalDir p)
+def canonDirs (d : ℕ) : Finset (Vec5 d) := Finset.univ.filter (fun p => isCanonicalDir p = true)
+def dot5 {d : ℕ} (p x : Vec5 d) : ZMod 5 := ∑ i : Fin d, p i * x i
+def totalSum {R : Type*} [AddCommMonoid R] {d : ℕ} (f : Vec5 d → R) : R := ∑ x : Vec5 d, f x
 def sliceSum {R : Type*} [AddCommMonoid R] {d : ℕ} (f : Vec5 d → R) (p : Vec5 d) (t : ZMod 5) : R :=
   ∑ x ∈ Finset.univ.filter (fun x : Vec5 d => dot5 p x = t), f x
 def pooled {R : Type*} [AddCommMonoid R] {d : ℕ} (f : Vec5 d → R) (y : Vec5 d) : R :=
   ∑ p ∈ canonDirs d, sliceSum f p (dot5 p y)
-theorem incidence_inversion_exact {R : Type*} [CommRing R] {d : ℕ} (hd : 1 ≤ d)
-    (f : Vec5 d → R) (y : Vec5 d) :
-    pooled f y - (mu5 d : R) * totalSum f = ((5 ^ (d - 1) : ℕ) : R) * f y := by sorry
-theorem four_term_hybrid_matmul_exact {R I K : Type*} [CommRing R]
-    [Fintype I] [DecidableEq I] [Fintype K] [DecidableEq K]
-    {m n : ℕ}
-    (A : Matrix (Fin m) I R) (B : Matrix I (Fin n) R)
-    (u : Fin m → R) (v : I → R)
-    (C : Matrix (Fin m) K R) (R_mat : Matrix K I R) (E : Matrix (Fin m) I R)
-    (hA : A = Matrix.of (fun i k => u i + v k) + C * R_mat + E)
-    (i : Fin m) (j : Fin n) :
-    (A * B) i j =
-      u i * (∑ k : I, B k j) +
-      (∑ k : I, v k * B k j) +
-      (C * (R_mat * B)) i j +
-      (E * B) i j := by sorry
-theorem det_total_plus_contrast_factorization_exact {R : Type*} [CommRing R] {N L : ℕ}
-    (A : Matrix (Fin N) (Fin N) R)
-    (π_r π_c : Equiv.Perm (Fin N))
-    (v : Fin N → R)
-    (e : Fin N ≃ Fin 1 ⊕ (Fin 4 × Fin L))
-    (h00 : R)
-    (L_orig : Matrix (Fin 4 × Fin L) (Fin 1) R)
-    (D : Fin L → Matrix (Fin 4) (Fin 4) R)
-    (R_chart : Matrix (Fin 1 ⊕ (Fin 4 × Fin L)) (Fin 1 ⊕ (Fin 4 × Fin L)) R)
-    (hA : A = Matrix.of fun i j =>
-      v j * (Matrix.fromBlocks (Matrix.of ![![h00]]) 0 L_orig (Matrix.blockDiagonal D) * R_chart)
-        (e (π_r i)) (e (π_c j))) :
-    A.det =
-      ((Equiv.Perm.sign π_r : ℤ) : R) * ((Equiv.Perm.sign π_c : ℤ) : R) *
-        (∏ j : Fin N, v j) * h00 * (∏ p : Fin L, (D p).det) * R_chart.det := by sorry
+def hyperplaneSlice {d : ℕ} (p₀ : Vec5 d) (t : ZMod 5) : Finset (Vec5 d) :=
+  Finset.univ.filter (fun x : Vec5 d => dot5 p₀ x = t)
+def IsStrictModeOn {α R : Type*} [DecidableEq R] (S : Finset α) (f : α → R) (m_star : R) : Prop :=
+  ∀ w : R, w ≠ m_star → (S.filter (fun x => f x = w)).card < (S.filter (fun x => f x = m_star)).card
+theorem slice_mode_diff_recovers_tap_exact {R : Type*} [AddCommGroup R] [DecidableEq R]
+    {d m : ℕ} {p : Fin (m + 1) → Vec5 d} (hp : LinearIndependent (ZMod 5) p)
+    (u_base : R) (c : ZMod 5 → R) (g : Fin m → ZMod 5 → R) (E : Vec5 d → R)
+    (m_star : R) (r : ℕ) (t : ZMod 5)
+    (hmargin : ∀ v : R, v ≠ m_star →
+      (Finset.univ.filter (fun u : Fin m → ZMod 5 => (∑ j : Fin m, g j (u j)) = v)).card * 5 ^ (d - (m + 1)) + 2 * r <
+      (Finset.univ.filter (fun u : Fin m → ZMod 5 => (∑ j : Fin m, g j (u j)) = m_star)).card * 5 ^ (d - (m + 1)))
+    (hsupp_t : ((hyperplaneSlice (p 0) t).filter (fun x => E x ≠ 0)).card ≤ r)
+    (hsupp_0 : ((hyperplaneSlice (p 0) 0).filter (fun x => E x ≠ 0)).card ≤ r) :
+    let η : Vec5 d → R := fun x => ∑ j : Fin m, g j (dot5 (p j.succ) x)
+    let rowVal : Vec5 d → R := fun x => u_base + c (dot5 (p 0) x) + η x + E x
+    IsStrictModeOn (hyperplaneSlice (p 0) t) rowVal (u_base + c t + m_star) ∧
+    IsStrictModeOn (hyperplaneSlice (p 0) 0) rowVal (u_base + c 0 + m_star) ∧
+    (∀ mode_t mode_0 : R,
+      IsStrictModeOn (hyperplaneSlice (p 0) t) rowVal mode_t →
+      IsStrictModeOn (hyperplaneSlice (p 0) 0) rowVal mode_0 → mode_t - mode_0 = c t - c 0) := by sorry
+theorem affineLine_five_point_mode_denoises_exact {R : Type*} [AddCommGroup R] [DecidableEq R]
+    {d m : ℕ} (p : Fin m → Vec5 d) (hmd : m < d)
+    (u_base : R) (g : Fin m → ZMod 5 → R) (E : Vec5 d → R) :
+    let w : Vec5 d → R := fun y => u_base + ∑ s : Fin m, g s (dot5 (p s) y)
+    ∃ h : Vec5 d, h ∈ canonDirs d ∧ (∀ s : Fin m, dot5 (p s) h = 0) ∧
+      ∀ x : Vec5 d,
+        (((Finset.univ : Finset (ZMod 5)).filter (fun t => E (x + t • h) ≠ 0)).card ≤ 2) →
+        IsStrictModeOn (Finset.univ : Finset (ZMod 5)) (fun t : ZMod 5 => w (x + t • h) + E (x + t • h)) (w x) ∧
+        (∀ m_line : R,
+          IsStrictModeOn (Finset.univ : Finset (ZMod 5)) (fun t : ZMod 5 => w (x + t • h) + E (x + t • h)) m_line →
+          m_line = w x) := by sorry
+theorem invertible5_incidence_reconstruction_exact {R : Type*} [CommRing R] [Invertible (5 : R)]
+    {d : ℕ} (hd : 1 ≤ d) (f : Vec5 d → R) (y : Vec5 d) :
+    (⅟(5 : R)) ^ (d - 1) * (pooled f y - (mu5 d : R) * totalSum f) = f y ∧
+    f y = -(⅟(5 : R)) ^ (d - 1) * (mu5 d : R) * totalSum f +
+      ∑ p ∈ canonDirs d, (⅟(5 : R)) ^ (d - 1) * sliceSum f p (dot5 p y) := by sorry
+
+inductive AddOp (W : Type) where
+  | copy (w : W) | zero | neg (w : W) | add (w₁ w₂ : W) | sub (w₁ w₂ : W)
+namespace AddOp
+def eval {R : Type*} [AddCommGroup R] {W : Type} (env : W → R) : AddOp W → R
+  | .copy w => env w | .zero => 0 | .neg w => -(env w)
+  | .add w₁ w₂ => env w₁ + env w₂ | .sub w₁ w₂ => env w₁ - env w₂
+def isAdd {W : Type} : AddOp W → Bool | .add _ _ => true | .sub _ _ => true | _ => false
+def isNeg {W : Type} : AddOp W → Bool | .neg _ => true | _ => false
+end AddOp
+inductive AddCircuit : Type → Type → Type 1 where
+  | id (W : Type) : AddCircuit W W
+  | step {W₁ W₂ W₃ : Type} (inst : Fintype W₂) (layer : W₂ → AddOp W₁) (rest : AddCircuit W₂ W₃) : AddCircuit W₁ W₃
+namespace AddCircuit
+def eval {R : Type*} [AddCommGroup R] : {W₁ W₂ : Type} → AddCircuit W₁ W₂ → (W₁ → R) → (W₂ → R)
+  | _, _, .id _, env => env | _, _, .step _ layer rest, env => rest.eval (fun w₂ => (layer w₂).eval env)
+def adds : {W₁ W₂ : Type} → AddCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest => ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isAdd = true)).card + rest.adds
+def negs : {W₁ W₂ : Type} → AddCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest => ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isNeg = true)).card + rest.negs
+end AddCircuit
+
+inductive RingOp (W : Type) where
+  | copy (w : W) | zero | neg (w : W) | add (w₁ w₂ : W) | sub (w₁ w₂ : W) | mul (w₁ w₂ : W)
+namespace RingOp
+def eval {R : Type*} [CommRing R] {W : Type} (env : W → R) : RingOp W → R
+  | .copy w => env w | .zero => 0 | .neg w => -(env w)
+  | .add w₁ w₂ => env w₁ + env w₂ | .sub w₁ w₂ => env w₁ - env w₂ | .mul w₁ w₂ => env w₁ * env w₂
+def isAdd {W : Type} : RingOp W → Bool | .add _ _ => true | .sub _ _ => true | _ => false
+def isNeg {W : Type} : RingOp W → Bool | .neg _ => true | _ => false
+def isMul {W : Type} : RingOp W → Bool | .mul _ _ => true | _ => false
+end RingOp
+inductive RingCircuit : Type → Type → Type 1 where
+  | id (W : Type) : RingCircuit W W
+  | step {W₁ W₂ W₃ : Type} (inst : Fintype W₂) (layer : W₂ → RingOp W₁) (rest : RingCircuit W₂ W₃) : RingCircuit W₁ W₃
+namespace RingCircuit
+def eval {R : Type*} [CommRing R] : {W₁ W₂ : Type} → RingCircuit W₁ W₂ → (W₁ → R) → (W₂ → R)
+  | _, _, .id _, env => env | _, _, .step _ layer rest, env => rest.eval (fun w₂ => (layer w₂).eval env)
+def muls : {W₁ W₂ : Type} → RingCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest => ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isMul = true)).card + rest.muls
+def adds : {W₁ W₂ : Type} → RingCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest => ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isAdd = true)).card + rest.adds
+def negs : {W₁ W₂ : Type} → RingCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest => ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isNeg = true)).card + rest.negs
+def totalOps {W₁ W₂ : Type} (c : RingCircuit W₁ W₂) : ℕ := c.muls + c.adds
+end RingCircuit
 end PaperProofs.HyperplaneIncidence
+
 namespace PaperProofs.Sub225Complexity
 open scoped BigOperators
+open PaperProofs.HyperplaneIncidence
 def orderN (d : ℕ) : ℕ := 5 ^ d
 def hybridMuls (d k e : ℕ) : ℕ := (2 + k + e) * (orderN d) ^ 2
-def prunedRadixAddsPerVec : ℕ → ℕ
-  | 0 => 0
-  | 1 => 4
-  | m + 2 => 20 * m * 5 ^ (m + 2) + 104
-def hybridTotalOps (d k e : ℕ) : ℕ :=
-  20 * d * (orderN d) ^ 2 + (5 + 2 * k + 2 * e) * (orderN d) ^ 2
-def hybridPrunedTotalOps (d k e : ℕ) : ℕ :=
-  prunedRadixAddsPerVec d * orderN d + (5 + 2 * k + 2 * e) * (orderN d) ^ 2
-theorem sub225_half_gate_bound_d6_4tap :
-    (2 * (4 * (orderN 6) ^ 2)) ^ 4 < (orderN 6) ^ 9 ∧
-    (2 * hybridMuls 6 1 1) ^ 4 < (orderN 6) ^ 9 := by sorry
-theorem hybrid_total_ops_eventually_below_half_n225 (k e : ℕ) :
-    ∃ d₀ : ℕ, ∀ d ≥ d₀,
-      (2 * hybridTotalOps d k e) ^ 4 < (orderN d) ^ 9 ∧
-      (2 * hybridPrunedTotalOps d k e) ^ 4 < (orderN d) ^ 9 := by sorry
-theorem woodbury_port_background_solve_exact {R : Type*} [CommRing R] {N r : ℕ}
-    (E : Matrix (Fin N) (Fin N) R)
-    (U V R_resp : Matrix (Fin N) (Fin r) R)
-    (b z : Fin N → R) (w : Fin r → R)
-    (hz : E.mulVec z = b)
-    (hR : E * R_resp = U)
-    (hw : (1 + V.transpose * R_resp).mulVec w = V.transpose.mulVec z) :
-    (E + U * V.transpose).mulVec (z - R_resp.mulVec w) = b := by sorry
-def refreshedFactorTotalMuls (N sumCombinedRanks : ℕ) : ℕ :=
-  N ^ 3 + 3 * N ^ 2 * sumCombinedRanks
-theorem refreshed_factor_quarter_power_rank_below_half_n225
-    (N Q sumCombinedRanks : ℕ)
-    (hN : 1 ≤ N)
-    (hQ : 9 ^ 4 * N ^ 3 ≤ Q ^ 4)
-    (hRank : (8 * sumCombinedRanks) ^ 4 ≤ Q ^ 4 * N) :
-    (2 * refreshedFactorTotalMuls N sumCombinedRanks) ^ 4 < Q ^ 4 * N ^ 9 := by sorry
-def projectivePrefixIntermediate : ℕ → ℕ
-  | 0 => 0
-  | s + 1 => 5 * projectivePrefixIntermediate s + 4 + 25 * (5 ^ s - 1)
-def projectivePrefixForward (s : ℕ) : ℕ :=
-  5 * projectivePrefixIntermediate s + 4 + 20 * (5 ^ s - 1)
-theorem projectivePrefix_forward_formula (s : ℕ) :
-    4 * projectivePrefixForward s + 25 * 5 ^ (s + 1) = 20 * (s + 1) * 5 ^ (s + 1) + 41 := by sorry
+def prunedRadixAddsPerVec : ℕ → ℕ | 0 => 0 | 1 => 4 | m + 2 => 20 * m * 5 ^ (m + 2) + 104
+def hybridTotalOps (d k e : ℕ) : ℕ := 20 * d * (orderN d) ^ 2 + (5 + 2 * k + 2 * e) * (orderN d) ^ 2
+def hybridPrunedTotalOps (d k e : ℕ) : ℕ := prunedRadixAddsPerVec d * orderN d + (5 + 2 * k + 2 * e) * (orderN d) ^ 2
+def projectivePrefixIntermediate : ℕ → ℕ | 0 => 0 | s + 1 => 5 * projectivePrefixIntermediate s + 4 + 25 * (5 ^ s - 1)
+def projectivePrefixForward (s : ℕ) : ℕ := 5 * projectivePrefixIntermediate s + 4 + 20 * (5 ^ s - 1)
+def projectivePrefixFourTapOps (s : ℕ) : ℕ := 5 ^ (s + 1) * (projectivePrefixForward s + 7 * 5 ^ (s + 1))
+theorem counted_projectivePrefix_radix5_addCircuit_exact (s : ℕ) :
+    ∃ C : AddCircuit (Vec5 (s + 1))
+      (Unit ⊕ ({p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)} × {t : ZMod 5 // t ≠ 0})),
+      (∀ {R : Type} [AddCommGroup R] (f : Vec5 (s + 1) → R),
+        C.eval f (.inl ()) = totalSum f ∧
+        ∀ (p : {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)}) (t : {t : ZMod 5 // t ≠ 0}),
+          C.eval f (.inr (p, t)) = sliceSum f p.1 t.1) ∧
+      C.negs = 0 ∧ C.adds = projectivePrefixForward s ∧
+      4 * C.adds + 25 * 5 ^ (s + 1) = 20 * (s + 1) * 5 ^ (s + 1) + 41 ∧
+      (2 ≤ s → C.adds < prunedRadixAddsPerVec (s + 1)) := by sorry
+def pureFourTapMatrix {R : Type*} [AddCommMonoid R] {d : ℕ}
+    (p_tap : Vec5 d → Fin 4 → {p : Vec5 d // p ∈ canonDirs d})
+    (t_tap : Vec5 d → Fin 4 → {t : ZMod 5 // t ≠ 0}) (w_tap : Vec5 d → Fin 4 → R) : Matrix (Vec5 d) (Vec5 d) R :=
+  Matrix.of fun i x => ∑ r : Fin 4, if dot5 (p_tap i r).1 x = (t_tap i r).1 then w_tap i r else 0
+def hybridIncidenceMatrix {R : Type*} [AddCommMonoid R] {d k e : ℕ}
+    (u v : Vec5 d → R) (p_tap : Vec5 d → Fin k → {p : Vec5 d // p ∈ canonDirs d})
+    (t_tap : Vec5 d → Fin k → {t : ZMod 5 // t ≠ 0}) (w_tap : Vec5 d → Fin k → R)
+    (col_res : Vec5 d → Fin e → Vec5 d) (w_res : Vec5 d → Fin e → R) : Matrix (Vec5 d) (Vec5 d) R :=
+  Matrix.of fun i x => u i + v x +
+    (∑ r : Fin k, if dot5 (p_tap i r).1 x = (t_tap i r).1 then w_tap i r else 0) +
+    (∑ q : Fin e, if x = col_res i q then w_res i q else 0)
+theorem counted_pureFourTap_ringCircuit_crossings_exact :
+    (∀ (s : ℕ) (p_tap : Vec5 (s + 1) → Fin 4 → {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)})
+       (t_tap : Vec5 (s + 1) → Fin 4 → {t : ZMod 5 // t ≠ 0}),
+      ∃ C : RingCircuit ((Vec5 (s + 1) × Fin 4) ⊕ (Vec5 (s + 1) × Vec5 (s + 1))) (Vec5 (s + 1) × Vec5 (s + 1)),
+        (∀ {R : Type} [CommRing R] (w_tap : Vec5 (s + 1) → Fin 4 → R)
+           (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R) (i j : Vec5 (s + 1)),
+          C.eval (Sum.elim (fun ir => w_tap ir.1 ir.2) (fun xj => B xj.1 xj.2)) (i, j) =
+            (pureFourTapMatrix p_tap t_tap w_tap * B) i j) ∧
+        C.negs = 0 ∧ C.muls = 4 * (5 ^ (s + 1)) ^ 2 ∧ C.totalOps = projectivePrefixFourTapOps s) ∧
+    (2 * (4 * (5 ^ 6) ^ 2)) ^ 4 < (5 ^ 6) ^ 9 ∧ projectivePrefixFourTapOps 5 = 7507484375 ∧
+    (5 ^ 9) ^ 9 ≤ (projectivePrefixFourTapOps 8) ^ 4 ∧ (projectivePrefixFourTapOps 9) ^ 4 < (5 ^ 10) ^ 9 ∧
+    (5 ^ 11) ^ 9 ≤ (2 * projectivePrefixFourTapOps 10) ^ 4 ∧ (2 * projectivePrefixFourTapOps 11) ^ 4 < (5 ^ 12) ^ 9 := by sorry
+abbrev HybridCircuitIn (d k e : ℕ) := Vec5 d ⊕ Vec5 d ⊕ (Vec5 d × Fin k) ⊕ (Vec5 d × Fin e) ⊕ (Vec5 d × Vec5 d)
+theorem counted_hybrid_incidence_ringCircuit_sub225_exact (k e : ℕ) :
+    (∀ (s : ℕ) (p_tap : Vec5 (s + 1) → Fin k → {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)})
+       (t_tap : Vec5 (s + 1) → Fin k → {t : ZMod 5 // t ≠ 0}) (col_res : Vec5 (s + 1) → Fin e → Vec5 (s + 1)),
+      ∃ C : RingCircuit (HybridCircuitIn (s + 1) k e) (Vec5 (s + 1) × Vec5 (s + 1)),
+        (∀ {R : Type} [CommRing R] (u v : Vec5 (s + 1) → R) (w_tap : Vec5 (s + 1) → Fin k → R)
+           (w_res : Vec5 (s + 1) → Fin e → R) (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R) (i j : Vec5 (s + 1)),
+          C.eval (Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2)
+            (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))) (i, j) =
+            (hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j) ∧
+        C.negs = 0 ∧ C.muls = hybridMuls (s + 1) k e ∧
+        C.totalOps ≤ hybridPrunedTotalOps (s + 1) k e ∧ C.totalOps ≤ hybridTotalOps (s + 1) k e ∧
+        (s = 5 → k + e ≤ 2 → (2 * C.muls) ^ 4 < (orderN 6) ^ 9)) ∧
+    ∃ s₀ : ℕ, ∀ s ≥ s₀,
+      ∀ (p_tap : Vec5 (s + 1) → Fin k → {p : Vec5 (s + 1) // p ∈ canonDirs (s + 1)})
+        (t_tap : Vec5 (s + 1) → Fin k → {t : ZMod 5 // t ≠ 0}) (col_res : Vec5 (s + 1) → Fin e → Vec5 (s + 1)),
+      ∃ C : RingCircuit (HybridCircuitIn (s + 1) k e) (Vec5 (s + 1) × Vec5 (s + 1)),
+        (∀ {R : Type} [CommRing R] (u v : Vec5 (s + 1) → R) (w_tap : Vec5 (s + 1) → Fin k → R)
+           (w_res : Vec5 (s + 1) → Fin e → R) (B : Matrix (Vec5 (s + 1)) (Vec5 (s + 1)) R) (i j : Vec5 (s + 1)),
+          C.eval (Sum.elim u (Sum.elim v (Sum.elim (fun ir => w_tap ir.1 ir.2)
+            (Sum.elim (fun iq => w_res iq.1 iq.2) (fun xj => B xj.1 xj.2))))) (i, j) =
+            (hybridIncidenceMatrix u v p_tap t_tap w_tap col_res w_res * B) i j) ∧
+        (2 * C.totalOps) ^ 4 < (orderN (s + 1)) ^ 9 := by sorry
+abbrev ContinuedUpdateIn (N r s : ℕ) :=
+  (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin r) ⊕ (Fin N × Fin r) ⊕ (Fin N × Fin s) ⊕ (Fin N × Fin s)
+abbrev ContinuedUpdateOut (N : ℕ) := (Fin N × Fin N) ⊕ (Fin N × Fin N) ⊕ (Fin N × Fin N)
+theorem counted_refreshed_continued_update_ringCircuit_sub225 :
+    (∀ N : ℕ,
+      ∃ C_base : RingCircuit ((Fin N × Fin N) ⊕ (Fin N × Fin N)) (Fin N × Fin N),
+        (∀ {R : Type} [CommRing R] (A₀ B₀ : Matrix (Fin N) (Fin N) R) (i j : Fin N),
+          C_base.eval (Sum.elim (fun ik => A₀ ik.1 ik.2) (fun kj => B₀ kj.1 kj.2)) (i, j) = (A₀ * B₀) i j) ∧
+        C_base.muls = N ^ 3) ∧
+    (∀ N r s : ℕ,
+      ∃ C_upd : RingCircuit (ContinuedUpdateIn N r s) (ContinuedUpdateOut N),
+        (∀ {R : Type} [CommRing R] (A₀ B₀ C₀ : Matrix (Fin N) (Fin N) R)
+           (U V : Matrix (Fin N) (Fin r) R) (S T : Matrix (Fin N) (Fin s) R),
+          C₀ = A₀ * B₀ →
+          let env := Sum.elim (fun ij => A₀ ij.1 ij.2) (Sum.elim (fun ij => B₀ ij.1 ij.2)
+            (Sum.elim (fun ij => C₀ ij.1 ij.2) (Sum.elim (fun ia => U ia.1 ia.2)
+              (Sum.elim (fun ka => V ka.1 ka.2) (Sum.elim (fun kb => S kb.1 kb.2) (fun jb => T jb.1 jb.2))))))
+          (∀ i j : Fin N, C_upd.eval env (.inl (i, j)) = (A₀ + U * V.transpose) i j) ∧
+          (∀ i j : Fin N, C_upd.eval env (.inr (.inl (i, j))) = (B₀ + S * T.transpose) i j) ∧
+          (∀ i j : Fin N, C_upd.eval env (.inr (.inr (i, j))) = ((A₀ + U * V.transpose) * (B₀ + S * T.transpose)) i j)) ∧
+        C_upd.negs = 0 ∧ C_upd.muls = 3 * (r + s) * N ^ 2) ∧
+    (∀ (N Q : ℕ) (r_step s_step : Fin Q → ℕ),
+      1 ≤ N → 9 ^ 4 * N ^ 3 ≤ Q ^ 4 → (8 * ∑ q : Fin Q, (r_step q + s_step q)) ^ 4 ≤ Q ^ 4 * N →
+      (2 * (N ^ 3 + ∑ q : Fin Q, 3 * (r_step q + s_step q) * N ^ 2)) ^ 4 < Q ^ 4 * N ^ 9) := by sorry
 end PaperProofs.Sub225Complexity
+
 namespace PaperProofs.SharedTernaryHorner
 open scoped BigOperators
+open PaperProofs.HyperplaneIncidence
 instance instNeZeroFive : NeZero (5 : ℕ) := ⟨Nat.succ_ne_zero 4⟩
-inductive Trit where
-  | neg1
-  | zero
-  | pos1
-deriving DecidableEq, Fintype, Repr
+inductive Trit where | neg1 | zero | pos1 deriving DecidableEq, Fintype, Repr
 namespace Trit
-def toInt : Trit → ℤ
-  | neg1 => -1
-  | zero => 0
-  | pos1 => 1
-def applyAdd {R : Type*} [AddCommGroup R] : Trit → R → R
-  | neg1, x => -x
-  | zero, _ => 0
-  | pos1, x => x
+def toInt : Trit → ℤ | neg1 => -1 | zero => 0 | pos1 => 1
+def applyAdd {R : Type*} [AddCommGroup R] : Trit → R → R | neg1, x => -x | zero, _ => 0 | pos1, x => x
 end Trit
 def nafStep (n : ℤ) : Trit × ℤ :=
-  if n % 2 = 0 then (.zero, n / 2)
-  else if n % 4 = 1 then (.pos1, (n - 1) / 2)
-  else (.neg1, (n + 1) / 2)
-def nafRecodeAux : ℕ → ℤ → List Trit
-  | 0, _ => []
-  | k + 1, n =>
-    let step := nafStep n
-    step.1 :: nafRecodeAux k step.2
-def nafRecode (fuel : ℕ) (n : ℤ) : List Trit :=
-  nafRecodeAux (fuel + 1) n
-def nafEval : List Trit → ℤ
-  | [] => 0
-  | t :: ts =>
-    let hi := nafEval ts
-    t.applyAdd 1 + (hi + hi)
+  if n % 2 = 0 then (.zero, n / 2) else if n % 4 = 1 then (.pos1, (n - 1) / 2) else (.neg1, (n + 1) / 2)
+def nafRecodeAux : ℕ → ℤ → List Trit | 0, _ => [] | k + 1, n => let step := nafStep n; step.1 :: nafRecodeAux k step.2
+def nafRecode (fuel : ℕ) (n : ℤ) : List Trit := nafRecodeAux (fuel + 1) n
+def nafEval : List Trit → ℤ | [] => 0 | t :: ts => let hi := nafEval ts; t.applyAdd 1 + (hi + hi)
 def IsNonAdjacent : List Trit → Prop
-  | [] => True
-  | [_] => True
-  | t₁ :: t₂ :: rest => (t₁ = .zero ∨ t₂ = .zero) ∧ IsNonAdjacent (t₂ :: rest)
-theorem nafRecode_unique (fuel : ℕ) (n : ℤ) (ts : List Trit)
-    (hlen : ts.length = fuel + 1) (hna : IsNonAdjacent ts) (heval : nafEval ts = n) :
-    ts = nafRecode fuel n := by sorry
-def t4Code (t0 t1 t2 t3 : Trit) : ℤ :=
-  t0.toInt + 3 * t1.toInt + 9 * t2.toInt + 27 * t3.toInt
+  | [] => True | [_] => True | t₁ :: t₂ :: rest => (t₁ = .zero ∨ t₂ = .zero) ∧ IsNonAdjacent (t₂ :: rest)
 def pair01 {R : Type*} [AddCommGroup R] (u0 u1 : R) : Fin 9 → R
-  | ⟨0, _⟩ => -(u0 + u1) | ⟨1, _⟩ => -u1 | ⟨2, _⟩ => u0 - u1
-  | ⟨3, _⟩ => -u0 | ⟨4, _⟩ => 0 | ⟨5, _⟩ => u0
-  | ⟨6, _⟩ => -(u0 - u1) | ⟨7, _⟩ => u1 | ⟨8, _⟩ => u0 + u1
-def buildT4Table {R : Type*} [AddCommGroup R] (v0 v1 v2 v3 : R) : Fin 41 → R :=
-  fun c =>
-    pair01 v0 v1 ⟨(c.val + 40) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
-    pair01 v2 v3 ⟨(c.val + 40) / 9, Nat.div_lt_of_lt_mul (Nat.add_lt_add_right c.isLt 40)⟩
-def lookupT4 {R : Type*} [AddCommGroup R] (tbl : Fin 41 → R) (code : ℤ) : R :=
-  if 0 ≤ code then
-    if h : code.toNat < 41 then tbl ⟨code.toNat, h⟩ else 0
-  else
-    if h : (-code).toNat < 41 then -tbl ⟨(-code).toNat, h⟩ else 0
-def blockCol {B : ℕ} (b : Fin B) (c : Fin 4) : Fin (4 * B) :=
-  ⟨4 * b.val + c.val,
-    Nat.lt_of_lt_of_le (Nat.mul_succ 4 b.val ▸ Nat.add_lt_add_left c.isLt (4 * b.val))
-      (Nat.mul_le_mul_left 4 b.isLt)⟩
-structure CompiledT4Plan (m B : ℕ) where
-  numPlanes : ℕ
-  codes : Fin m → ℕ → Fin B → ℤ
-def compileT4Plan {m B : ℕ} (fuel : ℕ) (W : Matrix (Fin m) (Fin (4 * B)) ℤ) : CompiledT4Plan m B where
-  numPlanes := fuel + 1
-  codes := fun i p b =>
-    t4Code
-      ((nafRecode fuel (W i (blockCol b 0))).getD p .zero)
-      ((nafRecode fuel (W i (blockCol b 1))).getD p .zero)
-      ((nafRecode fuel (W i (blockCol b 2))).getD p .zero)
-      ((nafRecode fuel (W i (blockCol b 3))).getD p .zero)
-def prepareSharedT4Tables {R : Type*} [AddCommGroup R] {B n : ℕ}
-    (X : Matrix (Fin (4 * B)) (Fin n) R) (j : Fin n) (b : Fin B) : Fin 41 → R :=
-  buildT4Table (X (blockCol b 0) j) (X (blockCol b 1) j) (X (blockCol b 2) j) (X (blockCol b 3) j)
+  | ⟨0, _⟩ => -(u0 + u1) | ⟨1, _⟩ => -u1 | ⟨2, _⟩ => u0 - u1 | ⟨3, _⟩ => -u0 | ⟨4, _⟩ => 0
+  | ⟨5, _⟩ => u0 | ⟨6, _⟩ => -(u0 - u1) | ⟨7, _⟩ => u1 | ⟨8, _⟩ => u0 + u1
 def hornerFoldTopDown {R : Type*} [AddCommGroup R] (planeSum : ℕ → R) : ℕ → R → R
-  | 0, acc => acc
-  | k + 1, acc => hornerFoldTopDown planeSum k ((acc + acc) + planeSum k)
-def hornerT4MatMul {R : Type*} [AddCommGroup R] {m B n : ℕ}
-    (plan : CompiledT4Plan m B) (X : Matrix (Fin (4 * B)) (Fin n) R) : Matrix (Fin m) (Fin n) R :=
-  let sharedTables := prepareSharedT4Tables X
-  Matrix.of fun i j =>
-    hornerFoldTopDown (fun p => ∑ b : Fin B, lookupT4 (sharedTables j b) (plan.codes i p b)) plan.numPlanes 0
-theorem hornerT4MatMul_exact {R : Type*} [CommRing R] {m B n : ℕ}
-    (fuel : ℕ) (W : Matrix (Fin m) (Fin (4 * B)) ℤ) (hW : ∀ i k, (W i k).natAbs < 2 ^ fuel)
-    (X : Matrix (Fin (4 * B)) (Fin n) R) (i : Fin m) (j : Fin n) :
-    hornerT4MatMul (compileT4Plan fuel W) X i j = (W.map (Int.cast : ℤ → R) * X) i j := by sorry
+  | 0, acc => acc | k + 1, acc => hornerFoldTopDown planeSum k ((acc + acc) + planeSum k)
 def t5Code (t0 t1 t2 t3 t4 : Trit) : ℤ :=
   t0.toInt + 3 * t1.toInt + 9 * t2.toInt + 27 * t3.toInt + 81 * t4.toInt
-def singleTritTable {R : Type*} [AddCommGroup R] (u : R) : Fin 3 → R
-  | ⟨0, _⟩ => -u | ⟨1, _⟩ => 0 | ⟨2, _⟩ => u
-def buildT5Table {R : Type*} [AddCommGroup R] (v0 v1 v2 v3 v4 : R) : Fin 243 → R :=
-  fun c =>
-    pair01 v0 v1 ⟨c.val % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
-    pair01 v2 v3 ⟨(c.val / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
-    singleTritTable v4 ⟨c.val / 81, Nat.div_lt_of_lt_mul c.isLt⟩
+def singleTritTable {R : Type*} [AddCommGroup R] (u : R) : Fin 3 → R | ⟨0, _⟩ => -u | ⟨1, _⟩ => 0 | ⟨2, _⟩ => u
+def buildT5Table {R : Type*} [AddCommGroup R] (v0 v1 v2 v3 v4 : R) : Fin 243 → R := fun c =>
+  pair01 v0 v1 ⟨c.val % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
+  pair01 v2 v3 ⟨(c.val / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ +
+  singleTritTable v4 ⟨c.val / 81, Nat.div_lt_of_lt_mul c.isLt⟩
 def lookupT5 {R : Type*} [AddCommGroup R] (tbl : Fin 243 → R) (code : ℤ) : R :=
   let shifted : ℤ := code + 121
-  if 0 ≤ shifted then
-    if h : shifted.toNat < 243 then tbl ⟨shifted.toNat, h⟩ else 0
-  else 0
+  if 0 ≤ shifted then if h : shifted.toNat < 243 then tbl ⟨shifted.toNat, h⟩ else 0 else 0
 def blockCol5 {B : ℕ} (b : Fin B) (c : Fin 5) : Fin (5 * B) :=
-  ⟨5 * b.val + c.val,
-    Nat.lt_of_lt_of_le (Nat.mul_succ 5 b.val ▸ Nat.add_lt_add_left c.isLt (5 * b.val))
-      (Nat.mul_le_mul_left 5 b.isLt)⟩
-structure CompiledT5Plan (m B : ℕ) where
-  numPlanes : ℕ
-  codes : Fin m → ℕ → Fin B → ℤ
+  ⟨5 * b.val + c.val, Nat.lt_of_lt_of_le (Nat.mul_succ 5 b.val ▸ Nat.add_lt_add_left c.isLt (5 * b.val)) (Nat.mul_le_mul_left 5 b.isLt)⟩
+structure CompiledT5Plan (m B : ℕ) where (numPlanes : ℕ) (codes : Fin m → ℕ → Fin B → ℤ)
 def compileT5Plan {m B : ℕ} (fuel : ℕ) (W : Matrix (Fin m) (Fin (5 * B)) ℤ) : CompiledT5Plan m B where
   numPlanes := fuel + 1
-  codes := fun i p b =>
-    t5Code
-      ((nafRecode fuel (W i (blockCol5 b 0))).getD p .zero)
-      ((nafRecode fuel (W i (blockCol5 b 1))).getD p .zero)
-      ((nafRecode fuel (W i (blockCol5 b 2))).getD p .zero)
-      ((nafRecode fuel (W i (blockCol5 b 3))).getD p .zero)
-      ((nafRecode fuel (W i (blockCol5 b 4))).getD p .zero)
+  codes := fun i p b => t5Code
+    ((nafRecode fuel (W i (blockCol5 b 0))).getD p .zero) ((nafRecode fuel (W i (blockCol5 b 1))).getD p .zero)
+    ((nafRecode fuel (W i (blockCol5 b 2))).getD p .zero) ((nafRecode fuel (W i (blockCol5 b 3))).getD p .zero)
+    ((nafRecode fuel (W i (blockCol5 b 4))).getD p .zero)
 def prepareSharedT5Tables {R : Type*} [AddCommGroup R] {B n : ℕ}
     (X : Matrix (Fin (5 * B)) (Fin n) R) (j : Fin n) (b : Fin B) : Fin 243 → R :=
-  buildT5Table (X (blockCol5 b 0) j) (X (blockCol5 b 1) j) (X (blockCol5 b 2) j)
-    (X (blockCol5 b 3) j) (X (blockCol5 b 4) j)
+  buildT5Table (X (blockCol5 b 0) j) (X (blockCol5 b 1) j) (X (blockCol5 b 2) j) (X (blockCol5 b 3) j) (X (blockCol5 b 4) j)
 def hornerT5MatMul {R : Type*} [AddCommGroup R] {m B n : ℕ}
     (plan : CompiledT5Plan m B) (X : Matrix (Fin (5 * B)) (Fin n) R) : Matrix (Fin m) (Fin n) R :=
   let sharedTables := prepareSharedT5Tables X
-  Matrix.of fun i j =>
-    hornerFoldTopDown (fun p => ∑ b : Fin B, lookupT5 (sharedTables j b) (plan.codes i p b)) plan.numPlanes 0
-theorem hornerT5MatMul_exact {R : Type*} [CommRing R] {m B n : ℕ}
-    (fuel : ℕ) (W : Matrix (Fin m) (Fin (5 * B)) ℤ) (hW : ∀ i k, (W i k).natAbs < 2 ^ fuel)
-    (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n) :
-    hornerT5MatMul (compileT5Plan fuel W) X i j = (W.map (Int.cast : ℤ → R) * X) i j := by sorry
+  Matrix.of fun i j => hornerFoldTopDown (fun p => ∑ b : Fin B, lookupT5 (sharedTables j b) (plan.codes i p b)) plan.numPlanes 0
+theorem nafRecode_existsUnique_and_hamming_le :
+    (∀ (fuel : ℕ) (n : ℤ), n.natAbs < 2 ^ fuel →
+      (∃! ts : List Trit, ts.length = fuel + 1 ∧ IsNonAdjacent ts ∧ nafEval ts = n) ∧
+      (nafRecode fuel n).countP (fun t => t != Trit.zero) ≤ (fuel + 2) / 2) ∧
+    Function.Injective (fun t : Trit × Trit × Trit × Trit × Trit => t5Code t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2) ∧
+    (∀ t0 t1 t2 t3 t4 : Trit, 0 ≤ t5Code t0 t1 t2 t3 t4 + 121 ∧ (t5Code t0 t1 t2 t3 t4 + 121).toNat < 243 ∧ 243 < 2 ^ 8) := by sorry
+theorem counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook
+    (m B n fuel : ℕ) (hB : 1 ≤ B) (W : Matrix (Fin m) (Fin (5 * B)) ℤ)
+    (hW : ∀ i k, (W i k).natAbs < 2 ^ fuel) :
+    ∃ C : AddCircuit (Fin (5 * B) × Fin n) (Fin m × Fin n),
+      (∀ {R : Type} [AddCommGroup R] (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n),
+        C.eval (fun kj => X kj.1 kj.2) (i, j) = hornerT5MatMul (compileT5Plan fuel W) X i j) ∧
+      (∀ {R : Type} [CommRing R] (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n),
+        C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : ℤ → R) * X) i j) ∧
+      C.adds = 116 * B * n + m * n * ((B - 1) * (fuel + 1) + 2 * fuel) ∧ C.negs = 121 * B * n ∧
+      (1 ≤ n → 30 ≤ m * (fuel + 1) → C.adds < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)) ∧
+      (1 ≤ n → 60 ≤ m * (fuel + 1) → C.adds + C.negs < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)) ∧
+      (m = 5 * B → n = 5 * B → fuel = 7 → 16 ≤ B → C.adds < 2 * (5 * B) ^ 3 - (5 * B) ^ 2) ∧
+      (m = 5 * B → n = 5 * B → fuel = 7 → 28 ≤ B → C.adds + C.negs < 2 * (5 * B) ^ 3 - (5 * B) ^ 2) := by sorry
 end PaperProofs.SharedTernaryHorner
 end

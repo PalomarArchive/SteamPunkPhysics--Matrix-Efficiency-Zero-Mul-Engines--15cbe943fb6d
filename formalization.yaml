@@ -1,30 +1,34 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "Exact Hyperplane-Incidence Matrix Kernels, Sub-N^(9/4) Crossings, and Zero-Multiplier Horner Engines"
+  name: "Counted Sub-N^(9/4) Hyperplane-Incidence Circuits, Blind F_5^d Operator Recovery, and Zero-Multiplier Shared-T5 Horner Circuits"
   description: >-
-    Lean 4 / Mathlib formalization (118 theorems across four modules, with twelve principal
-    statements audited in Challenge.lean) establishing the algebraic identities and operation-count
-    certificates for two exact concrete-representation matrix-computation engines alongside their
-    indeterminate-circuit boundary.
-    First, CartesianGridBoundary proves via Combinatorial Nullstellensatz over any integral domain R
-    that if finitely many rational polynomial branches cover a target polynomial Q across an infinite
-    Cartesian grid, at least one branch satisfies q_b != 0 and p_b = q_b * Q formally in MvPolynomial,
-    separating Model 1 uniform indeterminate circuits from Model 2 finite-word digital arithmetic.
-    Second, HyperplaneIncidence proves unique projective unit-times-canonical factorization of
-    nonzero vectors in (ZMod 5)^d, exact closed-form hyperplane-incidence inversion over every
-    commutative ring R, four-term hybrid affine-incidence matrix multiplication and transpose
-    identities, one-pass Boyer-Moore majority and outlier-immune blind recovery, and complete signed
-    origin-plus-contrast 4 x 4 block determinant factorization under arbitrary row/column permutations
-    and column gains. Third, Sub225Complexity proves closed-form addition counts
-    (((20 d - 25) 5^d + 41) / 4 per column) for the canonical projective-prefix radix-5 hyperplane
-    transform, finite-order and all-dimension asymptotic crossings strictly below N^(9/4) and
-    (1/2) N^(9/4), unimodular 2 x 2 and 3 x 3 unit-shear full-rank perturbations, setup-inclusive
-    Theta(N^(1/4))-average-rank continued dense updates below (1/2) Q N^(9/4), and degree-3
-    port-connector Woodbury linear solves. Fourth, SharedTernaryHorner proves canonical length-(F+1)
-    Non-Adjacent Form (NAF) uniqueness and proves that [AddCommGroup R]-typed (syntactically
-    multiplication-free) shared 4-column (T4) and 5-column (T5) signed-ternary Horner bit-plane
-    matrix, affine, and residual-stream evaluators equal exact ring matrix products over [CommRing R].
+    Lean 4 / Mathlib formalization (155 public theorems across four modules, with nine principal
+    circuit-complexity, blind-recovery, and sub-schoolbook zero-multiplier theorems audited in
+    Challenge.lean) establishing counted uniform algebraic circuit bounds and algebraic identities
+    for two exact concrete-representation matrix-computation engines alongside their indeterminate
+    Cartesian-grid boundary.
+    First, Sub225Complexity constructs explicit gate-counted multi-layer straight-line circuits
+    over [AddCommGroup R] (AddCircuit) and [CommRing R] (RingCircuit) executing the all-stage
+    canonical projective-prefix radix-5 hyperplane transform in ((20 d - 25) 5^d + 41) / 4 binary
+    additions per vector (0 multiplications, 0 negations), four-tap and (k, e) four-term hybrid
+    affine-incidence N x N (N = 5^d) matrix products crossing strictly below (1/2) N^(9/4)
+    multiplications at N = 15,625 and strictly below (1/2) N^(9/4) total gates asymptotically for
+    every fixed (k, e), and online generic-base two-sided rank-(r, s) continued updates in
+    3 (r + s) N^2 multiplications per step crossing setup-inclusive < (1/2) Q N^(9/4) up to average
+    rank (r + s) <= N^(1/4) / 8 over Q >= 9 N^(3/4) steps.
+    Second, HyperplaneIncidence proves non-vanishing pointwise reconstruction and canonical
+    hyperplane basis expansion over every [CommRing R] [Invertible (5 : R)] (excluding char(R) = 5
+    for d >= 2), outlier-immune blind tap recovery under F_5-linear independence (> 2r strict-mode
+    margin), rank-nullity 5-point projective kernel-line denoising for arbitrary m < d subspaces
+    over any [AddCommGroup R], and complete signed origin-plus-contrast 4 x 4 block determinant
+    factorization.
+    Third, SharedTernaryHorner proves unconditional canonical length-(F+1) Non-Adjacent Form (NAF)
+    existence, uniqueness, and <= (F+2)/2 Hamming sparsity with byte-width 243-state 5-trit coding,
+    and constructs counted [AddCommGroup R] circuits (0 multiplications, 116 binary +/- gates per
+    5-row input block) evaluating hornerT5MatMul = (W.map Int.cast) * X with strict gate-count
+    dominance over both unshared signed-digit Horner and schoolbook 2 N^3 - N^2 matrix
+    multiplication (N = 5 B >= 80 on 8-bit signed weights).
   authors: ["Shiva Meucci"]
   responsible_maintainers: ["Shiva Meucci"]
   license: "MIT"
@@ -41,7 +45,7 @@ sources:
     location: "https://zenodo.org/records/25364915"
     relationship: formalizes
     author_endorsement: participated
-    note: "Companion manuscript (software archive doi:10.5281/zenodo.25366145) whose Sections 2-7 algebraic identities and operation-count theorems are formalized here."
+    note: "Companion manuscript (software archive doi:10.5281/zenodo.25366145) whose Sections 2-3 algebraic theorems and counted AddCircuit / RingCircuit complexity bounds are formalized here."
   - title: "The Map Is Not the Territory: When Zero-sorry Lean Proofs Quietly Change the Theorem in Claude's VP != VNP and OpenAI's N^(9/4) Releases"
     authors: ["Shiva Meucci"]
     type: paper
@@ -49,14 +53,14 @@ sources:
     location: "https://zenodo.org/records/25391003"
     relationship: background
     author_endorsement: participated
-    note: "Companion specification-audit manuscript (hexagon:2612.03980) analyzing formal circuit gate models."
+    note: "Companion specification-audit manuscript (hexagon:2612.03980; 128 Lean 4 theorems) analyzing formal circuit gate models."
   - title: "The matrix multiplication exponent is nine fourths"
     authors: ["OpenAI"]
     type: paper
     location: "https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026"
     relationship: background
     author_endorsement: not-contacted
-    note: "Model 1 generic indeterminate nonscalar circuit lower-bound baseline (omega_F = 9/4) contrasted against Model 2 concrete-representation inspection and bit-plane sharing."
+    note: "Model 1 generic indeterminate nonscalar circuit lower-bound baseline (omega_F = 9/4) contrasted against Model 2 structured/amortized RingCircuit bounds and Model 3 finite-word AddCircuit bit-plane sharing."
   - title: "Gaussian elimination is not optimal"
     authors: ["Volker Strassen"]
     type: paper
@@ -66,13 +70,13 @@ sources:
 
 status:
   scope: >-
-    Proves all 118 public theorems across CartesianGridBoundary, HyperplaneIncidence,
-    Sub225Complexity, and SharedTernaryHorner (including the 12 principal Challenge statements)
-    with zero sorry and standard Lean core axioms only. As stated in Section 1 of the companion
-    manuscript, empirical wall-clock timings, C11/Rust/CUDA PTX kernels, LLM weight-compression
-    evaluations, and SystemVerilog RTL synthesis measurements reside in the companion software suite
-    and are outside the scope of the Lean 4 algebraic and operation-count proofs; no violation of
-    uniform generic indeterminate circuit lower bounds (Model 1) is claimed.
+    Proves all 155 public theorems across CartesianGridBoundary, HyperplaneIncidence,
+    Sub225Complexity, and SharedTernaryHorner (including the 9 principal Challenge statements
+    across 3 groups) with zero sorry and standard Lean core axioms only. Empirical wall-clock
+    timings, C11/Rust/CUDA PTX kernels, LLM weight-compression evaluations, and SystemVerilog RTL
+    synthesis measurements reside in the companion software suite and are outside the scope of the
+    Lean 4 algebraic and counted-circuit proofs; no violation of uniform generic indeterminate
+    circuit lower bounds (Model 1) is claimed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -82,12 +86,12 @@ automation:
     - method: agent
       models: ["Google Gemini 4 Carbon", "OpenAI GPT 6.2 Astra"]
       framework: "Antigravity"
-      tool_setup: "Human-directed Lean 4 / Mathlib formalization engineering, algebraic proof construction, and statement-to-manuscript alignment auditing."
+      tool_setup: "Human-directed Lean 4 / Mathlib formalization engineering, counted algebraic circuit construction, and statement-to-manuscript alignment auditing."
   notes: >-
     Conceived, architected, and directed by Shiva Meucci, with AI assistance for Lean 4 proof
     elaboration against Mathlib, kernel implementation, and manuscript drafting. All formal
-    theorems were checked against the Lean 4 kernel.
+    theorems were checked against the Lean 4 kernel and con-ron comparator.
 
 review:
   status: self-assessed
-  notes: "Kernel-checked via lake build and lake comparator against Mathlib v4.37.1, plus multi-pass AI statement-to-prose alignment audits. No external journal peer review is claimed."
+  notes: "Kernel-checked via lake build and con-ron --verified against Mathlib v4.37.1 (0 AST diffs across all 9 principal Challenge theorems), plus multi-pass statement-to-prose alignment audits. No external journal peer review is claimed."

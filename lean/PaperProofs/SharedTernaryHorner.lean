@@ -11,7 +11,7 @@ without any multiplication operator — syntactically certifying zero runtime mu
 and proved exact against `(W.map Int.cast * X)` over every `[CommRing R]`.
 -/
 public import Mathlib.Data.Matrix.Basic
-public import Mathlib.Data.Fintype.BigOperators
+public import PaperProofs.HyperplaneIncidence
 public import Mathlib.Tactic
 
 @[expose] public section
@@ -1047,6 +1047,741 @@ theorem hornerT5Subpanel_exact {R : Type*} [CommRing R] {m S B n : ℕ}
         (fun sk => (W i (subpanelCol5 sk.1 sk.2) : R) * X (subpanelCol5 sk.1 sk.2) j)
         (fun idx => (W i idx : R) * X idx j)
         (fun _ => rfl)
+
+/-! ## Part 8: Canonical NAF Sparsity & Counted Zero-Multiplier Shared-`T5` Horner Sub-Schoolbook Circuits -/
+
+open PaperProofs.HyperplaneIncidence
+
+private theorem isNonAdjacent_of_cons_zero :
+    ∀ rest : List Trit, IsNonAdjacent (.zero :: rest) → IsNonAdjacent rest
+  | [], _ => trivial
+  | [_], _ => trivial
+  | _ :: _ :: _, h => h.2
+
+private theorem countP_nonadjacent_le_aux :
+    ∀ n : ℕ, ∀ ts : List Trit, ts.length = n → IsNonAdjacent ts →
+      ts.countP (fun t => t != Trit.zero) ≤ (n + 1) / 2 := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro ts hlen hna
+    match ts with
+    | [] =>
+      subst hlen
+      decide
+    | [t] =>
+      subst hlen
+      cases t <;> decide
+    | t₁ :: t₂ :: rest =>
+      have hn : rest.length + 2 = n := by simpa using hlen
+      subst hn
+      rcases hna with ⟨h0 | h0, htail⟩
+      · subst h0
+        have h1 := ih (rest.length + 1) (by omega) (t₂ :: rest) (by simp) htail
+        rw [List.countP_cons]
+        have hz : (Trit.zero != Trit.zero) = false := rfl
+        rw [hz]
+        simpa using le_trans h1 (Nat.div_le_div_right (by omega))
+      · subst h0
+        have hrest_na : IsNonAdjacent rest := isNonAdjacent_of_cons_zero rest htail
+        have h1 := ih rest.length (by omega) rest rfl hrest_na
+        simp only [List.countP_cons]
+        have hz : (Trit.zero != Trit.zero) = false := rfl
+        rw [hz]
+        cases hne : (t₁ != Trit.zero) <;> simp <;> omega
+
+/-- **Unconditional Canonical Non-Adjacent Form Existence-Uniqueness, Sparsity, and Byte-Width
+5-Column Ternary Code Packing (`nafRecode_existsUnique_and_hamming_le`):**
+1. For every `fuel : ℕ` and signed integer `n : ℤ` with `n.natAbs < 2 ^ fuel`, there exists a
+   **unique** length-`(fuel + 1)` non-adjacent signed-ternary expansion `ts : List Trit` whose
+   addition-only evaluation `nafEval ts` equals `n` (`ts = nafRecode fuel n`), and its nonzero
+   trit count satisfies `(nafRecode fuel n).countP (· != .zero) ≤ (fuel + 2) / 2`.
+2. Five-column signed radix-3 coding `t5Code` injects `Trit^5` (`243 < 2^8`) into `[-121, 121]`,
+   packing five bit-plane columns per single-byte shifted index `(t5Code ... + 121).toNat < 243`. -/
+theorem nafRecode_existsUnique_and_hamming_le :
+    (∀ (fuel : ℕ) (n : ℤ), n.natAbs < 2 ^ fuel →
+      (∃! ts : List Trit, ts.length = fuel + 1 ∧ IsNonAdjacent ts ∧ nafEval ts = n) ∧
+      (nafRecode fuel n).countP (fun t => t != Trit.zero) ≤ (fuel + 2) / 2) ∧
+    Function.Injective
+      (fun t : Trit × Trit × Trit × Trit × Trit =>
+        t5Code t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2) ∧
+    (∀ t0 t1 t2 t3 t4 : Trit,
+      0 ≤ t5Code t0 t1 t2 t3 t4 + 121 ∧
+      (t5Code t0 t1 t2 t3 t4 + 121).toNat < 243 ∧
+      243 < 2 ^ 8) := by
+  refine ⟨?_, t5Code_injective, ?_⟩
+  · intro fuel n hbound
+    refine ⟨⟨nafRecode fuel n,
+      ⟨length_nafRecode fuel n, naf_nonadjacent fuel n, nafEval_recode_exact fuel n hbound⟩,
+      fun ts hts => nafRecode_unique fuel n ts hts.1 hts.2.1 hts.2.2⟩, ?_⟩
+    have hc := countP_nonadjacent_le_aux (fuel + 1) (nafRecode fuel n)
+      (length_nafRecode fuel n) (naf_nonadjacent fuel n)
+    simpa [Nat.add_assoc] using hc
+  · intro t0 t1 t2 t3 t4
+    obtain ⟨h0, hlt, _, _, _⟩ := t5Code_shifted_digits t0 t1 t2 t3 t4
+    exact ⟨h0, hlt, by decide⟩
+
+private def t5Step1 : (Fin 5 ⊕ Fin 5) → AddOp (Fin 5) :=
+  Sum.elim
+    (fun c => .copy c)
+    (fun d =>
+      if d.val = 0 then .zero
+      else if d.val = 1 then .copy 0
+      else if d.val = 2 then .sub 1 0
+      else if d.val = 3 then .copy 1
+      else .add 1 0)
+
+private def t5Step2 : (Fin 5 ⊕ Fin 14) → AddOp (Fin 5 ⊕ Fin 5) :=
+  Sum.elim
+    (fun c => .copy (.inl c))
+    (fun d =>
+      if hd : d.val < 5 then .copy (.inr ⟨d.val, hd⟩)
+      else if _ : d.val < 9 then .sub (.inl 2) (.inr ⟨9 - d.val, by omega⟩)
+      else if d.val = 9 then .copy (.inl 2)
+      else .add (.inl 2) (.inr ⟨d.val - 9, by omega⟩))
+
+private def t5Step3 : (Fin 5 ⊕ Fin 41) → AddOp (Fin 5 ⊕ Fin 14) :=
+  Sum.elim
+    (fun c => .copy (.inl c))
+    (fun d =>
+      if hd : d.val < 14 then .copy (.inr ⟨d.val, hd⟩)
+      else if _ : d.val < 27 then .sub (.inl 3) (.inr ⟨27 - d.val, by omega⟩)
+      else if d.val = 27 then .copy (.inl 3)
+      else .add (.inl 3) (.inr ⟨d.val - 27, by omega⟩))
+
+private def t5Step4 : Fin 122 → AddOp (Fin 5 ⊕ Fin 41) :=
+  fun d =>
+    if hd : d.val < 41 then .copy (.inr ⟨d.val, hd⟩)
+    else if _ : d.val < 81 then .sub (.inl 4) (.inr ⟨81 - d.val, by omega⟩)
+    else if d.val = 81 then .copy (.inl 4)
+    else .add (.inl 4) (.inr ⟨d.val - 81, by omega⟩)
+
+private def t5Step5 : Fin 243 → AddOp (Fin 122) :=
+  fun idx =>
+    if _ : idx.val < 121 then .neg ⟨121 - idx.val, by omega⟩
+    else .copy ⟨idx.val - 121, by omega⟩
+
+/-- 116-addition, 121-negation single-block `AddCircuit (Fin 5) (Fin 243)` constructing all 243
+entries of `buildT5Table (v 0) (v 1) (v 2) (v 3) (v 4)` via hierarchical power-of-3 prefix tables
+(`0..4`, `0..13`, `0..40`, `0..121`, and signed mirror `-121..121`). -/
+private def t5SingleBlockCircuit : AddCircuit (Fin 5) (Fin 243) :=
+  .step inferInstance t5Step1
+    (.step inferInstance t5Step2
+      (.step inferInstance t5Step3
+        (.step inferInstance t5Step4
+          (.step inferInstance t5Step5 (.id (Fin 243))))))
+
+private theorem t5SingleBlockCircuit_counts :
+    t5SingleBlockCircuit.adds = 116 ∧ t5SingleBlockCircuit.negs = 121 := by
+  have ha1 : ((Finset.univ : Finset (Fin 5 ⊕ Fin 5)).filter (fun w => (t5Step1 w).isAdd = true)).card = 2 := by
+    decide
+  have ha2 : ((Finset.univ : Finset (Fin 5 ⊕ Fin 14)).filter (fun w => (t5Step2 w).isAdd = true)).card = 8 := by
+    decide
+  have ha3 : ((Finset.univ : Finset (Fin 5 ⊕ Fin 41)).filter (fun w => (t5Step3 w).isAdd = true)).card = 26 := by
+    have hmap :
+        ((Finset.univ : Finset (Fin 5 ⊕ Fin 41)).filter (fun w => (t5Step3 w).isAdd = true)) =
+        ((Finset.univ : Finset (Fin 41)).filter (fun d => 14 ≤ d.val ∧ d.val ≠ 27)).map
+          ⟨Sum.inr, Sum.inr_injective⟩ := by
+      ext w
+      rw [Finset.mem_filter, Finset.mem_map]
+      rcases w with c | d
+      · simp [t5Step3, AddOp.isAdd]
+      · simp only [Finset.mem_univ, true_and, Finset.mem_filter,
+          Function.Embedding.coeFn_mk, Sum.inr.injEq, exists_eq_right]
+        dsimp only [t5Step3, Sum.elim_inr]
+        by_cases h14 : d.val < 14
+        · rw [dif_pos h14]; simp [AddOp.isAdd]; omega
+        · rw [dif_neg h14]
+          by_cases h27 : d.val < 27
+          · rw [dif_pos h27]; simp [AddOp.isAdd]; omega
+          · rw [dif_neg h27]
+            by_cases heq : d.val = 27 <;> simp [heq, AddOp.isAdd] <;> omega
+    rw [hmap, Finset.card_map]
+    decide
+  have ha4 : ((Finset.univ : Finset (Fin 122)).filter (fun d => (t5Step4 d).isAdd = true)).card = 80 := by
+    have hpred :
+        ((Finset.univ : Finset (Fin 122)).filter (fun d => (t5Step4 d).isAdd = true)) =
+        ((Finset.univ : Finset (Fin 122)).filter (fun d => 41 ≤ d.val ∧ d.val ≠ 81)) := by
+      ext d
+      rw [Finset.mem_filter, Finset.mem_filter]
+      simp only [Finset.mem_univ, true_and]
+      dsimp only [t5Step4]
+      by_cases h41 : d.val < 41
+      · rw [dif_pos h41]; simp [AddOp.isAdd]; omega
+      · rw [dif_neg h41]
+        by_cases h81 : d.val < 81
+        · rw [dif_pos h81]; simp [AddOp.isAdd]; omega
+        · rw [dif_neg h81]
+          by_cases heq : d.val = 81 <;> simp [heq, AddOp.isAdd] <;> omega
+    rw [hpred]
+    decide
+  have ha5 : ((Finset.univ : Finset (Fin 243)).filter (fun idx => (t5Step5 idx).isAdd = true)) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    intro idx _
+    dsimp [t5Step5]
+    split_ifs <;> exact Bool.false_ne_true
+  have hn1 : ((Finset.univ : Finset (Fin 5 ⊕ Fin 5)).filter (fun w => (t5Step1 w).isNeg = true)) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    rintro (c | d) _
+    · exact Bool.false_ne_true
+    · dsimp [t5Step1]; split_ifs <;> exact Bool.false_ne_true
+  have hn2 : ((Finset.univ : Finset (Fin 5 ⊕ Fin 14)).filter (fun w => (t5Step2 w).isNeg = true)) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    rintro (c | d) _
+    · exact Bool.false_ne_true
+    · dsimp [t5Step2]; split_ifs <;> exact Bool.false_ne_true
+  have hn3 : ((Finset.univ : Finset (Fin 5 ⊕ Fin 41)).filter (fun w => (t5Step3 w).isNeg = true)) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    rintro (c | d) _
+    · exact Bool.false_ne_true
+    · dsimp [t5Step3]; split_ifs <;> exact Bool.false_ne_true
+  have hn4 : ((Finset.univ : Finset (Fin 122)).filter (fun d => (t5Step4 d).isNeg = true)) = ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    intro d _
+    dsimp [t5Step4]; split_ifs <;> exact Bool.false_ne_true
+  have hn5 : ((Finset.univ : Finset (Fin 243)).filter (fun idx => (t5Step5 idx).isNeg = true)).card = 121 := by
+    have hmap :
+        ((Finset.univ : Finset (Fin 243)).filter (fun idx => (t5Step5 idx).isNeg = true)) =
+        (Finset.univ : Finset (Fin 121)).map ⟨Fin.castLE (by decide), Fin.castLE_injective _⟩ := by
+      ext idx
+      rw [Finset.mem_filter, Finset.mem_map]
+      simp only [Finset.mem_univ, true_and, Function.Embedding.coeFn_mk]
+      dsimp only [t5Step5]
+      by_cases hlt : idx.val < 121
+      · rw [dif_pos hlt]
+        simp only [AddOp.isNeg, true_iff]
+        exact ⟨⟨idx.val, hlt⟩, Fin.ext rfl⟩
+      · rw [dif_neg hlt]
+        simp only [AddOp.isNeg, Bool.false_eq_true, false_iff]
+        rintro ⟨a, ha⟩
+        have : a.val = idx.val := congrArg Fin.val ha
+        omega
+    rw [hmap, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+  refine ⟨?_, ?_⟩
+  · simp only [t5SingleBlockCircuit, AddCircuit.adds, ha1, ha2, ha3, ha4, ha5, Finset.card_empty]
+  · simp only [t5SingleBlockCircuit, AddCircuit.negs, hn1, hn2, hn3, hn4, hn5, Finset.card_empty]
+
+private theorem pair01_rev_neg {R : Type*} [AddCommGroup R] (a b : R) (k : Fin 9) :
+    pair01 a b ⟨8 - k.val, by omega⟩ = -pair01 a b k := by
+  fin_cases k <;> simp [pair01] <;> abel
+
+private theorem singleTritTable_rev_neg {R : Type*} [AddCommGroup R] (a : R) (k : Fin 3) :
+    singleTritTable a ⟨2 - k.val, by omega⟩ = -singleTritTable a k := by
+  fin_cases k <;> simp [singleTritTable]
+
+private theorem t5SingleBlockCircuit_eval_exact {R : Type*} [AddCommGroup R]
+    (v : Fin 5 → R) (idx : Fin 243) :
+    t5SingleBlockCircuit.eval v idx =
+      buildT5Table (v 0) (v 1) (v 2) (v 3) (v 4) idx := by
+  let e1 : Fin 5 ⊕ Fin 5 → R := fun w => (t5Step1 w).eval v
+  let e2 : Fin 5 ⊕ Fin 14 → R := fun w => (t5Step2 w).eval e1
+  let e3 : Fin 5 ⊕ Fin 41 → R := fun w => (t5Step3 w).eval e2
+  let e4 : Fin 122 → R := fun w => (t5Step4 w).eval e3
+  have he1_in : ∀ c : Fin 5, e1 (.inl c) = v c := fun _ => rfl
+  have he1_val : ∀ d : Fin 5, e1 (.inr d) = pair01 (v 0) (v 1) ⟨d.val + 4, by omega⟩ := by
+    intro d
+    fin_cases d <;> simp [e1, t5Step1, AddOp.eval, pair01, add_comm]
+  have he2_in : ∀ c : Fin 5, e2 (.inl c) = v c := fun _ => rfl
+  have he2_val : ∀ d : Fin 14,
+      e2 (.inr d) =
+        pair01 (v 0) (v 1) ⟨(d.val + 13) % 9, Nat.mod_lt _ (by decide)⟩ +
+        singleTritTable (v 2) ⟨((d.val + 13) / 9) % 3, Nat.mod_lt _ (by decide)⟩ := by
+    intro d
+    dsimp only [e2, t5Step2, Sum.elim_inr]
+    by_cases h5 : d.val < 5
+    · rw [dif_pos h5]
+      simp only [AddOp.eval, he1_val]
+      have hm : (d.val + 13) % 9 = d.val + 4 := by omega
+      have hq : ((d.val + 13) / 9) % 3 = 1 := by omega
+      have hp : (⟨(d.val + 13) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) = ⟨d.val + 4, by omega⟩ :=
+        Fin.ext hm
+      have hs : (⟨((d.val + 13) / 9) % 3, Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨1, by decide⟩ :=
+        Fin.ext hq
+      rw [hp, hs]; simp [singleTritTable]
+    · rw [dif_neg h5]
+      by_cases h9 : d.val < 9
+      · rw [dif_pos h9]
+        simp only [AddOp.eval, he1_in, he1_val]
+        have hm : 8 - ((d.val + 13) % 9) = (9 - d.val) + 4 := by omega
+        have hq : ((d.val + 13) / 9) % 3 = 2 := by omega
+        have hp := pair01_rev_neg (v 0) (v 1) ⟨(d.val + 13) % 9, Nat.mod_lt _ (by decide)⟩
+        have hfin : (⟨8 - ((d.val + 13) % 9), by omega⟩ : Fin 9) = ⟨(9 - d.val) + 4, by omega⟩ :=
+          Fin.ext hm
+        rw [hfin] at hp
+        have hs : (⟨((d.val + 13) / 9) % 3, Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨2, by decide⟩ :=
+          Fin.ext hq
+        rw [hp, hs]; simp [singleTritTable]; abel
+      · rw [dif_neg h9]
+        by_cases heq : d.val = 9
+        · rw [if_pos heq]
+          simp only [AddOp.eval, he1_in, heq]
+          simp [pair01, singleTritTable]
+        · rw [if_neg heq]
+          simp only [AddOp.eval, he1_in, he1_val]
+          have hm : (d.val + 13) % 9 = (d.val - 9) + 4 := by omega
+          have hq : ((d.val + 13) / 9) % 3 = 2 := by omega
+          have hp : (⟨(d.val + 13) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) = ⟨(d.val - 9) + 4, by omega⟩ :=
+            Fin.ext hm
+          have hs : (⟨((d.val + 13) / 9) % 3, Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨2, by decide⟩ :=
+            Fin.ext hq
+          rw [hp, hs]; simp [singleTritTable]; abel
+  have he3_in : ∀ c : Fin 5, e3 (.inl c) = v c := fun _ => rfl
+  have hpair_decomp : ∀ (a b : R) (k : Fin 9),
+      singleTritTable a ⟨k.val % 3, Nat.mod_lt _ (by decide)⟩ +
+        singleTritTable b ⟨k.val / 3, by omega⟩ = pair01 a b k := by
+    intro a b k
+    fin_cases k <;> simp [singleTritTable, pair01] <;> abel
+  have he3_val : ∀ d : Fin 41,
+      e3 (.inr d) =
+        pair01 (v 0) (v 1) ⟨(d.val + 40) % 9, Nat.mod_lt _ (by decide)⟩ +
+        pair01 (v 2) (v 3) ⟨((d.val + 40) / 9) % 9, Nat.mod_lt _ (by decide)⟩ := by
+    intro d
+    dsimp only [e3, t5Step3, Sum.elim_inr]
+    by_cases h14 : d.val < 14
+    · rw [dif_pos h14]
+      simp only [AddOp.eval, he2_val]
+      have hm : (d.val + 13) % 9 = (d.val + 40) % 9 := by omega
+      have hq1 : ((d.val + 13) / 9) % 3 = (((d.val + 40) / 9) % 9) % 3 := by omega
+      have hq2 : (((d.val + 40) / 9) % 9) / 3 = 1 := by omega
+      rw [← hpair_decomp (v 2) (v 3) ⟨((d.val + 40) / 9) % 9, Nat.mod_lt _ (by decide)⟩]
+      have hp : (⟨(d.val + 13) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+          ⟨(d.val + 40) % 9, Nat.mod_lt _ (by decide)⟩ := Fin.ext hm
+      have hs1 : (⟨((d.val + 13) / 9) % 3, Nat.mod_lt _ (by decide)⟩ : Fin 3) =
+          ⟨(((d.val + 40) / 9) % 9) % 3, Nat.mod_lt _ (by decide)⟩ := Fin.ext hq1
+      have hs2 : (⟨(((d.val + 40) / 9) % 9) / 3, by omega⟩ : Fin 3) = ⟨1, by decide⟩ := Fin.ext hq2
+      rw [hp, hs1, hs2]; simp [singleTritTable]
+    · rw [dif_neg h14]
+      by_cases h27 : d.val < 27
+      · rw [dif_pos h27]
+        simp only [AddOp.eval, he2_in, he2_val]
+        have hm : ((27 - d.val) + 13) % 9 = 8 - ((d.val + 40) % 9) := by omega
+        have hq1 : (((27 - d.val) + 13) / 9) % 3 = 2 - ((((d.val + 40) / 9) % 9) % 3) := by omega
+        have hq2 : (((d.val + 40) / 9) % 9) / 3 = 2 := by omega
+        rw [← hpair_decomp (v 2) (v 3) ⟨((d.val + 40) / 9) % 9, Nat.mod_lt _ (by decide)⟩]
+        have hp := pair01_rev_neg (v 0) (v 1) ⟨(d.val + 40) % 9, Nat.mod_lt _ (by decide)⟩
+        have hfin : (⟨((27 - d.val) + 13) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+            ⟨8 - ((d.val + 40) % 9), by omega⟩ := Fin.ext hm
+        have hs := singleTritTable_rev_neg (v 2) ⟨(((d.val + 40) / 9) % 9) % 3, Nat.mod_lt _ (by decide)⟩
+        have hs1 : (⟨(((27 - d.val) + 13) / 9) % 3, Nat.mod_lt _ (by decide)⟩ : Fin 3) =
+            ⟨2 - ((((d.val + 40) / 9) % 9) % 3), by omega⟩ := Fin.ext hq1
+        have hs2 : (⟨(((d.val + 40) / 9) % 9) / 3, by omega⟩ : Fin 3) = ⟨2, by decide⟩ := Fin.ext hq2
+        rw [hfin, hp, hs1, hs, hs2]; simp [singleTritTable]; abel
+      · rw [dif_neg h27]
+        by_cases heq : d.val = 27
+        · rw [if_pos heq]
+          simp only [AddOp.eval, he2_in, heq]
+          simp [pair01]
+        · rw [if_neg heq]
+          simp only [AddOp.eval, he2_in, he2_val]
+          have hm : ((d.val - 27) + 13) % 9 = (d.val + 40) % 9 := by omega
+          have hq1 : (((d.val - 27) + 13) / 9) % 3 = (((d.val + 40) / 9) % 9) % 3 := by omega
+          have hq2 : (((d.val + 40) / 9) % 9) / 3 = 2 := by omega
+          rw [← hpair_decomp (v 2) (v 3) ⟨((d.val + 40) / 9) % 9, Nat.mod_lt _ (by decide)⟩]
+          have hp : (⟨((d.val - 27) + 13) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+              ⟨(d.val + 40) % 9, Nat.mod_lt _ (by decide)⟩ := Fin.ext hm
+          have hs1 : (⟨(((d.val - 27) + 13) / 9) % 3, Nat.mod_lt _ (by decide)⟩ : Fin 3) =
+              ⟨(((d.val + 40) / 9) % 9) % 3, Nat.mod_lt _ (by decide)⟩ := Fin.ext hq1
+          have hs2 : (⟨(((d.val + 40) / 9) % 9) / 3, by omega⟩ : Fin 3) = ⟨2, by decide⟩ := Fin.ext hq2
+          rw [hp, hs1, hs2]; simp [singleTritTable]; abel
+  have he4_val : ∀ d : Fin 122,
+      e4 d = buildT5Table (v 0) (v 1) (v 2) (v 3) (v 4) ⟨d.val + 121, by omega⟩ := by
+    intro d
+    dsimp only [e4, t5Step4, buildT5Table]
+    by_cases h41 : d.val < 41
+    · rw [dif_pos h41]
+      simp only [AddOp.eval, he3_val]
+      have hm1 : (d.val + 40) % 9 = (d.val + 121) % 9 := by omega
+      have hm2 : ((d.val + 40) / 9) % 9 = ((d.val + 121) / 9) % 9 := by omega
+      have hm3 : (d.val + 121) / 81 = 1 := by omega
+      have hp1 : (⟨(d.val + 40) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+          ⟨(d.val + 121) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ := Fin.ext hm1
+      have hp2 : (⟨((d.val + 40) / 9) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+          ⟨((d.val + 121) / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ := Fin.ext hm2
+      have hs3 : (⟨(d.val + 121) / 81, by omega⟩ : Fin 3) = ⟨1, by decide⟩ := Fin.ext hm3
+      rw [hp1, hp2, hs3]; simp [singleTritTable]
+    · rw [dif_neg h41]
+      by_cases h81 : d.val < 81
+      · rw [dif_pos h81]
+        simp only [AddOp.eval, he3_in, he3_val]
+        have hm1 : ((81 - d.val) + 40) % 9 = 8 - ((d.val + 121) % 9) := by omega
+        have hm2 : (((81 - d.val) + 40) / 9) % 9 = 8 - (((d.val + 121) / 9) % 9) := by omega
+        have hm3 : (d.val + 121) / 81 = 2 := by omega
+        have hr1 := pair01_rev_neg (v 0) (v 1) ⟨(d.val + 121) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩
+        have hr2 := pair01_rev_neg (v 2) (v 3) ⟨((d.val + 121) / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩
+        have hp1 : (⟨((81 - d.val) + 40) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+            ⟨8 - ((d.val + 121) % 9), by omega⟩ := Fin.ext hm1
+        have hp2 : (⟨(((81 - d.val) + 40) / 9) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+            ⟨8 - (((d.val + 121) / 9) % 9), by omega⟩ := Fin.ext hm2
+        have hs3 : (⟨(d.val + 121) / 81, by omega⟩ : Fin 3) = ⟨2, by decide⟩ := Fin.ext hm3
+        rw [hp1, hp2, hr1, hr2, hs3]; simp [singleTritTable]; abel
+      · rw [dif_neg h81]
+        by_cases heq : d.val = 81
+        · rw [if_pos heq]
+          simp only [AddOp.eval, he3_in, heq]
+          simp [pair01, singleTritTable]
+        · rw [if_neg heq]
+          simp only [AddOp.eval, he3_in, he3_val]
+          have hm1 : ((d.val - 81) + 40) % 9 = (d.val + 121) % 9 := by omega
+          have hm2 : (((d.val - 81) + 40) / 9) % 9 = ((d.val + 121) / 9) % 9 := by omega
+          have hm3 : (d.val + 121) / 81 = 2 := by omega
+          have hp1 : (⟨((d.val - 81) + 40) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+              ⟨(d.val + 121) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ := Fin.ext hm1
+          have hp2 : (⟨(((d.val - 81) + 40) / 9) % 9, Nat.mod_lt _ (by decide)⟩ : Fin 9) =
+              ⟨((d.val + 121) / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ := Fin.ext hm2
+          have hs3 : (⟨(d.val + 121) / 81, by omega⟩ : Fin 3) = ⟨2, by decide⟩ := Fin.ext hm3
+          rw [hp1, hp2, hs3]; simp [singleTritTable]; abel
+  change (t5Step5 idx).eval e4 = _
+  dsimp only [t5Step5]
+  by_cases hlt : idx.val < 121
+  · rw [dif_pos hlt]
+    simp only [AddOp.eval, he4_val, buildT5Table]
+    have hm1 : ((121 - idx.val) + 121) % 9 = 8 - (idx.val % 9) := by omega
+    have hm2 : (((121 - idx.val) + 121) / 9) % 9 = 8 - ((idx.val / 9) % 9) := by omega
+    have hm3 : ((121 - idx.val) + 121) / 81 = 2 - (idx.val / 81) := by omega
+    have hr1 := pair01_rev_neg (v 0) (v 1) ⟨idx.val % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩
+    have hr2 := pair01_rev_neg (v 2) (v 3) ⟨(idx.val / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩
+    have hr3 := singleTritTable_rev_neg (v 4) ⟨idx.val / 81, Nat.div_lt_of_lt_mul idx.isLt⟩
+    have hp1 : (⟨((121 - idx.val) + 121) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ : Fin 9) =
+        ⟨8 - (idx.val % 9), by omega⟩ := Fin.ext hm1
+    have hp2 : (⟨(((121 - idx.val) + 121) / 9) % 9, Nat.mod_lt _ (Nat.zero_lt_succ 8)⟩ : Fin 9) =
+        ⟨8 - ((idx.val / 9) % 9), by omega⟩ := Fin.ext hm2
+    have hs3 : (⟨((121 - idx.val) + 121) / 81, by omega⟩ : Fin 3) =
+        ⟨2 - (idx.val / 81), by omega⟩ := Fin.ext hm3
+    rw [hp1, hp2, hs3, hr1, hr2, hr3]; abel
+  · rw [dif_neg hlt]
+    simp only [AddOp.eval, he4_val]
+    congr 1
+    apply Fin.ext
+    dsimp only
+    omega
+
+private def hornerStepCircuit (I : Type) [Fintype I] :
+    (k : ℕ) → AddCircuit (I × (Unit ⊕ Fin k)) I
+  | 0 => AddCircuit.copyLayer (fun i => (i, .inl ()))
+  | k + 1 =>
+    let dblLayer : (I × (Unit ⊕ Fin (k + 1))) → AddOp (I × (Unit ⊕ Fin (k + 1))) :=
+      fun iw =>
+        match iw.2 with
+        | .inl () => .add (iw.1, .inl ()) (iw.1, .inl ())
+        | .inr p => .copy (iw.1, .inr p)
+    let addPlaneLayer : (I × (Unit ⊕ Fin k)) → AddOp (I × (Unit ⊕ Fin (k + 1))) :=
+      fun iw =>
+        match iw.2 with
+        | .inl () => .add (iw.1, .inl ()) (iw.1, .inr (Fin.last k))
+        | .inr p => .copy (iw.1, .inr p.castSucc)
+    .step inferInstance dblLayer (.step inferInstance addPlaneLayer (hornerStepCircuit I k))
+
+private theorem eval_hornerStepCircuit {R : Type*} [AddCommGroup R] (I : Type) [Fintype I] :
+    ∀ (k : ℕ) (acc : I → R) (plane : I → ℕ → R) (i : I),
+      (hornerStepCircuit I k).eval
+        (fun iw => match iw.2 with | .inl () => acc iw.1 | .inr p => plane iw.1 p.val) i =
+      hornerFoldTopDown (plane i) k (acc i)
+  | 0, acc, plane, i => rfl
+  | k + 1, acc, plane, i => by
+    simp only [hornerStepCircuit, AddCircuit.eval, hornerFoldTopDown]
+    have ih := eval_hornerStepCircuit I k
+      (fun i' => (acc i' + acc i') + plane i' k) plane i
+    rw [← ih]
+    congr 1
+    funext ⟨i', w⟩
+    cases w <;> simp [AddOp.eval]
+
+private theorem counts_hornerStepCircuit (I : Type) [Fintype I] :
+    ∀ k : ℕ,
+      (hornerStepCircuit I k).adds = Fintype.card I * (2 * k) ∧
+      (hornerStepCircuit I k).negs = 0
+  | 0 => by simp [hornerStepCircuit]
+  | k + 1 => by
+    obtain ⟨iha, ihn⟩ := counts_hornerStepCircuit I k
+    simp only [hornerStepCircuit, AddCircuit.adds, AddCircuit.negs, iha, ihn]
+    have hcard1 : ∀ (m : ℕ)
+        (L : (I × (Unit ⊕ Fin m)) → AddOp (I × (Unit ⊕ Fin (k + 1))))
+        (hL : ∀ iw : I × (Unit ⊕ Fin m), (L iw).isAdd = true ↔ iw.2 = .inl ()),
+        ((Finset.univ : Finset (I × (Unit ⊕ Fin m))).filter
+          (fun iw => (L iw).isAdd = true)).card = Fintype.card I := by
+      intro m L hL
+      have hmap :
+          ((Finset.univ : Finset (I × (Unit ⊕ Fin m))).filter
+            (fun iw => (L iw).isAdd = true)) =
+          (Finset.univ : Finset I).map
+            ⟨fun i => (i, Sum.inl ()), by intro a b h; exact (Prod.mk.inj h).1⟩ := by
+        ext ⟨i, w⟩
+        rw [Finset.mem_filter, Finset.mem_map]
+        cases w with
+        | inl u =>
+          cases u
+          simp only [Finset.mem_univ, true_and, hL, true_iff]
+          exact ⟨i, rfl⟩
+        | inr p =>
+          simp only [Finset.mem_univ, true_and, hL, reduceCtorEq, false_iff]
+          rintro ⟨x, hx⟩
+          exact nomatch (Prod.mk.inj hx).2
+      rw [hmap, Finset.card_map, Finset.card_univ]
+    have hc_dbl := hcard1 (k + 1)
+      (fun iw : I × (Unit ⊕ Fin (k + 1)) =>
+        match iw.2 with
+        | Sum.inl () => AddOp.add (iw.1, (Sum.inl () : Unit ⊕ Fin (k + 1))) (iw.1, (Sum.inl () : Unit ⊕ Fin (k + 1)))
+        | Sum.inr p => AddOp.copy (iw.1, (Sum.inr p : Unit ⊕ Fin (k + 1))))
+      (by rintro ⟨i, _ | _⟩ <;> simp [AddOp.isAdd])
+    have hc_pl := hcard1 k
+      (fun iw : I × (Unit ⊕ Fin k) =>
+        match iw.2 with
+        | Sum.inl () => AddOp.add (iw.1, (Sum.inl () : Unit ⊕ Fin (k + 1))) (iw.1, (Sum.inr (Fin.last k) : Unit ⊕ Fin (k + 1)))
+        | Sum.inr p => AddOp.copy (iw.1, (Sum.inr p.castSucc : Unit ⊕ Fin (k + 1))))
+      (by rintro ⟨i, _ | _⟩ <;> simp [AddOp.isAdd])
+    have hn1 :
+        ((Finset.univ : Finset (I × (Unit ⊕ Fin (k + 1)))).filter
+          (fun iw : I × (Unit ⊕ Fin (k + 1)) =>
+            (match iw.2 with
+             | Sum.inl () => AddOp.add (iw.1, (Sum.inl () : Unit ⊕ Fin (k + 1))) (iw.1, (Sum.inl () : Unit ⊕ Fin (k + 1)))
+             | Sum.inr p => AddOp.copy (iw.1, (Sum.inr p : Unit ⊕ Fin (k + 1)))).isNeg = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      rintro ⟨i, _ | _⟩ _ <;> exact Bool.false_ne_true
+    have hn2 :
+        ((Finset.univ : Finset (I × (Unit ⊕ Fin k))).filter
+          (fun iw : I × (Unit ⊕ Fin k) =>
+            (match iw.2 with
+             | Sum.inl () => AddOp.add (iw.1, (Sum.inl () : Unit ⊕ Fin (k + 1))) (iw.1, (Sum.inr (Fin.last k) : Unit ⊕ Fin (k + 1)))
+             | Sum.inr p => AddOp.copy (iw.1, (Sum.inr p.castSucc : Unit ⊕ Fin (k + 1)))).isNeg = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      rintro ⟨i, _ | _⟩ _ <;> exact Bool.false_ne_true
+    rw [hc_dbl, hc_pl, hn1, hn2]
+    refine ⟨?_, ?_⟩
+    · ring
+    · simp only [Finset.card_empty, Nat.zero_add]
+
+/-- **Counted Zero-Multiplier `[AddCommGroup R]` Shared-`T5` Horner Matrix Circuit Dominates
+Unshared Signed-Digit Horner and Schoolbook `2 N^3 - N^2` Total Operations
+(`counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook`):**
+For every `m B n fuel : ℕ` (`1 ≤ B`) and every integer weight matrix
+`W : Matrix (Fin m) (Fin (5 * B)) ℤ` with `∀ i k, (W i k).natAbs < 2 ^ fuel`, there exists an
+explicit pure-addition circuit `C : AddCircuit (Fin (5 * B) × Fin n) (Fin m × Fin n)` (`0`
+multiplications in `R`) such that:
+1. Over every `[AddCommGroup R]` and `X : Matrix (Fin (5 * B)) (Fin n) R`,
+   `C.eval (fun kj => X kj.1 kj.2) (i, j) = hornerT5MatMul (compileT5Plan fuel W) X i j`, and over
+   every `[CommRing R]`, `C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map Int.cast * X) i j`.
+2. `C.adds = 116 * B * n + m * n * ((B - 1) * (fuel + 1) + 2 * fuel)` (`116` binary `+`/`-` gates
+   per 5-row input block) and `C.negs = 121 * B * n`.
+3. Whenever `1 ≤ n` and `30 ≤ m * (fuel + 1)`, `C.adds < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)`
+   (strictly dominating unshared column-wise `(fuel + 1)`-plane signed-digit Horner; and whenever
+   `60 ≤ m * (fuel + 1)`, `C.adds + C.negs < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)`).
+4. On square `(5 * B) × (5 * B)` 8-bit signed integer matrices (`m = 5 * B`, `n = 5 * B`, `fuel = 7`,
+   `|W_{i, k}| < 128`), `C.adds < 2 * (5 * B) ^ 3 - (5 * B) ^ 2` for all `16 ≤ B` (`N ≥ 80`) and
+   `C.adds + C.negs < 2 * (5 * B) ^ 3 - (5 * B) ^ 2` for all `28 ≤ B` (`N ≥ 140`) — using strictly
+   fewer total gates than schoolbook matrix multiplication while executing **zero multiplications**. -/
+theorem counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook
+    (m B n fuel : ℕ) (hB : 1 ≤ B)
+    (W : Matrix (Fin m) (Fin (5 * B)) ℤ)
+    (hW : ∀ i k, (W i k).natAbs < 2 ^ fuel) :
+    ∃ C : AddCircuit (Fin (5 * B) × Fin n) (Fin m × Fin n),
+      (∀ {R : Type} [AddCommGroup R] (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n),
+        C.eval (fun kj => X kj.1 kj.2) (i, j) = hornerT5MatMul (compileT5Plan fuel W) X i j) ∧
+      (∀ {R : Type} [CommRing R] (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n),
+        C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : ℤ → R) * X) i j) ∧
+      C.adds = 116 * B * n + m * n * ((B - 1) * (fuel + 1) + 2 * fuel) ∧
+      C.negs = 121 * B * n ∧
+      (1 ≤ n → 30 ≤ m * (fuel + 1) →
+        C.adds < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)) ∧
+      (1 ≤ n → 60 ≤ m * (fuel + 1) →
+        C.adds + C.negs < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)) ∧
+      (m = 5 * B → n = 5 * B → fuel = 7 → 16 ≤ B →
+        C.adds < 2 * (5 * B) ^ 3 - (5 * B) ^ 2) ∧
+      (m = 5 * B → n = 5 * B → fuel = 7 → 28 ≤ B →
+        C.adds + C.negs < 2 * (5 * B) ^ 3 - (5 * B) ^ 2) := by
+  let plan := compileT5Plan fuel W
+  have hcode_idx : ∀ (i : Fin m) (p : ℕ) (b : Fin B),
+      0 ≤ plan.codes i p b + 121 ∧ (plan.codes i p b + 121).toNat < 243 := by
+    intro i p b
+    dsimp [plan, compileT5Plan]
+    obtain ⟨h0, hlt, _, _, _⟩ := t5Code_shifted_digits
+      ((nafRecode fuel (W i (blockCol5 b 0))).getD p .zero)
+      ((nafRecode fuel (W i (blockCol5 b 1))).getD p .zero)
+      ((nafRecode fuel (W i (blockCol5 b 2))).getD p .zero)
+      ((nafRecode fuel (W i (blockCol5 b 3))).getD p .zero)
+      ((nafRecode fuel (W i (blockCol5 b 4))).getD p .zero)
+    exact ⟨h0, hlt⟩
+  let codeFin (i : Fin m) (p : ℕ) (b : Fin B) : Fin 243 :=
+    ⟨(plan.codes i p b + 121).toNat, (hcode_idx i p b).2⟩
+  let prepIn : AddCircuit (Fin (5 * B) × Fin n) ((Fin B × Fin n) × Fin 5) :=
+    AddCircuit.copyLayer (fun bjc => (blockCol5 bjc.1.1 bjc.2, bjc.1.2))
+  let prepTables := prepIn.comp (t5SingleBlockCircuit.mapOuter (Fin B × Fin n))
+  let eB : Fin ((B - 1) + 1) ≃ Fin B := finCongr (by omega)
+  let planeSumAdd :
+      AddCircuit ((Fin B × Fin n) × Fin 243) ((Fin m × Fin n) × Fin (fuel + 1)) :=
+    (AddCircuit.copyAndFinSumCircuit (B - 1)
+      (C_out := Empty) (S_out := (Fin m × Fin n) × Fin (fuel + 1))
+      Empty.elim
+      (fun ijp r => ((eB r, ijp.1.2), codeFin ijp.1.1 ijp.2.val (eB r)))).comp
+    (AddCircuit.copyLayer Sum.inr)
+  let seedHorner :
+      AddCircuit ((Fin m × Fin n) × Fin (fuel + 1))
+        ((Fin m × Fin n) × (Unit ⊕ Fin fuel)) :=
+    AddCircuit.copyLayer
+      (fun ijw =>
+        match ijw.2 with
+        | .inl () => (ijw.1, Fin.last fuel)
+        | .inr p => (ijw.1, p.castSucc))
+  let C := ((prepTables.comp planeSumAdd).comp seedHorner).comp
+    (hornerStepCircuit (Fin m × Fin n) fuel)
+  have hC_adds : C.adds = 116 * B * n + m * n * ((B - 1) * (fuel + 1) + 2 * fuel) := by
+    simp only [C, prepTables, prepIn, planeSumAdd, seedHorner,
+      AddCircuit.adds_comp, AddCircuit.adds_copyLayer, AddCircuit.adds_mapOuter,
+      t5SingleBlockCircuit_counts.1, AddCircuit.adds_copyAndFinSumCircuit,
+      (counts_hornerStepCircuit (Fin m × Fin n) fuel).1,
+      Fintype.card_prod, Fintype.card_fin]
+    ring
+  have hC_negs : C.negs = 121 * B * n := by
+    simp only [C, prepTables, prepIn, planeSumAdd, seedHorner,
+      AddCircuit.negs_comp, AddCircuit.negs_copyLayer, AddCircuit.negs_mapOuter,
+      t5SingleBlockCircuit_counts.2, AddCircuit.negs_copyAndFinSumCircuit,
+      (counts_hornerStepCircuit (Fin m × Fin n) fuel).2,
+      Fintype.card_prod, Fintype.card_fin]
+    ring
+  have hC_eval : ∀ {R : Type} [AddCommGroup R]
+      (X : Matrix (Fin (5 * B)) (Fin n) R) (i : Fin m) (j : Fin n),
+      C.eval (fun kj => X kj.1 kj.2) (i, j) = hornerT5MatMul plan X i j := by
+    intro R _ X i j
+    let env0 : Fin (5 * B) × Fin n → R := fun kj => X kj.1 kj.2
+    have htbl : ∀ (b : Fin B) (j' : Fin n) (idx : Fin 243),
+        prepTables.eval env0 ((b, j'), idx) = prepareSharedT5Tables X j' b idx := by
+      intro b j' idx
+      simp only [prepTables, prepIn, AddCircuit.eval_comp, AddCircuit.eval_mapOuter,
+        AddCircuit.eval_copyLayer, prepareSharedT5Tables]
+      simpa [env0] using t5SingleBlockCircuit_eval_exact
+        (fun c => X (blockCol5 b c) j') idx
+    have hps := AddCircuit.eval_copyAndFinSumCircuit (B - 1)
+      (C_out := Empty) (S_out := (Fin m × Fin n) × Fin (fuel + 1))
+      Empty.elim
+      (fun ijp r => ((eB r, ijp.1.2), codeFin ijp.1.1 ijp.2.val (eB r)))
+      (prepTables.eval env0)
+    let psVal (ij : Fin m × Fin n) (p : ℕ) : R :=
+      ∑ b : Fin B, lookupT5 (prepareSharedT5Tables X ij.2 b) (plan.codes ij.1 p b)
+    have hplane_eq : ∀ (ij : Fin m × Fin n) (p : Fin (fuel + 1)),
+        (prepTables.comp planeSumAdd).eval env0 (ij, p) = psVal ij p.val := by
+      intro ij p
+      simp only [planeSumAdd, AddCircuit.eval_comp, AddCircuit.eval_copyLayer]
+      rw [hps.2 (ij, p)]
+      have hterm : ∀ r : Fin ((B - 1) + 1),
+          prepTables.eval env0 ((eB r, ij.2), codeFin ij.1 p.val (eB r)) =
+          lookupT5 (prepareSharedT5Tables X ij.2 (eB r)) (plan.codes ij.1 p.val (eB r)) := by
+        intro r
+        rw [htbl]
+        obtain ⟨h0, hlt⟩ := hcode_idx ij.1 p.val (eB r)
+        unfold lookupT5
+        dsimp only
+        rw [if_pos h0, dif_pos hlt]
+      simp_rw [hterm]
+      exact Equiv.sum_comp eB
+        (fun b => lookupT5 (prepareSharedT5Tables X ij.2 b) (plan.codes ij.1 p.val b))
+    simp only [C, AddCircuit.eval_comp]
+    have hseed :
+        seedHorner.eval (planeSumAdd.eval (prepTables.eval (fun kj => X kj.1 kj.2))) =
+        fun ijw : (Fin m × Fin n) × (Unit ⊕ Fin fuel) =>
+          match ijw.2 with
+          | .inl () => psVal ijw.1 fuel
+          | .inr p => psVal ijw.1 p.val := by
+      have hcomp_eq :
+          planeSumAdd.eval (prepTables.eval (fun kj => X kj.1 kj.2)) =
+          (prepTables.comp planeSumAdd).eval env0 := by
+        simp [AddCircuit.eval_comp, env0]
+      rw [hcomp_eq]
+      funext ⟨ij, w⟩
+      cases w with
+      | inl u =>
+        cases u
+        simpa [seedHorner] using hplane_eq ij (Fin.last fuel)
+      | inr p =>
+        simpa [seedHorner] using hplane_eq ij p.castSucc
+    rw [hseed, eval_hornerStepCircuit (Fin m × Fin n) fuel
+      (fun ij => psVal ij fuel) psVal (i, j)]
+    simp only [hornerT5MatMul, Matrix.of_apply]
+    have hnum : plan.numPlanes = fuel + 1 := rfl
+    rw [hnum, hornerFoldTopDown, add_zero, zero_add]
+  refine ⟨C, hC_eval, ?_, hC_adds, hC_negs, ?_, ?_, ?_, ?_⟩
+  · intro R _ X i j
+    rw [hC_eval X i j]
+    exact hornerT5MatMul_exact fuel W hW X i j
+  · intro hn h30
+    rw [hC_adds]
+    have h5B : 1 ≤ 5 * B := by omega
+    have hdiff :
+        m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel) =
+        m * n * ((B - 1) * (fuel + 1) + 2 * fuel) + 4 * B * n * (m * (fuel + 1)) := by
+      have hsub1 : 5 * B - 1 = (B - 1) + 4 * B := by omega
+      rw [hsub1]
+      ring
+    rw [hdiff]
+    have hlt_bn : 116 * B * n < 4 * B * n * (m * (fuel + 1)) := by
+      have hbn_pos : 0 < B * n := Nat.mul_pos (by omega) (by omega)
+      have h120 : 116 < 4 * (m * (fuel + 1)) := by omega
+      calc 116 * B * n = (B * n) * 116 := by ring
+        _ < (B * n) * (4 * (m * (fuel + 1))) := Nat.mul_lt_mul_of_pos_left h120 hbn_pos
+        _ = 4 * B * n * (m * (fuel + 1)) := by ring
+    omega
+  · intro hn h60
+    rw [hC_adds, hC_negs]
+    have hdiff :
+        m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel) =
+        m * n * ((B - 1) * (fuel + 1) + 2 * fuel) + 4 * B * n * (m * (fuel + 1)) := by
+      have hsub1 : 5 * B - 1 = (B - 1) + 4 * B := by omega
+      rw [hsub1]
+      ring
+    rw [hdiff]
+    have hlt_bn : 237 * B * n < 4 * B * n * (m * (fuel + 1)) := by
+      have hbn_pos : 0 < B * n := Nat.mul_pos (by omega) (by omega)
+      have h240 : 237 < 4 * (m * (fuel + 1)) := by omega
+      calc 237 * B * n = (B * n) * 237 := by ring
+        _ < (B * n) * (4 * (m * (fuel + 1))) := Nat.mul_lt_mul_of_pos_left h240 hbn_pos
+        _ = 4 * B * n * (m * (fuel + 1)) := by ring
+    have h237 : 116 * B * n + 121 * B * n = 237 * B * n := by ring
+    omega
+  · intro hm hn hf h16
+    rw [hC_adds, hm, hn, hf]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h16
+    have hlhs :
+        116 * (k + 16) * (5 * (k + 16)) +
+          5 * (k + 16) * (5 * (k + 16)) * ((k + 16 - 1) * (7 + 1) + 2 * 7) =
+        200 * k ^ 3 + 10330 * k ^ 2 + 176960 * k + 1006080 := by
+      have hsub : k + 16 - 1 = k + 15 := by omega
+      rw [hsub]
+      ring
+    have hrhs :
+        2 * (5 * (k + 16)) ^ 3 - (5 * (k + 16)) ^ 2 =
+        (200 * k ^ 3 + 10330 * k ^ 2 + 176960 * k + 1006080) +
+        (50 * k ^ 3 + 1645 * k ^ 2 + 14240 * k + 11520) := by
+      have hgap :
+          2 * (5 * (k + 16)) ^ 3 =
+          (5 * (k + 16)) ^ 2 +
+          (200 * k ^ 3 + 10330 * k ^ 2 + 176960 * k + 1006080) +
+          (50 * k ^ 3 + 1645 * k ^ 2 + 14240 * k + 11520) := by
+        ring
+      omega
+    rw [hlhs, hrhs]
+    omega
+  · intro hm hn hf h28
+    rw [hC_adds, hC_negs, hm, hn, hf]
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h28
+    have hlhs :
+        (116 * (k + 28) * (5 * (k + 28)) +
+          5 * (k + 28) * (5 * (k + 28)) * ((k + 28 - 1) * (7 + 1) + 2 * 7)) +
+          121 * (k + 28) * (5 * (k + 28)) =
+        200 * k ^ 3 + 18135 * k ^ 2 + 545160 * k + 5437040 := by
+      have hsub : k + 28 - 1 = k + 27 := by omega
+      rw [hsub]
+      ring
+    have hrhs :
+        2 * (5 * (k + 28)) ^ 3 - (5 * (k + 28)) ^ 2 =
+        (200 * k ^ 3 + 18135 * k ^ 2 + 545160 * k + 5437040) +
+        (50 * k ^ 3 + 2840 * k ^ 2 + 41440 * k + 31360) := by
+      have hgap :
+          2 * (5 * (k + 28)) ^ 3 =
+          (5 * (k + 28)) ^ 2 +
+          (200 * k ^ 3 + 18135 * k ^ 2 + 545160 * k + 5437040) +
+          (50 * k ^ 3 + 2840 * k ^ 2 + 41440 * k + 31360) := by
+        ring
+      omega
+    rw [hlhs, hrhs]
+    omega
 
 end PaperProofs.SharedTernaryHorner
 

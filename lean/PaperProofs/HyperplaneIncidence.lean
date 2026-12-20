@@ -1294,6 +1294,543 @@ theorem gram4_slice_block_det_exact {R : Type*} [CommRing R] (m : R) (q : ℚ) :
   rw [hrat, gram4_scaled_det_comm (q / 5)]
   ring
 
+/-! ## Part 8: Exact Non-Vanishing `[Invertible (5 : R)]` Hyperplane-Incidence Reconstruction -/
+
+/-- **Exact Non-Vanishing Hyperplane-Incidence Pointwise Reconstruction
+(`invertible5_incidence_reconstruction_exact`):**
+Over every commutative ring `R` in which `5` is invertible (`[Invertible (5 : R)]`, including `ℚ`,
+`ℝ`, `ℂ`, `ℤ[1/5]`, and every finite field `𝔽_q` of characteristic `≠ 5`), for every dimension
+`d ≥ 1` and every function `f : Vec5 d → R`, scaling the centered hyperplane backprojection
+`pooled f y - (mu5 d : R) * totalSum f` by `(⅟(5 : R)) ^ (d - 1)` recovers `f y` identically at
+every coordinate `y : Vec5 d` without scalar vanishing, and expresses `f` explicitly as a
+linear combination of canonical-direction hyperplane indicators and the global baseline `totalSum f`. -/
+theorem invertible5_incidence_reconstruction_exact {R : Type*} [CommRing R] [Invertible (5 : R)]
+    {d : ℕ} (hd : 1 ≤ d) (f : Vec5 d → R) (y : Vec5 d) :
+    (⅟(5 : R)) ^ (d - 1) * (pooled f y - (mu5 d : R) * totalSum f) = f y ∧
+    f y =
+      -(⅟(5 : R)) ^ (d - 1) * (mu5 d : R) * totalSum f +
+        ∑ p ∈ canonDirs d, (⅟(5 : R)) ^ (d - 1) * sliceSum f p (dot5 p y) := by
+  have hinv_base := incidence_inversion_exact hd f y
+  have hcast : ((5 ^ (d - 1) : ℕ) : R) = (5 : R) ^ (d - 1) := by push_cast; rfl
+  have hcancel : (⅟(5 : R)) ^ (d - 1) * (5 : R) ^ (d - 1) = 1 := by
+    rw [← mul_pow, invOf_mul_self, one_pow]
+  have hrec : (⅟(5 : R)) ^ (d - 1) * (pooled f y - (mu5 d : R) * totalSum f) = f y := by
+    rw [hinv_base, hcast, ← mul_assoc, hcancel, one_mul]
+  refine ⟨hrec, ?_⟩
+  rw [← hrec]
+  unfold pooled
+  rw [mul_sub, Finset.mul_sum]
+  ring
+
+/-! ## Part 9: Universal Multi-Layer Straight-Line `[AddCommGroup R]` and `[CommRing R]` Circuits -/
+
+/-- Elementary gate over wire set `W` in the pure `[AddCommGroup R]` signature (contains NO
+multiplication or ring constants): wire fan-out `copy`, additive identity `zero`, unary negation
+`neg`, binary addition `add`, and binary subtraction `sub`. -/
+inductive AddOp (W : Type) where
+  | copy (w : W)
+  | zero
+  | neg (w : W)
+  | add (w₁ w₂ : W)
+  | sub (w₁ w₂ : W)
+
+namespace AddOp
+
+def eval {R : Type*} [AddCommGroup R] {W : Type} (env : W → R) : AddOp W → R
+  | .copy w => env w
+  | .zero => 0
+  | .neg w => -(env w)
+  | .add w₁ w₂ => env w₁ + env w₂
+  | .sub w₁ w₂ => env w₁ - env w₂
+
+/-- Counts binary group additions and subtractions (`.add` and `.sub`). -/
+def isAdd {W : Type} : AddOp W → Bool
+  | .add _ _ => true
+  | .sub _ _ => true
+  | _ => false
+
+/-- Counts unary sign negations (`.neg`). -/
+def isNeg {W : Type} : AddOp W → Bool
+  | .neg _ => true
+  | _ => false
+
+def mapWire {W₁ W₂ : Type} (f : W₁ → W₂) : AddOp W₁ → AddOp W₂
+  | .copy w => .copy (f w)
+  | .zero => .zero
+  | .neg w => .neg (f w)
+  | .add w₁ w₂ => .add (f w₁) (f w₂)
+  | .sub w₁ w₂ => .sub (f w₁) (f w₂)
+
+@[simp] theorem eval_mapWire {R : Type*} [AddCommGroup R] {W₁ W₂ : Type}
+    (f : W₁ → W₂) (op : AddOp W₁) (env : W₂ → R) :
+    (op.mapWire f).eval env = op.eval (fun w => env (f w)) := by
+  cases op <;> rfl
+
+@[simp] theorem isAdd_mapWire {W₁ W₂ : Type} (f : W₁ → W₂) (op : AddOp W₁) :
+    (op.mapWire f).isAdd = op.isAdd := by
+  cases op <;> rfl
+
+@[simp] theorem isNeg_mapWire {W₁ W₂ : Type} (f : W₁ → W₂) (op : AddOp W₁) :
+    (op.mapWire f).isNeg = op.isNeg := by
+  cases op <;> rfl
+
+end AddOp
+
+/-- Universal multi-layer straight-line addition-only circuit from wire type `W₁` to `W₂`.
+Every non-identity step computes a complete finite wire layer `W₂` (`inst : Fintype W₂`), allowing
+arbitrary fan-out sharing of computed wires to downstream layers while charging `+1` in
+`AddCircuit.adds` for each binary `.add`/`.sub` gate in `W₂` and `+1` in `AddCircuit.negs` for
+each unary `.neg` gate in `W₂`. -/
+inductive AddCircuit : Type → Type → Type 1 where
+  | id (W : Type) : AddCircuit W W
+  | step {W₁ W₂ W₃ : Type} (inst : Fintype W₂)
+      (layer : W₂ → AddOp W₁) (rest : AddCircuit W₂ W₃) : AddCircuit W₁ W₃
+
+namespace AddCircuit
+
+def eval {R : Type*} [AddCommGroup R] :
+    {W₁ W₂ : Type} → AddCircuit W₁ W₂ → (W₁ → R) → (W₂ → R)
+  | _, _, .id _, env => env
+  | _, _, .step _ layer rest, env => rest.eval (fun w₂ => (layer w₂).eval env)
+
+def adds : {W₁ W₂ : Type} → AddCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest =>
+    ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isAdd = true)).card + rest.adds
+
+def negs : {W₁ W₂ : Type} → AddCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest =>
+    ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isNeg = true)).card + rest.negs
+
+/-- Sequential composition of two `AddCircuit`s. -/
+def comp : {W₁ W₂ W₃ : Type} → AddCircuit W₁ W₂ → AddCircuit W₂ W₃ → AddCircuit W₁ W₃
+  | _, _, _, .id _, c₂ => c₂
+  | _, _, _, .step inst layer rest, c₂ => .step inst layer (rest.comp c₂)
+
+@[simp] theorem eval_comp {R : Type*} [AddCommGroup R] {W₁ W₂ W₃ : Type}
+    (c₁ : AddCircuit W₁ W₂) (c₂ : AddCircuit W₂ W₃) (env : W₁ → R) :
+    (c₁.comp c₂).eval env = c₂.eval (c₁.eval env) := by
+  induction c₁ with
+  | id _ => rfl
+  | step _ layer rest ih => simp [comp, eval, ih]
+
+@[simp] theorem adds_comp {W₁ W₂ W₃ : Type}
+    (c₁ : AddCircuit W₁ W₂) (c₂ : AddCircuit W₂ W₃) :
+    (c₁.comp c₂).adds = c₁.adds + c₂.adds := by
+  induction c₁ with
+  | id _ => simp [comp, adds]
+  | step _ layer rest ih => simp [comp, adds, ih, Nat.add_assoc]
+
+@[simp] theorem negs_comp {W₁ W₂ W₃ : Type}
+    (c₁ : AddCircuit W₁ W₂) (c₂ : AddCircuit W₂ W₃) :
+    (c₁.comp c₂).negs = c₁.negs + c₂.negs := by
+  induction c₁ with
+  | id _ => simp [comp, negs]
+  | step _ layer rest ih => simp [comp, negs, ih, Nat.add_assoc]
+
+/-- Zero-addition pure wire-routing layer (`w₂ ↦ env (src w₂)`). -/
+def copyLayer {W₁ W₂ : Type} [Fintype W₂] (src : W₂ → W₁) : AddCircuit W₁ W₂ :=
+  .step inferInstance (fun w₂ => .copy (src w₂)) (.id W₂)
+
+@[simp] theorem eval_copyLayer {R : Type*} [AddCommGroup R] {W₁ W₂ : Type} [Fintype W₂]
+    (src : W₂ → W₁) (env : W₁ → R) :
+    (copyLayer src).eval env = fun w₂ => env (src w₂) := rfl
+
+@[simp] theorem adds_copyLayer {W₁ W₂ : Type} [Fintype W₂] (src : W₂ → W₁) :
+    (copyLayer src).adds = 0 := by
+  simp [copyLayer, adds, AddOp.isAdd]
+
+@[simp] theorem negs_copyLayer {W₁ W₂ : Type} [Fintype W₂] (src : W₂ → W₁) :
+    (copyLayer src).negs = 0 := by
+  simp [copyLayer, negs, AddOp.isNeg]
+
+/-- Replicate an `AddCircuit W₁ W₂` independently in parallel across a finite outer index `O`. -/
+def mapOuter (O : Type) [Fintype O] :
+    {W₁ W₂ : Type} → AddCircuit W₁ W₂ → AddCircuit (O × W₁) (O × W₂)
+  | _, _, .id W => .id (O × W)
+  | _, _, .step inst layer rest =>
+    .step (@instFintypeProd O _ _ inst)
+      (fun ow => (layer ow.2).mapWire (fun w₁ => (ow.1, w₁)))
+      (mapOuter O rest)
+
+@[simp] theorem eval_mapOuter {R : Type*} [AddCommGroup R] (O : Type) [Fintype O]
+    {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) (env : O × W₁ → R) (ow : O × W₂) :
+    (c.mapOuter O).eval env ow = c.eval (fun w₁ => env (ow.1, w₁)) ow.2 := by
+  induction c with
+  | id _ =>
+    rcases ow with ⟨o, w⟩
+    rfl
+  | step _ layer rest ih =>
+    simp only [mapOuter, eval]
+    rw [ih]
+    congr 1
+    funext w₂
+    simp [AddOp.eval_mapWire]
+
+@[simp] theorem adds_mapOuter (O : Type) [Fintype O]
+    {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) :
+    (c.mapOuter O).adds = Fintype.card O * c.adds := by
+  induction c with
+  | id _ => simp [mapOuter, adds]
+  | step inst layer rest ih =>
+    simp only [mapOuter, adds, ih, AddOp.isAdd_mapWire]
+    have hcard :
+        ((@Finset.univ (O × _) (@instFintypeProd O _ _ inst)).filter
+          (fun ow => (layer ow.2).isAdd = true)).card =
+        Fintype.card O *
+          ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isAdd = true)).card := by
+      have hprod :
+          (@Finset.univ (O × _) (@instFintypeProd O _ _ inst)).filter
+            (fun ow => (layer ow.2).isAdd = true) =
+          (Finset.univ : Finset O) ×ˢ
+            ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isAdd = true)) := by
+        ext ⟨o, w₂⟩
+        simp [@Finset.mem_univ _ inst, @Finset.mem_univ (O × _) (@instFintypeProd O _ _ inst)]
+      rw [hprod, Finset.card_product, Finset.card_univ]
+    rw [hcard, Nat.mul_add]
+
+@[simp] theorem negs_mapOuter (O : Type) [Fintype O]
+    {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) :
+    (c.mapOuter O).negs = Fintype.card O * c.negs := by
+  induction c with
+  | id _ => simp [mapOuter, negs]
+  | step inst layer rest ih =>
+    simp only [mapOuter, negs, ih, AddOp.isNeg_mapWire]
+    have hcard :
+        ((@Finset.univ (O × _) (@instFintypeProd O _ _ inst)).filter
+          (fun ow => (layer ow.2).isNeg = true)).card =
+        Fintype.card O *
+          ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isNeg = true)).card := by
+      have hprod :
+          (@Finset.univ (O × _) (@instFintypeProd O _ _ inst)).filter
+            (fun ow => (layer ow.2).isNeg = true) =
+          (Finset.univ : Finset O) ×ˢ
+            ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isNeg = true)) := by
+        ext ⟨o, w₂⟩
+        simp [@Finset.mem_univ _ inst, @Finset.mem_univ (O × _) (@instFintypeProd O _ _ inst)]
+      rw [hprod, Finset.card_product, Finset.card_univ]
+    rw [hcard, Nat.mul_add]
+
+/-- Multi-output summation gadget over `AddCircuit`: passes through `C_out` wires at `0` additions
+and sums `k + 1` input wires `sumSrc s 0 + ... + sumSrc s k` for each `s : S_out` using
+`k * Fintype.card S_out` binary `.add` gates and `0` `.neg` gates. -/
+def copyAndFinSumCircuit :
+    (k : ℕ) → {W_in C_out S_out : Type} → [Fintype C_out] → [Fintype S_out] →
+      (C_out → W_in) → (S_out → Fin (k + 1) → W_in) → AddCircuit W_in (C_out ⊕ S_out)
+  | 0, _, C_out, S_out, _, _, copySrc, sumSrc =>
+    .step inferInstance
+      (Sum.elim (fun c => .copy (copySrc c)) (fun s => .copy (sumSrc s 0)))
+      (.id (C_out ⊕ S_out))
+  | k + 1, _, C_out, S_out, _, _, copySrc, sumSrc =>
+    let prev := copyAndFinSumCircuit k
+      (C_out := C_out ⊕ S_out) (S_out := S_out)
+      (Sum.elim copySrc (fun s => sumSrc s (Fin.last (k + 1))))
+      (fun s r => sumSrc s r.castSucc)
+    let combine : (C_out ⊕ S_out) → AddOp ((C_out ⊕ S_out) ⊕ S_out) :=
+      Sum.elim (fun c => .copy (.inl (.inl c))) (fun s => .add (.inr s) (.inl (.inr s)))
+    prev.comp (.step inferInstance combine (.id (C_out ⊕ S_out)))
+
+theorem eval_copyAndFinSumCircuit {R : Type*} [AddCommGroup R]
+    (k : ℕ) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out]
+    (copySrc : C_out → W_in) (sumSrc : S_out → Fin (k + 1) → W_in) (env : W_in → R) :
+    (∀ c : C_out, (copyAndFinSumCircuit k copySrc sumSrc).eval env (.inl c) = env (copySrc c)) ∧
+    (∀ s : S_out, (copyAndFinSumCircuit k copySrc sumSrc).eval env (.inr s) =
+      ∑ r : Fin (k + 1), env (sumSrc s r)) := by
+  induction k generalizing C_out with
+  | zero =>
+    refine ⟨fun _ => rfl, fun s => ?_⟩
+    simp [copyAndFinSumCircuit, eval, AddOp.eval]
+  | succ k ih =>
+    have hprev := ih
+      (C_out := C_out ⊕ S_out)
+      (Sum.elim copySrc (fun s => sumSrc s (Fin.last (k + 1))))
+      (fun s r => sumSrc s r.castSucc)
+    refine ⟨fun c => ?_, fun s => ?_⟩
+    · simp only [copyAndFinSumCircuit, eval_comp, eval, Sum.elim_inl, AddOp.eval]
+      exact hprev.1 (.inl c)
+    · simp only [copyAndFinSumCircuit, eval_comp, eval, Sum.elim_inr, AddOp.eval]
+      rw [hprev.2 s, hprev.1 (.inr s), Sum.elim_inr]
+      exact (Fin.sum_univ_castSucc (fun r => env (sumSrc s r))).symm
+
+theorem adds_copyAndFinSumCircuit
+    (k : ℕ) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out]
+    (copySrc : C_out → W_in) (sumSrc : S_out → Fin (k + 1) → W_in) :
+    (copyAndFinSumCircuit k copySrc sumSrc).adds = k * Fintype.card S_out := by
+  induction k generalizing C_out with
+  | zero =>
+    have hempty :
+        ((Finset.univ : Finset (C_out ⊕ S_out)).filter
+          (fun cs =>
+            (Sum.elim (fun c => AddOp.copy (copySrc c))
+              (fun s => AddOp.copy (sumSrc s 0)) cs).isAdd = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      rintro (c | s) _ <;> exact Bool.false_ne_true
+    simp [copyAndFinSumCircuit, adds, hempty]
+  | succ k ih =>
+    simp only [copyAndFinSumCircuit, adds_comp, ih, adds, Nat.add_zero]
+    have hcard :
+        ((Finset.univ : Finset (C_out ⊕ S_out)).filter
+          (fun cs =>
+            (Sum.elim (fun c => AddOp.copy (Sum.inl (Sum.inl c)))
+              (fun s => AddOp.add (Sum.inr s) (Sum.inl (Sum.inr s))) cs :
+                AddOp ((C_out ⊕ S_out) ⊕ S_out)).isAdd = true)).card =
+        Fintype.card S_out := by
+      have hmap :
+          ((Finset.univ : Finset (C_out ⊕ S_out)).filter
+            (fun cs =>
+              (Sum.elim (fun c => AddOp.copy (Sum.inl (Sum.inl c)))
+                (fun s => AddOp.add (Sum.inr s) (Sum.inl (Sum.inr s))) cs :
+                  AddOp ((C_out ⊕ S_out) ⊕ S_out)).isAdd = true)) =
+          (Finset.univ : Finset S_out).map ⟨Sum.inr, Sum.inr_injective⟩ := by
+        ext cs
+        rw [Finset.mem_filter, Finset.mem_map]
+        cases cs <;> simp [AddOp.isAdd]
+      rw [hmap, Finset.card_map, Finset.card_univ]
+    rw [hcard]
+    ring
+
+theorem negs_copyAndFinSumCircuit
+    (k : ℕ) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out]
+    (copySrc : C_out → W_in) (sumSrc : S_out → Fin (k + 1) → W_in) :
+    (copyAndFinSumCircuit k copySrc sumSrc).negs = 0 := by
+  induction k generalizing C_out with
+  | zero =>
+    have hempty :
+        ((Finset.univ : Finset (C_out ⊕ S_out)).filter
+          (fun cs =>
+            (Sum.elim (fun c => AddOp.copy (copySrc c))
+              (fun s => AddOp.copy (sumSrc s 0)) cs).isNeg = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      rintro (c | s) _ <;> exact Bool.false_ne_true
+    simp [copyAndFinSumCircuit, negs, hempty]
+  | succ k ih =>
+    have hempty :
+        ((Finset.univ : Finset (C_out ⊕ S_out)).filter
+          (fun cs =>
+            (Sum.elim (fun c => AddOp.copy (Sum.inl (Sum.inl c)))
+              (fun s => AddOp.add (Sum.inr s) (Sum.inl (Sum.inr s))) cs :
+                AddOp ((C_out ⊕ S_out) ⊕ S_out)).isNeg = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      rintro (c | s) _ <;> exact Bool.false_ne_true
+    simp [copyAndFinSumCircuit, negs_comp, ih, negs, hempty]
+
+/-- General `Fin m` multi-output summation gadget handling both `m = 0` (`0` adds via `.zero`)
+and `m = k + 1` (`k * Fintype.card S_out = (m - 1) * Fintype.card S_out` adds). -/
+def copyAndGeneralFinSumCircuit :
+    (m : ℕ) → {W_in C_out S_out : Type} → [Fintype C_out] → [Fintype S_out] →
+      (C_out → W_in) → (S_out → Fin m → W_in) → AddCircuit W_in (C_out ⊕ S_out)
+  | 0, _, C_out, S_out, _, _, copySrc, _ =>
+    .step inferInstance
+      (Sum.elim (fun c => .copy (copySrc c)) (fun _ => .zero))
+      (.id (C_out ⊕ S_out))
+  | k + 1, _, _, _, _, _, copySrc, sumSrc =>
+    copyAndFinSumCircuit k copySrc sumSrc
+
+theorem eval_copyAndGeneralFinSumCircuit {R : Type*} [AddCommGroup R]
+    (m : ℕ) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out]
+    (copySrc : C_out → W_in) (sumSrc : S_out → Fin m → W_in) (env : W_in → R) :
+    (∀ c : C_out, (copyAndGeneralFinSumCircuit m copySrc sumSrc).eval env (.inl c) = env (copySrc c)) ∧
+    (∀ s : S_out, (copyAndGeneralFinSumCircuit m copySrc sumSrc).eval env (.inr s) =
+      ∑ r : Fin m, env (sumSrc s r)) := by
+  cases m with
+  | zero =>
+    refine ⟨fun _ => rfl, fun s => ?_⟩
+    simp [copyAndGeneralFinSumCircuit, eval, AddOp.eval]
+  | succ k =>
+    exact eval_copyAndFinSumCircuit k copySrc sumSrc env
+
+theorem adds_copyAndGeneralFinSumCircuit
+    (m : ℕ) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out]
+    (copySrc : C_out → W_in) (sumSrc : S_out → Fin m → W_in) :
+    (copyAndGeneralFinSumCircuit m copySrc sumSrc).adds = (m - 1) * Fintype.card S_out := by
+  cases m with
+  | zero =>
+    have hempty :
+        ((Finset.univ : Finset (C_out ⊕ S_out)).filter
+          (fun cs =>
+            (Sum.elim (fun c => AddOp.copy (copySrc c))
+              (fun _ : S_out => (AddOp.zero : AddOp W_in)) cs).isAdd = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      rintro (c | s) _ <;> exact Bool.false_ne_true
+    simp [copyAndGeneralFinSumCircuit, adds, hempty]
+  | succ k =>
+    simpa [copyAndGeneralFinSumCircuit] using adds_copyAndFinSumCircuit k copySrc sumSrc
+
+theorem negs_copyAndGeneralFinSumCircuit
+    (m : ℕ) {W_in C_out S_out : Type} [Fintype C_out] [Fintype S_out]
+    (copySrc : C_out → W_in) (sumSrc : S_out → Fin m → W_in) :
+    (copyAndGeneralFinSumCircuit m copySrc sumSrc).negs = 0 := by
+  cases m with
+  | zero =>
+    have hempty :
+        ((Finset.univ : Finset (C_out ⊕ S_out)).filter
+          (fun cs =>
+            (Sum.elim (fun c => AddOp.copy (copySrc c))
+              (fun _ : S_out => (AddOp.zero : AddOp W_in)) cs).isNeg = true)) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      rintro (c | s) _ <;> exact Bool.false_ne_true
+    simp [copyAndGeneralFinSumCircuit, negs, hempty]
+  | succ k =>
+    simpa [copyAndGeneralFinSumCircuit] using negs_copyAndFinSumCircuit k copySrc sumSrc
+
+end AddCircuit
+
+/-- Elementary algebraic ring gate over wire set `W` (`copy`, `zero`, `neg`, `add`, `sub`, `mul`). -/
+inductive RingOp (W : Type) where
+  | copy (w : W)
+  | zero
+  | neg (w : W)
+  | add (w₁ w₂ : W)
+  | sub (w₁ w₂ : W)
+  | mul (w₁ w₂ : W)
+
+namespace RingOp
+
+def eval {R : Type*} [CommRing R] {W : Type} (env : W → R) : RingOp W → R
+  | .copy w => env w
+  | .zero => 0
+  | .neg w => -(env w)
+  | .add w₁ w₂ => env w₁ + env w₂
+  | .sub w₁ w₂ => env w₁ - env w₂
+  | .mul w₁ w₂ => env w₁ * env w₂
+
+def isAdd {W : Type} : RingOp W → Bool
+  | .add _ _ => true
+  | .sub _ _ => true
+  | _ => false
+
+def isNeg {W : Type} : RingOp W → Bool
+  | .neg _ => true
+  | _ => false
+
+def isMul {W : Type} : RingOp W → Bool
+  | .mul _ _ => true
+  | _ => false
+
+def ofAddOp {W : Type} : AddOp W → RingOp W
+  | .copy w => .copy w
+  | .zero => .zero
+  | .neg w => .neg w
+  | .add w₁ w₂ => .add w₁ w₂
+  | .sub w₁ w₂ => .sub w₁ w₂
+
+@[simp] theorem eval_ofAddOp {R : Type*} [CommRing R] {W : Type} (op : AddOp W) (env : W → R) :
+    (ofAddOp op).eval env = op.eval env := by
+  cases op <;> rfl
+
+@[simp] theorem isAdd_ofAddOp {W : Type} (op : AddOp W) :
+    (ofAddOp op).isAdd = op.isAdd := by
+  cases op <;> rfl
+
+@[simp] theorem isNeg_ofAddOp {W : Type} (op : AddOp W) :
+    (ofAddOp op).isNeg = op.isNeg := by
+  cases op <;> rfl
+
+@[simp] theorem isMul_ofAddOp {W : Type} (op : AddOp W) :
+    (ofAddOp op).isMul = false := by
+  cases op <;> rfl
+
+end RingOp
+
+/-- Universal multi-layer straight-line algebraic ring circuit from `W₁` to `W₂`, counting
+exact multiplication gates (`muls`), binary addition/subtraction gates (`adds`), unary negation
+gates (`negs`), and total binary arithmetic gates (`totalOps = muls + adds`). -/
+inductive RingCircuit : Type → Type → Type 1 where
+  | id (W : Type) : RingCircuit W W
+  | step {W₁ W₂ W₃ : Type} (inst : Fintype W₂)
+      (layer : W₂ → RingOp W₁) (rest : RingCircuit W₂ W₃) : RingCircuit W₁ W₃
+
+namespace RingCircuit
+
+def eval {R : Type*} [CommRing R] :
+    {W₁ W₂ : Type} → RingCircuit W₁ W₂ → (W₁ → R) → (W₂ → R)
+  | _, _, .id _, env => env
+  | _, _, .step _ layer rest, env => rest.eval (fun w₂ => (layer w₂).eval env)
+
+def muls : {W₁ W₂ : Type} → RingCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest =>
+    ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isMul = true)).card + rest.muls
+
+def adds : {W₁ W₂ : Type} → RingCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest =>
+    ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isAdd = true)).card + rest.adds
+
+def negs : {W₁ W₂ : Type} → RingCircuit W₁ W₂ → ℕ
+  | _, _, .id _ => 0
+  | _, _, .step inst layer rest =>
+    ((@Finset.univ _ inst).filter (fun w₂ => (layer w₂).isNeg = true)).card + rest.negs
+
+def totalOps {W₁ W₂ : Type} (c : RingCircuit W₁ W₂) : ℕ :=
+  c.muls + c.adds
+
+def comp : {W₁ W₂ W₃ : Type} → RingCircuit W₁ W₂ → RingCircuit W₂ W₃ → RingCircuit W₁ W₃
+  | _, _, _, .id _, c₂ => c₂
+  | _, _, _, .step inst layer rest, c₂ => .step inst layer (rest.comp c₂)
+
+@[simp] theorem eval_comp {R : Type*} [CommRing R] {W₁ W₂ W₃ : Type}
+    (c₁ : RingCircuit W₁ W₂) (c₂ : RingCircuit W₂ W₃) (env : W₁ → R) :
+    (c₁.comp c₂).eval env = c₂.eval (c₁.eval env) := by
+  induction c₁ with
+  | id _ => rfl
+  | step _ layer rest ih => simp [comp, eval, ih]
+
+@[simp] theorem muls_comp {W₁ W₂ W₃ : Type}
+    (c₁ : RingCircuit W₁ W₂) (c₂ : RingCircuit W₂ W₃) :
+    (c₁.comp c₂).muls = c₁.muls + c₂.muls := by
+  induction c₁ with
+  | id _ => simp [comp, muls]
+  | step _ layer rest ih => simp [comp, muls, ih, Nat.add_assoc]
+
+@[simp] theorem adds_comp {W₁ W₂ W₃ : Type}
+    (c₁ : RingCircuit W₁ W₂) (c₂ : RingCircuit W₂ W₃) :
+    (c₁.comp c₂).adds = c₁.adds + c₂.adds := by
+  induction c₁ with
+  | id _ => simp [comp, adds]
+  | step _ layer rest ih => simp [comp, adds, ih, Nat.add_assoc]
+
+@[simp] theorem negs_comp {W₁ W₂ W₃ : Type}
+    (c₁ : RingCircuit W₁ W₂) (c₂ : RingCircuit W₂ W₃) :
+    (c₁.comp c₂).negs = c₁.negs + c₂.negs := by
+  induction c₁ with
+  | id _ => simp [comp, negs]
+  | step _ layer rest ih => simp [comp, negs, ih, Nat.add_assoc]
+
+/-- Embed any `AddCircuit` into a `RingCircuit` with `0` multiplications and identical additions/negations. -/
+def ofAddCircuit : {W₁ W₂ : Type} → AddCircuit W₁ W₂ → RingCircuit W₁ W₂
+  | _, _, .id W => .id W
+  | _, _, .step inst layer rest => .step inst (fun w₂ => RingOp.ofAddOp (layer w₂)) (ofAddCircuit rest)
+
+@[simp] theorem eval_ofAddCircuit {R : Type*} [CommRing R] {W₁ W₂ : Type}
+    (c : AddCircuit W₁ W₂) (env : W₁ → R) :
+    (ofAddCircuit c).eval env = c.eval env := by
+  induction c with
+  | id _ => rfl
+  | step _ layer rest ih =>
+    simp [ofAddCircuit, eval, AddCircuit.eval, ih, RingOp.eval_ofAddOp]
+
+@[simp] theorem muls_ofAddCircuit {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) :
+    (ofAddCircuit c).muls = 0 := by
+  induction c with
+  | id _ => rfl
+  | step _ layer rest ih => simp [ofAddCircuit, muls, RingOp.isMul_ofAddOp, ih]
+
+@[simp] theorem adds_ofAddCircuit {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) :
+    (ofAddCircuit c).adds = c.adds := by
+  induction c with
+  | id _ => rfl
+  | step _ layer rest ih => simp [ofAddCircuit, adds, AddCircuit.adds, RingOp.isAdd_ofAddOp, ih]
+
+@[simp] theorem negs_ofAddCircuit {W₁ W₂ : Type} (c : AddCircuit W₁ W₂) :
+    (ofAddCircuit c).negs = c.negs := by
+  induction c with
+  | id _ => rfl
+  | step _ layer rest ih => simp [ofAddCircuit, negs, AddCircuit.negs, RingOp.isNeg_ofAddOp, ih]
+
+end RingCircuit
+
 end PaperProofs.HyperplaneIncidence
 
 end

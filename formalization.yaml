@@ -11,28 +11,37 @@ project:
     First, Sub225Complexity constructs explicit gate-counted multi-layer straight-line circuits
     over [AddCommGroup R] (AddCircuit) and [CommRing R] (RingCircuit) executing the all-stage
     canonical projective-prefix radix-5 hyperplane transform in ((20 d - 25) 5^d + 41) / 4 binary
-    additions per vector (0 multiplications, 0 negations) and four-tap and (k, e) four-term hybrid
-    affine-incidence N x N (N = 5^d) matrix products crossing strictly below (1/2) N^(9/4)
-    multiplications at N = 15,625 and strictly below (1/2) N^(9/4) total gates asymptotically for
-    every fixed (k, e) (alongside rectangular block-tiled padding, unimodular unit-shear
-    perturbations, degree-3 port-connector solves, and online factor-update identities in the full
-    PaperProofs library).
+    additions per vector (0 multiplications, 0 negations) and four-tap pure-incidence and (k, e)
+    four-term hybrid affine-incidence N x N (N = 5^d) matrix products crossing strictly below
+    (1/2) N^(9/4) multiplications at N = 15,625 (for four-tap pure incidence and for k + e <= 2 on
+    the four-term hybrid) and strictly below (1/2) N^(9/4) total gates (binary additions plus
+    multiplications, 0 negations) for all sufficiently large d for every fixed pair (k, e)
+    (alongside rectangular block-tiled padding, unimodular unit-shear perturbations, degree-3
+    port-connector solves, and online factor-update identities in the full PaperProofs library).
     Second, HyperplaneIncidence proves non-vanishing pointwise reconstruction and canonical
     hyperplane basis expansion over every [CommRing R] [Invertible (5 : R)] (excluding char(R) = 5
     for d >= 2), outlier-immune slice-mode tap recovery under F_5-linear independence (> 2r
     strict-mode margin), rank-nullity 5-point projective kernel-line denoising for arbitrary m < d
-    subspaces over any [AddCommGroup R], end-to-end blind hidden-direction, zero-anchored
-    tap-profile, scalar-baseline, and sparse-outlier operator identification from noisy
-    observations alone with canonical uniqueness across canonDirs d (combining shift-disagreement
-    kernel minimization, one-pass Boyer-Moore 5-point line denoising, and centered Radon contrast
-    inversion under 4 |supp(E)| < 5^(d - |S|) and <= 2 corruptions per kernel line), and complete
-    signed origin-plus-contrast 4 x 4 block determinant factorization.
+    subspaces over any [AddCommGroup R], end-to-end blind operator recovery over [CommRing R]
+    [Invertible (5 : R)] from noisy observations obs = w + E alone whenever the active canonical
+    direction set S <= canonDirs d satisfies |S| < d, the global outlier support satisfies
+    4 |supp(E)| < 5^(d - |S|), and E has <= 2 nonzero corruptions on every 5-point affine line in
+    every canonical direction h in canonDirs d orthogonal to all p in S (selecting a common
+    canonical kernel direction orthogonal to S via shift-disagreement minimization, denoising w via
+    one-pass Boyer-Moore 5-point majority, recovering S, the zero-anchored tap profiles c, scalar
+    baseline u_base, and outlier field E via centered Radon contrast inversion, and proving
+    uniqueness of the clean signal's zero-anchored canonical decomposition across canonDirs d), and
+    complete signed origin-plus-contrast 4 x 4 block determinant factorization.
     Third, SharedTernaryHorner proves unconditional canonical length-(F+1) Non-Adjacent Form (NAF)
     existence, uniqueness, and <= (F+2)/2 Hamming sparsity with byte-width 243-state 5-trit coding,
-    and constructs counted [AddCommGroup R] circuits (0 multiplications, 116 binary +/- gates per
-    5-row input block) evaluating hornerT5MatMul = (W.map Int.cast) * X with strict gate-count
-    dominance over both unshared signed-digit Horner and schoolbook 2 N^3 - N^2 matrix
-    multiplication (N = 5 B >= 80 on 8-bit signed weights).
+    and constructs counted [AddCommGroup R] circuits (0 multiplications, 116 binary +/- gates and
+    121 negations per 5-row input block per right-operand column) evaluating
+    hornerT5MatMul = (W.map Int.cast) * X for |W_{i,k}| < 2^F (B >= 1), achieving strict dominance
+    over unshared signed-digit Horner for nonempty right operands (n >= 1) when m(F + 1) >= 30 on
+    binary +/- gates and when m(F + 1) >= 60 including negations, and strict dominance over
+    schoolbook 2 N^3 - N^2 matrix multiplication on square N x N (N = 5 B) integer weights with
+    F = 7 (|W_{i,k}| < 128, excluding -128) for N >= 80 (B >= 16) on binary +/- gates and for
+    N >= 140 (B >= 28) when negations are included.
   authors: ["Shiva Meucci"]
   responsible_maintainers: ["Shiva Meucci"]
   license: "MIT"
@@ -49,7 +58,7 @@ sources:
     location: "https://zenodo.org/records/25364915"
     relationship: formalizes
     author_endorsement: participated
-    note: "Companion manuscript (hexagon:2612.05096v1; software archive doi:10.5281/zenodo.25366145) whose Sections 2-3 algebraic theorems, blind operator identification guarantees, and counted AddCircuit / RingCircuit complexity bounds are formalized here."
+    note: "Companion manuscript (v1 published preprints doi:10.5281/zenodo.25364915 and hexagon:2612.05096v1; software archive doi:10.5281/zenodo.25366145; updated v1.1 revision in repository manuscript/main.tex) whose Sections 2-3 algebraic theorems, counted AddCircuit / RingCircuit complexity bounds, and blind recovery results (extended with end-to-end blind operator identification in Section 2.2 Theorem 2.3(d) and Table 9 of manuscript/main.tex) are formalized here."
   - title: "The Map Is Not the Territory: When Zero-sorry Lean Proofs Quietly Change the Theorem in Claude's VP != VNP and OpenAI's N^(9/4) Releases"
     authors: ["Shiva Meucci"]
     type: paper
@@ -122,9 +131,12 @@ automation:
       tool_setup: "Human-directed Lean 4 / Mathlib formalization engineering, counted algebraic circuit construction, and statement-to-manuscript alignment auditing."
   notes: >-
     Conceived, architected, and directed by Shiva Meucci, with AI assistance for Lean 4 proof
-    elaboration against Mathlib, kernel implementation, and manuscript drafting. All formal
-    theorems were checked against the Lean 4 kernel and con-ron comparator.
+    elaboration against Mathlib, kernel implementation, and manuscript drafting. All 156 public
+    formal theorems in PaperProofs were built and audited for standard core axioms via lake build
+    and lean/verify_lean.py (lean/lean_verification_receipt.json), and the export verifying the 9
+    selected Challenge.lean / comparator.json declarations was independently replayed and
+    AST-checked via con-ron --verified.
 
 review:
   status: self-assessed
-  notes: "Kernel-checked via lake build and con-ron --verified against Mathlib v4.37.1 (0 AST diffs across all 9 principal Challenge theorems), plus multi-pass statement-to-prose alignment audits. No external journal peer review is claimed."
+  notes: "All 156 public theorems in PaperProofs were kernel-built via lake build and checked with #print axioms via lean/verify_lean.py (lean/lean_verification_receipt.json); the export verifying the 9 selected Challenge.lean declarations in comparator.json was independently replayed and checked by con-ron --verified against Mathlib v4.37.1 (0 AST diffs), alongside statement-to-prose alignment audits. No external journal peer review is claimed."

@@ -10,10 +10,15 @@ public import Mathlib.Tactic
 /-! # Challenge Statements: Counted Sub-`N^(9/4)` Incidence Circuits, Blind `𝔽_5^d` Operator Identification, and Zero-Multiplier Shared-`T5` Horner Circuits
 Nine principal formal theorems across three groups: (1) `Sub225Complexity` counted `[AddCommGroup R]`
 and `[CommRing R]` circuits breaking `N^(9/4)` and `(1/2) N^(9/4)` on structured `𝔽_5^d` incidence
-operators; (2) `HyperplaneIncidence` `[Invertible (5 : R)]` reconstruction, outlier-immune slice/line
-denoising, and end-to-end blind hidden-direction, tap-profile, baseline, and outlier operator
-identification with canonical uniqueness; (3) `SharedTernaryHorner` canonical NAF sparsity and
-counted zero-multiplier shared-`T5` sub-schoolbook circuits. -/
+operators (`< (1/2) N^(9/4)` multiplications at `N = 15,625` for 4-tap pure incidence and `k + e ≤ 2`
+four-term hybrid, and eventual `< (1/2) N^(9/4)` total gates for every fixed `(k, e)`);
+(2) `HyperplaneIncidence` `[Invertible (5 : R)]` reconstruction, outlier-immune slice/line denoising,
+and end-to-end blind recovery for `|S| < d` under `4 |supp(E)| < 5^(d - |S|)` and `≤ 2` corruptions
+on every 5-point affine line in every canonical direction orthogonal to `S` (selecting a common
+canonical kernel direction and proving uniqueness of the clean signal's zero-anchored decomposition);
+(3) `SharedTernaryHorner` canonical NAF sparsity and counted zero-multiplier shared-`T5` circuits
+(`|W_{i,k}| < 2^F`, `n ≥ 1` unshared dominance at `m(F+1) ≥ 30` binary `±` and `≥ 60` with negations;
+`F = 7`, `|W_{i,k}| < 128` schoolbook dominance at `N ≥ 80` binary `±` and `N ≥ 140` with negations). -/
 @[expose] public section
 namespace PaperProofs.HyperplaneIncidence
 open scoped BigOperators

@@ -94,7 +94,7 @@ Yet a frozen weight matrix is **not** random static noise—and it does not chan
 
 ## 2. How This Module Marries Paper 1 and Paper 2 Into One Unified Architecture
 
-A recurring confusion in computational complexity and machine-learning systems is treating **the map** (an abstract algebraic circuit over uninspected formal polynomial symbols) as if it were **the territory** (concrete digital words, bit-planes, and shared physical memory hierarchies). Companion **Paper 1** (`128` machine-checked Lean 4 theorems) and **Paper 2** (`155` machine-checked Lean 4 theorems—**`276` distinct theorems jointly**, `0` `sorry`, `0` custom axioms) resolve this confusion from opposite sides and meet inside the compiled runtime shipped in `rust_backend/`.
+A recurring confusion in computational complexity and machine-learning systems is treating **the map** (an abstract algebraic circuit over uninspected formal polynomial symbols) as if it were **the territory** (concrete digital words, bit-planes, and shared physical memory hierarchies). Companion **Paper 1** (`128` machine-checked Lean 4 theorems) and **Paper 2** (`156` machine-checked Lean 4 theorems—**`277` distinct theorems jointly**, `0` `sorry`, `0` custom axioms) resolve this confusion from opposite sides and meet inside the compiled runtime shipped in `rust_backend/`.
 
 ### The Three Computational Models (And Why Conflating Them Hides Massive Speedups)
 

@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "Counted Sub-N^(9/4) Hyperplane-Incidence Circuits, Blind F_5^d Operator Recovery, and Zero-Multiplier Shared-T5 Horner Circuits"
+  name: "Counted Sub-N^(9/4) Hyperplane-Incidence Circuits, Blind F_5^d Operator Identification, and Zero-Multiplier Shared-T5 Horner Circuits"
   description: >-
-    Lean 4 / Mathlib formalization (156 public theorems across four modules, with ten principal
+    Lean 4 / Mathlib formalization (156 public theorems across four modules, with nine principal
     circuit-complexity, blind-operator-identification, and sub-schoolbook zero-multiplier theorems
     audited in Challenge.lean) establishing counted uniform algebraic circuit bounds and algebraic
     identities for two exact concrete-representation matrix-computation engines alongside their
@@ -11,12 +11,12 @@ project:
     First, Sub225Complexity constructs explicit gate-counted multi-layer straight-line circuits
     over [AddCommGroup R] (AddCircuit) and [CommRing R] (RingCircuit) executing the all-stage
     canonical projective-prefix radix-5 hyperplane transform in ((20 d - 25) 5^d + 41) / 4 binary
-    additions per vector (0 multiplications, 0 negations), four-tap and (k, e) four-term hybrid
+    additions per vector (0 multiplications, 0 negations) and four-tap and (k, e) four-term hybrid
     affine-incidence N x N (N = 5^d) matrix products crossing strictly below (1/2) N^(9/4)
     multiplications at N = 15,625 and strictly below (1/2) N^(9/4) total gates asymptotically for
-    every fixed (k, e), and online generic-base two-sided rank-(r, s) continued updates in
-    3 (r + s) N^2 multiplications per step crossing setup-inclusive < (1/2) Q N^(9/4) up to average
-    rank (r + s) <= N^(1/4) / 8 over Q >= 9 N^(3/4) steps.
+    every fixed (k, e) (alongside rectangular block-tiled padding, unimodular unit-shear
+    perturbations, degree-3 port-connector solves, and online factor-update identities in the full
+    PaperProofs library).
     Second, HyperplaneIncidence proves non-vanishing pointwise reconstruction and canonical
     hyperplane basis expansion over every [CommRing R] [Invertible (5 : R)] (excluding char(R) = 5
     for d >= 2), outlier-immune slice-mode tap recovery under F_5-linear independence (> 2r
@@ -58,13 +58,34 @@ sources:
     relationship: background
     author_endorsement: participated
     note: "Companion specification-audit manuscript (hexagon:2612.03980v1; Palomar PALOMAR-2026-12-21-000029; 128 Lean 4 theorems) analyzing formal circuit gate models."
+  - title: "Tensor value and the 9/4 bound for matrix multiplication"
+    authors: ["M. L. Dogan", "V. Lysikov", "K. Sakabe", "M. Walter"]
+    type: paper
+    id: "arXiv:2611.09716"
+    location: "https://arxiv.org/abs/2611.09716"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Generic indeterminate circuit exponent bound omega_F = 9/4 baseline (Model 1)."
   - title: "The matrix multiplication exponent is nine fourths"
     authors: ["OpenAI"]
     type: paper
     location: "https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026"
     relationship: background
     author_endorsement: not-contacted
-    note: "Model 1 generic indeterminate nonscalar circuit lower-bound baseline (omega_F = 9/4) contrasted against Model 2 structured/amortized RingCircuit bounds and Model 3 finite-word AddCircuit bit-plane sharing."
+    note: "Model 1 generic indeterminate nonscalar circuit lower-bound baseline (omega_F = 9/4) contrasted against Model 2 structured F_5^d incidence RingCircuit bounds and Model 3 finite-word AddCircuit bit-plane sharing."
+  - title: "Fast and scalable computation of the forward and inverse discrete periodic Radon transform"
+    authors: ["C. Carranza", "D. Llamocca", "M. Pattichis"]
+    type: paper
+    id: "arXiv:2112.13149"
+    location: "https://arxiv.org/abs/2112.13149"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Discrete periodic Radon projection background generalized here to d-dimensional F_5^d projective-prefix circuits and outlier-immune blind operator identification."
+  - title: "On economical construction of the transitive closure of a directed graph"
+    authors: ["V. L. Arlazarov", "E. A. Dinic", "M. A. Kronrod", "I. A. Faradzev"]
+    type: paper
+    relationship: background
+    note: "Classical Four-Russians table-sharing paradigm (Soviet Math. Dokl. 11 (1970), 1209-1210) extended here to signed Non-Adjacent Form bit-planes over arbitrary [AddCommGroup R]."
   - title: "Gaussian elimination is not optimal"
     authors: ["Volker Strassen"]
     type: paper
@@ -72,10 +93,18 @@ sources:
     relationship: background
     note: "Classical bilinear matrix multiplication complexity reference."
 
+related_formalizations:
+  - id: "https://github.com/SteamPunkPhysics/The-Map-Is-Not-the-Territory-Lean/commit/3e360bf10477051a35d5e57cb21160b80f7a57bc"
+    relationship: other
+    note: "Companion formalization (PALOMAR-2026-12-21-000029 v1) sharing the 7 self-contained CartesianGridBoundary indeterminate-forcing theorems."
+  - id: "https://github.com/openai/math/commit/231fff3d84657fd4e36282e32c099d048bbe6b68"
+    relationship: other
+    note: "Formal indeterminate matrix-exponent development contrasted against concrete F_5^d incidence RingCircuits and signed-ternary Horner AddCircuits."
+
 status:
   scope: >-
     Proves all 156 public theorems across CartesianGridBoundary, HyperplaneIncidence,
-    Sub225Complexity, and SharedTernaryHorner (including the 10 principal Challenge statements
+    Sub225Complexity, and SharedTernaryHorner (including the 9 principal Challenge statements
     across 3 groups) with zero sorry and standard Lean core axioms only. Empirical wall-clock
     timings, C11/Rust/CUDA PTX kernels, LLM weight-compression evaluations, and SystemVerilog RTL
     synthesis measurements reside in the companion software suite and are outside the scope of the
@@ -98,4 +127,4 @@ automation:
 
 review:
   status: self-assessed
-  notes: "Kernel-checked via lake build and con-ron --verified against Mathlib v4.37.1 (0 AST diffs across all 10 principal Challenge theorems), plus multi-pass statement-to-prose alignment audits. No external journal peer review is claimed."
+  notes: "Kernel-checked via lake build and con-ron --verified against Mathlib v4.37.1 (0 AST diffs across all 9 principal Challenge theorems), plus multi-pass statement-to-prose alignment audits. No external journal peer review is claimed."

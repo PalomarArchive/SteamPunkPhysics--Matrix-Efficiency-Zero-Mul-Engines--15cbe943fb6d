@@ -5,7 +5,6 @@
     "PaperProofs.Sub225Complexity.counted_projectivePrefix_radix5_addCircuit_exact",
     "PaperProofs.Sub225Complexity.counted_pureFourTap_ringCircuit_crossings_exact",
     "PaperProofs.Sub225Complexity.counted_hybrid_incidence_ringCircuit_sub225_exact",
-    "PaperProofs.Sub225Complexity.counted_refreshed_continued_update_ringCircuit_sub225",
     "PaperProofs.HyperplaneIncidence.invertible5_incidence_reconstruction_exact",
     "PaperProofs.HyperplaneIncidence.slice_mode_diff_recovers_tap_exact",
     "PaperProofs.HyperplaneIncidence.affineLine_five_point_mode_denoises_exact",

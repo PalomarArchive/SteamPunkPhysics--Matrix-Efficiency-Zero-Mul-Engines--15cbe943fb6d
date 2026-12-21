@@ -9,6 +9,7 @@
     "PaperProofs.HyperplaneIncidence.invertible5_incidence_reconstruction_exact",
     "PaperProofs.HyperplaneIncidence.slice_mode_diff_recovers_tap_exact",
     "PaperProofs.HyperplaneIncidence.affineLine_five_point_mode_denoises_exact",
+    "PaperProofs.HyperplaneIncidence.blind_operator_direction_and_profile_identification_exact",
     "PaperProofs.SharedTernaryHorner.nafRecode_existsUnique_and_hamming_le",
     "PaperProofs.SharedTernaryHorner.counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook"
   ],

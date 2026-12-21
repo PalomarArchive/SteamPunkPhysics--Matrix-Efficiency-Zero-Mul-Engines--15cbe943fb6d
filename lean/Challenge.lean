@@ -9,11 +9,13 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.Tactic
 
-/-! # Challenge Statements: Counted Sub-`N^(9/4)` Incidence Circuits, Blind `𝔽_5^d` Recovery, and Zero-Multiplier Shared-`T5` Horner Circuits
-Nine principal formal theorems across three groups: (1) `Sub225Complexity` counted `[AddCommGroup R]`
+/-! # Challenge Statements: Counted Sub-`N^(9/4)` Incidence Circuits, Blind `𝔽_5^d` Operator Identification, and Zero-Multiplier Shared-`T5` Horner Circuits
+Ten principal formal theorems across three groups: (1) `Sub225Complexity` counted `[AddCommGroup R]`
 and `[CommRing R]` circuits breaking `N^(9/4)` and `(1/2) N^(9/4)`; (2) `HyperplaneIncidence`
-`[Invertible (5 : R)]` reconstruction and outlier-immune blind recovery; (3) `SharedTernaryHorner`
-canonical NAF sparsity and counted zero-multiplier shared-`T5` sub-schoolbook circuits. -/
+`[Invertible (5 : R)]` reconstruction, outlier-immune slice/line denoising, and end-to-end blind
+hidden-direction, tap-profile, baseline, and outlier operator identification with canonical
+uniqueness; (3) `SharedTernaryHorner` canonical NAF sparsity and counted zero-multiplier shared-`T5`
+sub-schoolbook circuits. -/
 
 @[expose] public section
 
@@ -68,6 +70,73 @@ theorem invertible5_incidence_reconstruction_exact {R : Type*} [CommRing R] [Inv
     (⅟(5 : R)) ^ (d - 1) * (pooled f y - (mu5 d : R) * totalSum f) = f y ∧
     f y = -(⅟(5 : R)) ^ (d - 1) * (mu5 d : R) * totalSum f +
       ∑ p ∈ canonDirs d, (⅟(5 : R)) ^ (d - 1) * sliceSum f p (dot5 p y) := by sorry
+def boyerMooreStep {α : Type*} [DecidableEq α] (st : α × ℕ) (y : α) : α × ℕ :=
+  if st.2 = 0 then (y, 1)
+  else if y = st.1 then (st.1, st.2 + 1)
+  else (st.1, st.2 - 1)
+def boyerMooreCandidate {α : Type*} [DecidableEq α] (default : α) (l : List α) : α :=
+  (l.foldl boyerMooreStep (default, 0)).1
+def allVec5 (d : ℕ) : List (Vec5 d) :=
+  Nat.rec [(fun i : Fin 0 => Fin.elim0 i)]
+    (fun _ prev =>
+      ([0, 1, 2, 3, 4] : List (ZMod 5)).flatMap fun a =>
+        prev.map (fun v => Fin.cons a v))
+    d
+def canonDirList (d : ℕ) : List (Vec5 d) :=
+  (allVec5 d).filter (fun p => isCanonicalDir p)
+def shiftDisagreements {R : Type*} [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (h : Vec5 d) : ℕ :=
+  ((Finset.univ : Finset (Vec5 d)).filter (fun x => obs (x + h) ≠ obs x)).card
+def blindKernelDir {R : Type*} [DecidableEq R] {d : ℕ} (obs : Vec5 d → R) : Vec5 d :=
+  (canonDirList d).foldl
+    (fun best h => if shiftDisagreements obs h < shiftDisagreements obs best then h else best)
+    ((canonDirList d).headD 0)
+def blindDenoise {R : Type*} [AddCommGroup R] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (x : Vec5 d) : R :=
+  boyerMooreCandidate 0
+    (List.ofFn (fun j : Fin 5 => obs (x + (j.val : ZMod 5) • blindKernelDir obs)))
+def blindTapProfile {R : Type*} [CommRing R] [Invertible (5 : R)] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (q : Vec5 d) (t : ZMod 5) : R :=
+  if q ∈ canonDirs d ∧ t ≠ 0 then
+    (⅟(5 : R)) ^ (d - 1) * (sliceSum (blindDenoise obs) q t - sliceSum (blindDenoise obs) q 0)
+  else 0
+def blindActiveSupport {R : Type*} [CommRing R] [Invertible (5 : R)] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) : Finset (Vec5 d) :=
+  (canonDirs d).filter (fun q => decide (∃ t : ZMod 5, blindTapProfile obs q t ≠ 0))
+def blindBaseline {R : Type*} [AddCommGroup R] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) : R :=
+  blindDenoise obs 0
+def blindOutlierField {R : Type*} [AddCommGroup R] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (x : Vec5 d) : R :=
+  obs x - blindDenoise obs x
+theorem blind_operator_direction_and_profile_identification_exact
+    {R : Type*} [CommRing R] [Invertible (5 : R)] [DecidableEq R]
+    {d : ℕ} {S : Finset (Vec5 d)} (hS : S ⊆ canonDirs d) (hmd : S.card < d)
+    (u_base : R) (c : Vec5 d → ZMod 5 → R)
+    (hc0 : ∀ p : Vec5 d, c p 0 = 0)
+    (hact : ∀ p ∈ canonDirs d, p ∈ S ↔ ∃ t : ZMod 5, c p t ≠ 0)
+    (E : Vec5 d → R)
+    (hbudget : 4 * ((Finset.univ : Finset (Vec5 d)).filter (fun x => E x ≠ 0)).card < 5 ^ (d - S.card))
+    (hline : ∀ h ∈ canonDirs d, (∀ p ∈ S, dot5 p h = 0) →
+      ∀ x : Vec5 d, ((Finset.univ : Finset (ZMod 5)).filter (fun t => E (x + t • h) ≠ 0)).card ≤ 2) :
+    let w : Vec5 d → R := fun x => u_base + ∑ p ∈ S, c p (dot5 p x)
+    let obs : Vec5 d → R := fun x => w x + E x
+    (blindKernelDir obs ∈ canonDirs d ∧ ∀ p ∈ S, dot5 p (blindKernelDir obs) = 0) ∧
+    (∀ x : Vec5 d, blindDenoise obs x = w x) ∧
+    (blindActiveSupport obs = S ∧
+      ∀ q ∈ canonDirs d, ∀ t : ZMod 5, blindTapProfile obs q t = c q t) ∧
+    (blindBaseline obs = u_base ∧
+      (∀ x : Vec5 d, blindOutlierField obs x = E x) ∧
+      (∀ x : Vec5 d,
+        obs x = blindBaseline obs +
+          (∑ q ∈ blindActiveSupport obs, blindTapProfile obs q (dot5 q x)) +
+          blindOutlierField obs x)) ∧
+    (∀ (u' : R) (S' : Finset (Vec5 d)) (c' : Vec5 d → ZMod 5 → R),
+      S' ⊆ canonDirs d →
+      (∀ p : Vec5 d, c' p 0 = 0) →
+      (∀ p ∈ canonDirs d, p ∈ S' ↔ ∃ t : ZMod 5, c' p t ≠ 0) →
+      (∀ x : Vec5 d, u' + (∑ p ∈ S', c' p (dot5 p x)) = w x) →
+      u' = u_base ∧ S' = S ∧ ∀ q ∈ canonDirs d, ∀ t : ZMod 5, c' q t = c q t) := by sorry
 
 inductive AddOp (W : Type) where
   | copy (w : W) | zero | neg (w : W) | add (w₁ w₂ : W) | sub (w₁ w₂ : W)

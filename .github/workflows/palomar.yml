@@ -12,7 +12,7 @@ jobs:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
       pipeline_commit: caa497978142027688f3644be6a876fc0a797180
-      request_id: matrixeff001
+      request_id: matrixeff002
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I am a responsible author or maintainer"}'

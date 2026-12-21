@@ -130,14 +130,14 @@ To reason cleanly without sleight of hand, Paper 1 and Paper 2 explicitly separa
 +-------------------------------------------------+-------------------------------------------------+
                                                   |
                          7 Shared `CartesianGridBoundary` Bridge Theorems
-                        (`128 + 155 - 7 = 276` Distinct Theorems Jointly)
+                        (`128 + 156 - 7 = 277` Distinct Theorems Jointly)
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-|  PAPER 2: "The N^2.25 Barrier Is a Model, Not a Law" (155 Lean 4 Theorems, 0 sorry)               |
+|  PAPER 2: "The N^2.25 Barrier Is a Model, Not a Law" (156 Lean 4 Theorems, 0 sorry)               |
 |  -----------------------------------------------------------------------------------------------  |
 |  * Turns every constructive escape from Model 1 into counted circuit theorems & compiled silicon: |
-|    - `CartesianGridBoundary.lean` (7 shared thms), `HyperplaneIncidence.lean` (72 thms) &         |
+|    - `CartesianGridBoundary.lean` (7 shared thms), `HyperplaneIncidence.lean` (73 thms) &         |
 |      `Sub225Complexity.lean` (46 thms):                                                           |
 |      0-mul pruned & projective-prefix radix-5 `AddCircuit` (`Z = R B`), `[Invertible (5 : R)]`    |
 |      reconstruction, blind 4-term `A = u 1^T + 1 v^T + C R + E` forward/adjoint untangling,       |

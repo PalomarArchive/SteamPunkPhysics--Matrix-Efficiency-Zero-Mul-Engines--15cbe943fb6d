@@ -1831,6 +1831,747 @@ def ofAddCircuit : {W₁ W₂ : Type} → AddCircuit W₁ W₂ → RingCircuit W
 
 end RingCircuit
 
+/-! ## Part 10: End-to-End Blind Hidden-Direction, Tap-Profile, Baseline & Outlier Identification -/
+
+/-- Exhaustive computable enumeration of `(ZMod 5)^d` constructed without pattern-matching helpers
+so `Challenge` and `Solution` export identical kernel declaration ASTs. -/
+def allVec5 (d : ℕ) : List (Vec5 d) :=
+  Nat.rec [(fun i : Fin 0 => Fin.elim0 i)]
+    (fun _ prev =>
+      ([0, 1, 2, 3, 4] : List (ZMod 5)).flatMap fun a =>
+        prev.map (fun v => Fin.cons a v))
+    d
+
+/-- Exhaustive computable list of canonical projective directions in `(ZMod 5)^d`. -/
+def canonDirList (d : ℕ) : List (Vec5 d) :=
+  (allVec5 d).filter (fun p => isCanonicalDir p)
+
+/-- Empirical finite-difference shift-disagreement count `#{x ∈ 𝔽_5^d | obs (x + h) ≠ obs x}`
+computed solely from the raw observations `obs`. -/
+def shiftDisagreements {R : Type*} [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (h : Vec5 d) : ℕ :=
+  ((Finset.univ : Finset (Vec5 d)).filter (fun x => obs (x + h) ≠ obs x)).card
+
+/-- Blind kernel-direction estimator: selects a canonical projective direction `h ∈ canonDirs d`
+minimizing `shiftDisagreements obs h` using only `obs` (no knowledge of `S`, `|S|`, or `r`). -/
+def blindKernelDir {R : Type*} [DecidableEq R] {d : ℕ} (obs : Vec5 d → R) : Vec5 d :=
+  (canonDirList d).foldl
+    (fun best h => if shiftDisagreements obs h < shiftDisagreements obs best then h else best)
+    ((canonDirList d).headD 0)
+
+/-- Blind 5-point affine-line denoiser via one-pass Boyer–Moore majority voting along
+`blindKernelDir obs`, using only `obs`. -/
+def blindDenoise {R : Type*} [AddCommGroup R] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (x : Vec5 d) : R :=
+  boyerMooreCandidate 0
+    (List.ofFn (fun j : Fin 5 => obs (x + (j.val : ZMod 5) • blindKernelDir obs)))
+
+/-- Blind Radon-contrast tap-profile estimator recovering the zero-anchored profile at every
+candidate projective direction `q ∈ canonDirs d` and phase residue `t : ZMod 5` from `obs` alone. -/
+def blindTapProfile {R : Type*} [CommRing R] [Invertible (5 : R)] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (q : Vec5 d) (t : ZMod 5) : R :=
+  if q ∈ canonDirs d ∧ t ≠ 0 then
+    (⅟(5 : R)) ^ (d - 1) * (sliceSum (blindDenoise obs) q t - sliceSum (blindDenoise obs) q 0)
+  else 0
+
+/-- Blind active-direction support estimator recovering the hidden subset `S ⊆ canonDirs d`
+from `obs` alone. -/
+def blindActiveSupport {R : Type*} [CommRing R] [Invertible (5 : R)] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) : Finset (Vec5 d) :=
+  (canonDirs d).filter (fun q => decide (∃ t : ZMod 5, blindTapProfile obs q t ≠ 0))
+
+/-- Blind scalar baseline estimator from `obs` alone. -/
+def blindBaseline {R : Type*} [AddCommGroup R] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) : R :=
+  blindDenoise obs 0
+
+/-- Blind sparse arbitrary-magnitude corruption estimator from `obs` alone. -/
+def blindOutlierField {R : Type*} [AddCommGroup R] [DecidableEq R] {d : ℕ}
+    (obs : Vec5 d → R) (x : Vec5 d) : R :=
+  obs x - blindDenoise obs x
+
+private theorem mem_zmod5_list : ∀ a : ZMod 5, a ∈ ([0, 1, 2, 3, 4] : List (ZMod 5)) := by
+  decide
+
+private theorem mem_allVec5 : ∀ {d : ℕ} (x : Vec5 d), x ∈ allVec5 d
+  | 0, x => by
+    have hx : x = (fun i : Fin 0 => Fin.elim0 i) := by
+      funext i
+      exact Fin.elim0 i
+    simp [allVec5, hx]
+  | d + 1, x => by
+    change x ∈ ([0, 1, 2, 3, 4] : List (ZMod 5)).flatMap
+      (fun a => (allVec5 d).map (fun v => Fin.cons a v))
+    rw [List.mem_flatMap]
+    refine ⟨x 0, mem_zmod5_list (x 0), ?_⟩
+    rw [List.mem_map]
+    exact ⟨Fin.tail x, mem_allVec5 (Fin.tail x), Fin.cons_self_tail x⟩
+
+private theorem mem_canonDirList {d : ℕ} {p : Vec5 d} :
+    p ∈ canonDirList d ↔ p ∈ canonDirs d := by
+  simp [canonDirList, mem_allVec5, canonDirs]
+
+private theorem stdBasis5_zero_mem_canonDirs {d : ℕ} (hd : 1 ≤ d) :
+    stdBasis5 ⟨0, hd⟩ ∈ canonDirs d := by
+  rw [mem_canonDirs]
+  refine ⟨⟨0, hd⟩, ?_, ?_⟩
+  · simp [stdBasis5]
+  · intro j hj
+    have hne : j ≠ ⟨0, hd⟩ := ne_of_gt hj
+    simp [stdBasis5, hne]
+
+private theorem foldl_min_spec {α : Type*} (score : α → ℕ) :
+    ∀ (xs : List α) (init : α),
+      let res := xs.foldl (fun best h => if score h < score best then h else best) init
+      res ∈ init :: xs ∧ score res ≤ score init ∧ ∀ y ∈ xs, score res ≤ score y
+  | [], init => ⟨List.mem_cons_self, le_rfl, fun _ hy => nomatch hy⟩
+  | x :: xs, init => by
+    let init' := if score x < score init then x else init
+    have hstep := foldl_min_spec score xs init'
+    have hinit'_mem : init' = x ∨ init' = init := by
+      dsimp [init']
+      split_ifs <;> [exact Or.inl rfl; exact Or.inr rfl]
+    have hle_init : score init' ≤ score init := by
+      dsimp [init']
+      split_ifs with hlt
+      · exact Nat.le_of_lt hlt
+      · exact le_rfl
+    have hle_x : score init' ≤ score x := by
+      dsimp [init']
+      split_ifs with hlt
+      · exact le_rfl
+      · exact Nat.not_lt.mp hlt
+    refine ⟨?_, le_trans hstep.2.1 hle_init, ?_⟩
+    · change xs.foldl (fun best h => if score h < score best then h else best) init' ∈ init :: x :: xs
+      rcases List.mem_cons.mp hstep.1 with h_eq | h_tl
+      · rcases hinit'_mem with hx | hi
+        · rw [h_eq, hx]
+          exact List.mem_cons_of_mem init List.mem_cons_self
+        · rw [h_eq, hi]
+          exact List.mem_cons_self
+      · exact List.mem_cons_of_mem init (List.mem_cons_of_mem x h_tl)
+    · intro y hy
+      rcases List.mem_cons.mp hy with rfl | h_tl
+      · exact le_trans hstep.2.1 hle_x
+      · exact hstep.2.2 y h_tl
+
+private theorem blindKernelDir_mem_and_min {R : Type*} [DecidableEq R] {d : ℕ}
+    (hd : 1 ≤ d) (obs : Vec5 d → R) :
+    blindKernelDir obs ∈ canonDirs d ∧
+    ∀ h ∈ canonDirs d, shiftDisagreements obs (blindKernelDir obs) ≤ shiftDisagreements obs h := by
+  have hne_mem : stdBasis5 ⟨0, hd⟩ ∈ canonDirList d :=
+    mem_canonDirList.mpr (stdBasis5_zero_mem_canonDirs hd)
+  cases hlist : canonDirList d with
+  | nil =>
+    rw [hlist] at hne_mem
+    nomatch hne_mem
+  | cons h₀ hs =>
+    have hspec := foldl_min_spec (shiftDisagreements obs) (h₀ :: hs) h₀
+    have hbd : blindKernelDir obs =
+        (h₀ :: hs).foldl
+          (fun best h => if shiftDisagreements obs h < shiftDisagreements obs best then h else best)
+          h₀ := by
+      simp [blindKernelDir, hlist]
+    rw [hbd]
+    refine ⟨?_, ?_⟩
+    · apply mem_canonDirList.mp
+      rw [hlist]
+      rcases List.mem_cons.mp hspec.1 with heq | hmem
+      · rw [heq]
+        exact List.mem_cons_self
+      · exact hmem
+    · intro h hh
+      have hh_list : h ∈ h₀ :: hs := by
+        rw [← hlist]
+        exact mem_canonDirList.mpr hh
+      exact hspec.2.2 h hh_list
+
+private theorem canonDirs_pair_linearIndependent {d : ℕ} {q p : Vec5 d}
+    (hq : q ∈ canonDirs d) (hp : p ∈ canonDirs d) (hne : q ≠ p) :
+    LinearIndependent (ZMod 5) (![q, p] : Fin 2 → Vec5 d) := by
+  rw [Fintype.linearIndependent_iff]
+  intro g hg
+  have hsum : g 0 • q + g 1 • p = 0 := by
+    simpa [Fin.sum_univ_two] using hg
+  by_cases hg0 : g 0 = 0
+  · have hp0 : g 1 • p = 0 := by simpa [hg0] using hsum
+    have hg1 : g 1 = 0 := by
+      by_contra h1
+      apply canonDir_ne_zero hp
+      funext i
+      have hi := congrFun hp0 i
+      simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hi
+      exact (mul_eq_zero.mp hi).resolve_left h1
+    intro i
+    fin_cases i <;> assumption
+  · by_cases hg1 : g 1 = 0
+    · have hq0 : g 0 • q = 0 := by simpa [hg1] using hsum
+      exact False.elim (canonDir_ne_zero hq (by
+        funext i
+        have hi := congrFun hq0 i
+        simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hi
+        exact (mul_eq_zero.mp hi).resolve_left hg0))
+    · let c₀ : (ZMod 5)ˣ := Units.mk0 (g 0) hg0
+      let c₁ : (ZMod 5)ˣ := Units.mk0 (-g 1) (neg_ne_zero.mpr hg1)
+      have hscale : unitScale c₀ q = unitScale c₁ p := by
+        funext i
+        have hi := congrFun hsum i
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hi
+        simp only [unitScale, c₀, c₁, Units.val_mk0]
+        linear_combination hi
+      have hqp := (unitScale_injective (mem_canonDirs.mp hq) (mem_canonDirs.mp hp) hscale).2
+      exact False.elim (hne hqp)
+
+private theorem sliceSum_other_canonDir_const {R : Type*} [CommRing R] {d : ℕ}
+    {q p : Vec5 d} (hq : q ∈ canonDirs d) (hp : p ∈ canonDirs d) (hne : q ≠ p)
+    (cp : ZMod 5 → R) (t : ZMod 5) :
+    sliceSum (fun x => cp (dot5 p x)) q t =
+      ((5 ^ (d - 2) : ℕ) : R) * ∑ u : ZMod 5, cp u := by
+  have hli : LinearIndependent (ZMod 5) (![q, p] : Fin 2 → Vec5 d) :=
+    canonDirs_pair_linearIndependent hq hp hne
+  unfold sliceSum
+  have hpart :
+      ∑ x ∈ Finset.univ.filter (fun x : Vec5 d => dot5 q x = t), cp (dot5 p x) =
+      ∑ u ∈ (Finset.univ : Finset (ZMod 5)),
+        ∑ x ∈ (Finset.univ.filter (fun x : Vec5 d => dot5 q x = t)).filter
+          (fun x => dot5 p x = u), cp (dot5 p x) := by
+    exact (Finset.sum_fiberwise_of_maps_to (fun _ _ => Finset.mem_univ _) _).symm
+  rw [hpart, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro u _
+  have hcongr :
+      ∑ x ∈ (Finset.univ.filter (fun x : Vec5 d => dot5 q x = t)).filter
+        (fun x => dot5 p x = u), cp (dot5 p x) =
+      ∑ _x ∈ (Finset.univ.filter (fun x : Vec5 d => dot5 q x = t)).filter
+        (fun x => dot5 p x = u), cp u := by
+    apply Finset.sum_congr rfl
+    intro x hx
+    rw [(Finset.mem_filter.mp hx).2]
+  rw [hcongr, Finset.sum_const, nsmul_eq_mul]
+  have hset :
+      (Finset.univ.filter (fun x : Vec5 d => dot5 q x = t)).filter (fun x => dot5 p x = u) =
+      Finset.univ.filter
+        (fun x : Vec5 d => dot5 ((![q, p] : Fin 2 → Vec5 d) 0) x = t ∧
+          ∀ r : Fin 1, dot5 ((![q, p] : Fin 2 → Vec5 d) r.succ) x = (fun _ : Fin 1 => u) r) := by
+    ext x
+    simp
+  rw [hset, (linearIndep_hyperplane_joint_fiber_card hli t (fun _ : Fin 1 => u)).2]
+
+private theorem radon_contrast_canonDirs_exact {R : Type*} [CommRing R] {d : ℕ}
+    {S : Finset (Vec5 d)} (hS : S ⊆ canonDirs d)
+    (u_base : R) (c : Vec5 d → ZMod 5 → R) (hc0 : ∀ p : Vec5 d, c p 0 = 0)
+    {q : Vec5 d} (hq : q ∈ canonDirs d) (t : ZMod 5) :
+    let w : Vec5 d → R := fun x => u_base + ∑ p ∈ S, c p (dot5 p x)
+    sliceSum w q t - sliceSum w q 0 =
+      ((5 ^ (d - 1) : ℕ) : R) * (if q ∈ S then c q t else 0) := by
+  dsimp only
+  have hsplit : ∀ s : ZMod 5,
+      sliceSum (fun x => u_base + ∑ p ∈ S, c p (dot5 p x)) q s =
+      ((5 ^ (d - 1) : ℕ) : R) * u_base +
+        ∑ p ∈ S, sliceSum (fun x => c p (dot5 p x)) q s := by
+    intro s
+    unfold sliceSum
+    rw [Finset.sum_add_distrib, Finset.sum_const, hyperplane_fibre_card hq s,
+      nsmul_eq_mul, Finset.sum_comm]
+  rw [hsplit t, hsplit 0, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
+  by_cases hqS : q ∈ S
+  · simp only [hqS, ↓reduceIte]
+    rw [← Finset.add_sum_erase S _ hqS]
+    have hrest :
+        ∑ p ∈ S.erase q,
+          (sliceSum (fun x => c p (dot5 p x)) q t -
+            sliceSum (fun x => c p (dot5 p x)) q 0) = 0 := by
+      apply Finset.sum_eq_zero
+      intro p hp_er
+      have hpq : q ≠ p := Ne.symm (Finset.mem_erase.mp hp_er).1
+      have hp_can : p ∈ canonDirs d := hS (Finset.mem_erase.mp hp_er).2
+      rw [sliceSum_other_canonDir_const hq hp_can hpq (c p) t,
+        sliceSum_other_canonDir_const hq hp_can hpq (c p) 0, sub_self]
+    rw [hrest, add_zero]
+    have hqt : sliceSum (fun x => c q (dot5 q x)) q t = ((5 ^ (d - 1) : ℕ) : R) * c q t := by
+      unfold sliceSum
+      have hc : ∑ x ∈ Finset.univ.filter (fun x : Vec5 d => dot5 q x = t), c q (dot5 q x) =
+          ∑ _x ∈ Finset.univ.filter (fun x : Vec5 d => dot5 q x = t), c q t := by
+        apply Finset.sum_congr rfl
+        intro x hx
+        rw [(Finset.mem_filter.mp hx).2]
+      rw [hc, Finset.sum_const, hyperplane_fibre_card hq t, nsmul_eq_mul]
+    have hq0 : sliceSum (fun x => c q (dot5 q x)) q 0 = 0 := by
+      unfold sliceSum
+      apply Finset.sum_eq_zero
+      intro x hx
+      rw [(Finset.mem_filter.mp hx).2, hc0 q]
+    rw [hqt, hq0, sub_zero]
+  · simp only [hqS, ↓reduceIte, mul_zero]
+    apply Finset.sum_eq_zero
+    intro p hpS
+    have hpq : q ≠ p := fun h => hqS (h ▸ hpS)
+    rw [sliceSum_other_canonDir_const hq (hS hpS) hpq (c p) t,
+      sliceSum_other_canonDir_const hq (hS hpS) hpq (c p) 0, sub_self]
+
+private theorem kernel_finset_card_ge {d : ℕ} (S : Finset (Vec5 d)) (hle : S.card ≤ d) :
+    5 ^ (d - S.card) ≤
+      ((Finset.univ : Finset (Vec5 d)).filter (fun z : Vec5 d => ∀ p ∈ S, dot5 p z = 0)).card := by
+  let K := (Finset.univ : Finset (Vec5 d)).filter (fun z : Vec5 d => ∀ p ∈ S, dot5 p z = 0)
+  let proj (x : Vec5 d) : S → ZMod 5 := fun p => dot5 p.1 x
+  let Im := (Finset.univ : Finset (Vec5 d)).image proj
+  have hpart : (Finset.univ : Finset (Vec5 d)).card =
+      ∑ y ∈ Im, ((Finset.univ : Finset (Vec5 d)).filter (fun x => proj x = y)).card :=
+    Finset.card_eq_sum_card_fiberwise (fun x hx => Finset.mem_image_of_mem proj hx)
+  have hfib : ∀ y ∈ Im,
+      ((Finset.univ : Finset (Vec5 d)).filter (fun x => proj x = y)).card = K.card := by
+    intro y hy
+    obtain ⟨x₀, _, rfl⟩ := Finset.mem_image.mp hy
+    apply Finset.card_bij (fun x _ => x - x₀)
+    · intro x hx
+      have hpx : proj x = proj x₀ := (Finset.mem_filter.mp hx).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      intro p hp
+      have hp_eq : dot5 p x = dot5 p x₀ := congrFun hpx ⟨p, hp⟩
+      rw [dot5_sub_right, hp_eq, sub_self]
+    · intro x₁ _ x₂ _ hsub
+      exact sub_left_injective hsub
+    · intro z hz
+      have hzk : ∀ p ∈ S, dot5 p z = 0 := (Finset.mem_filter.mp hz).2
+      refine ⟨x₀ + z, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, add_sub_cancel_left x₀ z⟩
+      funext ⟨p, hp⟩
+      dsimp [proj]
+      have hadd : dot5 p (x₀ + z) = dot5 p x₀ + dot5 p z := by
+        simpa using dot5_add_smul_right p x₀ z 1
+      rw [hadd, hzk p hp, add_zero]
+  rw [Finset.card_univ, card_vec5, Finset.sum_congr rfl hfib, Finset.sum_const,
+    smul_eq_mul] at hpart
+  have hIm_le : Im.card ≤ 5 ^ S.card := by
+    calc Im.card ≤ Fintype.card (S → ZMod 5) := Finset.card_le_univ Im
+      _ = 5 ^ S.card := by rw [Fintype.card_fun, ZMod.card 5, Fintype.card_coe]
+  have hpow : 5 ^ S.card * 5 ^ (d - S.card) = 5 ^ d := by
+    rw [← pow_add, Nat.add_sub_of_le hle]
+  have hmul_le : 5 ^ S.card * 5 ^ (d - S.card) ≤ 5 ^ S.card * K.card := by
+    rw [hpow, hpart]
+    exact Nat.mul_le_mul_right K.card hIm_le
+  exact Nat.le_of_mul_le_mul_left hmul_le (by positivity : 0 < 5 ^ S.card)
+
+private theorem nonKernel_shift_support_ge {R : Type*} [CommRing R] [Invertible (5 : R)]
+    [DecidableEq R] {d : ℕ} {S : Finset (Vec5 d)} (hS : S ⊆ canonDirs d) (hle : S.card ≤ d)
+    (u_base : R) (c : Vec5 d → ZMod 5 → R) (hc0 : ∀ p : Vec5 d, c p 0 = 0)
+    (hact_S : ∀ p ∈ S, ∃ t : ZMod 5, c p t ≠ 0)
+    {h' : Vec5 d} (hnot_orth : ¬ ∀ p ∈ S, dot5 p h' = 0) :
+    let w : Vec5 d → R := fun x => u_base + ∑ p ∈ S, c p (dot5 p x)
+    5 ^ (d - S.card) ≤ ((Finset.univ : Finset (Vec5 d)).filter (fun x => w (x + h') ≠ w x)).card := by
+  dsimp only
+  let w : Vec5 d → R := fun x => u_base + ∑ p ∈ S, c p (dot5 p x)
+  push_neg at hnot_orth
+  obtain ⟨p₀, hp₀S, hδ⟩ := hnot_orth
+  have hex_ne : ∃ x₀ : Vec5 d, w (x₀ + h') ≠ w x₀ := by
+    by_contra hall_eq
+    push_neg at hall_eq
+    let u' : R := ∑ p ∈ S, (c p (dot5 p h') - c p 0)
+    let c' : Vec5 d → ZMod 5 → R :=
+      fun p u => (c p (u + dot5 p h') - c p u) - (c p (dot5 p h') - c p 0)
+    have hc'0 : ∀ p : Vec5 d, c' p 0 = 0 := by
+      intro p
+      simp [c']
+    have hdiff_eq : ∀ x : Vec5 d,
+        u' + (∑ p ∈ S, c' p (dot5 p x)) = (0 : R) := by
+      intro x
+      have hwx : w (x + h') - w x = 0 := sub_eq_zero.mpr (hall_eq x)
+      have hexp : w (x + h') - w x = u' + ∑ p ∈ S, c' p (dot5 p x) := by
+        dsimp [w, u', c']
+        rw [add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro p _
+        have hdot : dot5 p (x + h') = dot5 p x + dot5 p h' := by
+          simpa using dot5_add_smul_right p x h' 1
+        rw [hdot]
+        ring
+      rw [← hexp, hwx]
+    have hradon : ∀ u : ZMod 5, c' p₀ u = 0 := by
+      intro u
+      have hrc := radon_contrast_canonDirs_exact hS u' c' hc'0 (hS hp₀S) u
+      dsimp only at hrc
+      simp only [hdiff_eq, hp₀S, ↓reduceIte] at hrc
+      have hz0 : sliceSum (fun _ : Vec5 d => (0 : R)) p₀ u = 0 := by simp [sliceSum]
+      have hz1 : sliceSum (fun _ : Vec5 d => (0 : R)) p₀ 0 = 0 := by simp [sliceSum]
+      rw [hz0, hz1, sub_self] at hrc
+      have hcast : ((5 ^ (d - 1) : ℕ) : R) = (5 : R) ^ (d - 1) := by push_cast; rfl
+      rw [hcast] at hrc
+      have hmul := congrArg (fun z => (⅟(5 : R)) ^ (d - 1) * z) hrc.symm
+      simpa [← mul_assoc, ← mul_pow] using hmul
+    let δ : ZMod 5 := dot5 p₀ h'
+    let κ : R := c p₀ δ - c p₀ 0
+    have hstep_const : ∀ u : ZMod 5, c p₀ (u + δ) - c p₀ u = κ := by
+      intro u
+      have hu := hradon u
+      dsimp [c', δ, κ] at hu ⊢
+      exact sub_eq_zero.mp hu
+    have hsum_zero : (∑ u : ZMod 5, (c p₀ (u + δ) - c p₀ u)) = 0 := by
+      rw [Finset.sum_sub_distrib]
+      have hshift : (∑ u : ZMod 5, c p₀ (u + δ)) = ∑ u : ZMod 5, c p₀ u :=
+        Equiv.sum_comp (Equiv.addRight δ) (c p₀)
+      rw [hshift, sub_self]
+    have h5κ : (5 : R) * κ = 0 := by
+      have hconst_sum : (∑ _u : ZMod 5, κ) = (5 : R) * κ := by
+        rw [Finset.sum_const, Finset.card_univ, ZMod.card 5, nsmul_eq_mul]
+        norm_num
+      rw [← hconst_sum, ← Finset.sum_congr rfl (fun u _ => hstep_const u), hsum_zero]
+    have hκ0 : κ = 0 := by
+      have hm := congrArg (fun z => ⅟(5 : R) * z) h5κ
+      simpa [← mul_assoc] using hm
+    have hper : ∀ n : ℕ, c p₀ ((n : ZMod 5) * δ) = 0 := by
+      intro n
+      induction n with
+      | zero => simpa using hc0 p₀
+      | succ n ih =>
+        have hst := hstep_const ((n : ZMod 5) * δ)
+        rw [hκ0] at hst
+        have hadd_eq : ((n + 1 : ℕ) : ZMod 5) * δ = (n : ZMod 5) * δ + δ := by
+          push_cast; ring
+        rw [hadd_eq, sub_eq_zero.mp hst, ih]
+    obtain ⟨t₀, ht₀⟩ := hact_S p₀ hp₀S
+    apply ht₀
+    have hgen : (((t₀ * δ⁻¹).val : ℕ) : ZMod 5) * δ = t₀ := by
+      rw [ZMod.natCast_zmod_val, inv_mul_cancel_right₀ hδ]
+    rw [← hgen]
+    exact hper (t₀ * δ⁻¹).val
+  obtain ⟨x₀, hx₀⟩ := hex_ne
+  let K := (Finset.univ : Finset (Vec5 d)).filter (fun z : Vec5 d => ∀ p ∈ S, dot5 p z = 0)
+  have hK_le : K.card ≤
+      ((Finset.univ : Finset (Vec5 d)).filter (fun x => w (x + h') ≠ w x)).card := by
+    apply Finset.card_le_card_of_injOn (fun z => x₀ + z)
+    · intro z hz
+      have hzk : ∀ p ∈ S, dot5 p z = 0 := (Finset.mem_filter.mp hz).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      have hw_z : ∀ y : Vec5 d, w (y + z) = w y := by
+        intro y
+        dsimp [w]
+        congr 1
+        apply Finset.sum_congr rfl
+        intro p hp
+        have hd_yz : dot5 p (y + z) = dot5 p y + dot5 p z := by
+          simpa using dot5_add_smul_right p y z 1
+        rw [hd_yz, hzk p hp, add_zero]
+      have hcomm : x₀ + z + h' = x₀ + h' + z := by abel
+      rw [hcomm, hw_z (x₀ + h'), hw_z x₀]
+      exact hx₀
+    · intro z₁ _ z₂ _ heq
+      exact add_left_cancel heq
+  exact le_trans (kernel_finset_card_ge S hle) hK_le
+
+/-- **End-to-End Blind Hidden-Direction, Tap-Profile, Baseline & Outlier Operator Identification
+(`blind_operator_direction_and_profile_identification_exact`):**
+Over every `[CommRing R] [Invertible (5 : R)] [DecidableEq R]`, suppose an unknown hidden active
+direction subset `S ⊆ canonDirs d` (`S.card < d`, with **no** `𝔽_5`-linear independence assumption
+on `S`), unknown zero-anchored tap profiles `c : Vec5 d → ZMod 5 → R` (`c p 0 = 0`, active iff
+`p ∈ S`), an unknown scalar baseline `u_base : R`, and an unknown sparse arbitrary-magnitude
+corruption field `E : Vec5 d → R` generate the single observed table
+`obs x = u_base + (∑ p ∈ S, c p (dot5 p x)) + E x`.
+Under explicit noise identifiability (`4 * |supp(E)| < 5^(d - |S|)` and `≤ 2` corruptions per
+5-point kernel line—unconditionally satisfied by any `≤ 2` arbitrary-magnitude spikes whenever
+`|S| + 2 ≤ d`), the purely observation-driven computable estimators `blindKernelDir obs`,
+`blindDenoise obs`, `blindActiveSupport obs`, `blindTapProfile obs`, `blindBaseline obs`, and
+`blindOutlierField obs` (receiving **only `obs`**) achieve:
+1. **Blind kernel-direction discovery:** `blindKernelDir obs ∈ canonDirs d` and `∀ p ∈ S, dot5 p (blindKernelDir obs) = 0`;
+2. **Exact global wave denoising:** `∀ x, blindDenoise obs x = w x`;
+3. **Exact hidden direction-set & tap-profile identification:** `blindActiveSupport obs = S` and
+   `∀ q ∈ canonDirs d, ∀ t, blindTapProfile obs q t = c q t` (vanishing identically on all inactive directions `q ∉ S`);
+4. **Exact baseline & outlier-field recovery:** `blindBaseline obs = u_base` and `∀ x, blindOutlierField obs x = E x`; and
+5. **Canonical operator identifiability (uniqueness):** Any canonical zero-anchored decomposition
+   `(u', S', c')` (`S' ⊆ canonDirs d` of arbitrary size) generating `w` satisfies `u' = u_base`,
+   `S' = S`, and `c' = c` on `canonDirs d × ZMod 5`. -/
+theorem blind_operator_direction_and_profile_identification_exact
+    {R : Type*} [CommRing R] [Invertible (5 : R)] [DecidableEq R]
+    {d : ℕ} {S : Finset (Vec5 d)} (hS : S ⊆ canonDirs d) (hmd : S.card < d)
+    (u_base : R) (c : Vec5 d → ZMod 5 → R)
+    (hc0 : ∀ p : Vec5 d, c p 0 = 0)
+    (hact : ∀ p ∈ canonDirs d, p ∈ S ↔ ∃ t : ZMod 5, c p t ≠ 0)
+    (E : Vec5 d → R)
+    (hbudget : 4 * ((Finset.univ : Finset (Vec5 d)).filter (fun x => E x ≠ 0)).card < 5 ^ (d - S.card))
+    (hline : ∀ h ∈ canonDirs d, (∀ p ∈ S, dot5 p h = 0) →
+      ∀ x : Vec5 d, ((Finset.univ : Finset (ZMod 5)).filter (fun t => E (x + t • h) ≠ 0)).card ≤ 2) :
+    let w : Vec5 d → R := fun x => u_base + ∑ p ∈ S, c p (dot5 p x)
+    let obs : Vec5 d → R := fun x => w x + E x
+    (blindKernelDir obs ∈ canonDirs d ∧ ∀ p ∈ S, dot5 p (blindKernelDir obs) = 0) ∧
+    (∀ x : Vec5 d, blindDenoise obs x = w x) ∧
+    (blindActiveSupport obs = S ∧
+      ∀ q ∈ canonDirs d, ∀ t : ZMod 5, blindTapProfile obs q t = c q t) ∧
+    (blindBaseline obs = u_base ∧
+      (∀ x : Vec5 d, blindOutlierField obs x = E x) ∧
+      (∀ x : Vec5 d,
+        obs x = blindBaseline obs +
+          (∑ q ∈ blindActiveSupport obs, blindTapProfile obs q (dot5 q x)) +
+          blindOutlierField obs x)) ∧
+    (∀ (u' : R) (S' : Finset (Vec5 d)) (c' : Vec5 d → ZMod 5 → R),
+      S' ⊆ canonDirs d →
+      (∀ p : Vec5 d, c' p 0 = 0) →
+      (∀ p ∈ canonDirs d, p ∈ S' ↔ ∃ t : ZMod 5, c' p t ≠ 0) →
+      (∀ x : Vec5 d, u' + (∑ p ∈ S', c' p (dot5 p x)) = w x) →
+      u' = u_base ∧ S' = S ∧ ∀ q ∈ canonDirs d, ∀ t : ZMod 5, c' q t = c q t) := by
+  dsimp only
+  let w : Vec5 d → R := fun x => u_base + ∑ p ∈ S, c p (dot5 p x)
+  let obs : Vec5 d → R := fun x => w x + E x
+  have hd1 : 1 ≤ d := Nat.succ_le_of_lt (Nat.zero_lt_of_lt hmd)
+  let Esupp := (Finset.univ : Finset (Vec5 d)).filter (fun x => E x ≠ 0)
+  have hshift_card : ∀ h : Vec5 d,
+      ((Finset.univ : Finset (Vec5 d)).filter (fun x => E (x + h) ≠ 0)).card = Esupp.card := by
+    intro h
+    apply Finset.card_bij (fun x _ => x + h)
+    · intro x hx
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hx).2⟩
+    · intro x₁ _ x₂ _ heq
+      exact add_right_cancel heq
+    · intro y hy
+      exact ⟨y - h, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+        simpa [sub_add_cancel] using (Finset.mem_filter.mp hy).2⟩, sub_add_cancel y h⟩
+  have horth_upper : ∀ h : Vec5 d, (∀ p ∈ S, dot5 p h = 0) →
+      shiftDisagreements obs h ≤ 2 * Esupp.card := by
+    intro h horth
+    have hsub : (Finset.univ : Finset (Vec5 d)).filter (fun x => obs (x + h) ≠ obs x) ⊆
+        Esupp ∪ (Finset.univ : Finset (Vec5 d)).filter (fun x => E (x + h) ≠ 0) := by
+      intro x hx
+      have hne : obs (x + h) ≠ obs x := (Finset.mem_filter.mp hx).2
+      rw [Finset.mem_union]
+      by_contra hboth
+      push_neg at hboth
+      have hE1 : E x = 0 := by
+        by_contra h1
+        exact hboth.1 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1⟩)
+      have hE2 : E (x + h) = 0 := by
+        by_contra h2
+        exact hboth.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h2⟩)
+      have hw_eq : w (x + h) = w x := by
+        dsimp [w]
+        congr 1
+        apply Finset.sum_congr rfl
+        intro p hp
+        have hd_xh : dot5 p (x + h) = dot5 p x + dot5 p h := by
+          simpa using dot5_add_smul_right p x h 1
+        rw [hd_xh, horth p hp, add_zero]
+      apply hne
+      dsimp [obs]
+      rw [hw_eq, hE1, hE2]
+    calc shiftDisagreements obs h
+        ≤ (Esupp ∪ (Finset.univ : Finset (Vec5 d)).filter (fun x => E (x + h) ≠ 0)).card :=
+          Finset.card_le_card hsub
+      _ ≤ Esupp.card + ((Finset.univ : Finset (Vec5 d)).filter (fun x => E (x + h) ≠ 0)).card :=
+          Finset.card_union_le _ _
+      _ = 2 * Esupp.card := by rw [hshift_card h]; ring
+  let eS : Fin S.card ≃ S := S.equivFin.symm
+  have hex_orth : ∃ h₀ ∈ canonDirs d, ∀ p ∈ S, dot5 p h₀ = 0 := by
+    obtain ⟨h₀, hh₀_mem, hh₀_orth⟩ := exists_canonDir_orth_subspace (fun i : Fin S.card => (eS i).1) hmd
+    refine ⟨h₀, hh₀_mem, ?_⟩
+    intro p hp
+    simpa using hh₀_orth (eS.symm ⟨p, hp⟩)
+  obtain ⟨h₀, hh₀_mem, hh₀_orth⟩ := hex_orth
+  obtain ⟨hstar_mem, hstar_min⟩ := blindKernelDir_mem_and_min hd1 obs
+  have hstar_le : shiftDisagreements obs (blindKernelDir obs) ≤ 2 * Esupp.card :=
+    le_trans (hstar_min h₀ hh₀_mem) (horth_upper h₀ hh₀_orth)
+  have hstar_orth : ∀ p ∈ S, dot5 p (blindKernelDir obs) = 0 := by
+    by_contra hnot
+    have hact_S : ∀ p ∈ S, ∃ t : ZMod 5, c p t ≠ 0 :=
+      fun p hp => (hact p (hS hp)).mp hp
+    have hlow := nonKernel_shift_support_ge hS (Nat.le_of_lt hmd) u_base c hc0 hact_S hnot
+    change 5 ^ (d - S.card) ≤
+      ((Finset.univ : Finset (Vec5 d)).filter
+        (fun x => w (x + blindKernelDir obs) ≠ w x)).card at hlow
+    have hbud : 4 * Esupp.card < 5 ^ (d - S.card) := hbudget
+    have hsub_w : (Finset.univ : Finset (Vec5 d)).filter
+          (fun x => w (x + blindKernelDir obs) ≠ w x) ⊆
+        ((Finset.univ : Finset (Vec5 d)).filter
+          (fun x => obs (x + blindKernelDir obs) ≠ obs x) ∪ Esupp) ∪
+          (Finset.univ : Finset (Vec5 d)).filter (fun x => E (x + blindKernelDir obs) ≠ 0) := by
+      intro x hx
+      have hw_ne : w (x + blindKernelDir obs) ≠ w x := (Finset.mem_filter.mp hx).2
+      rw [Finset.mem_union, Finset.mem_union]
+      by_contra hnone
+      push_neg at hnone
+      have hobs_eq : obs (x + blindKernelDir obs) = obs x := by
+        by_contra ho
+        exact hnone.1.1 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ho⟩)
+      have hE1 : E x = 0 := by
+        by_contra h1
+        exact hnone.1.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1⟩)
+      have hE2 : E (x + blindKernelDir obs) = 0 := by
+        by_contra h2
+        exact hnone.2 (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h2⟩)
+      dsimp [obs] at hobs_eq
+      rw [hE1, hE2, add_zero, add_zero] at hobs_eq
+      exact hw_ne hobs_eq
+    have hcard_w :
+        ((Finset.univ : Finset (Vec5 d)).filter
+          (fun x => w (x + blindKernelDir obs) ≠ w x)).card ≤
+        shiftDisagreements obs (blindKernelDir obs) + 2 * Esupp.card := by
+      calc ((Finset.univ : Finset (Vec5 d)).filter
+              (fun x => w (x + blindKernelDir obs) ≠ w x)).card
+          ≤ (((Finset.univ : Finset (Vec5 d)).filter
+              (fun x => obs (x + blindKernelDir obs) ≠ obs x) ∪ Esupp) ∪
+              (Finset.univ : Finset (Vec5 d)).filter
+                (fun x => E (x + blindKernelDir obs) ≠ 0)).card :=
+            Finset.card_le_card hsub_w
+        _ ≤ ((Finset.univ : Finset (Vec5 d)).filter
+              (fun x => obs (x + blindKernelDir obs) ≠ obs x) ∪ Esupp).card +
+            ((Finset.univ : Finset (Vec5 d)).filter
+              (fun x => E (x + blindKernelDir obs) ≠ 0)).card :=
+            Finset.card_union_le _ _
+        _ ≤ shiftDisagreements obs (blindKernelDir obs) + Esupp.card +
+            ((Finset.univ : Finset (Vec5 d)).filter
+              (fun x => E (x + blindKernelDir obs) ≠ 0)).card :=
+            Nat.add_le_add_right (Finset.card_union_le _ _) _
+        _ = shiftDisagreements obs (blindKernelDir obs) + 2 * Esupp.card := by
+            rw [hshift_card (blindKernelDir obs)]; ring
+    omega
+  have hdenoise : ∀ x : Vec5 d, blindDenoise obs x = w x := by
+    intro x
+    unfold blindDenoise
+    apply boyerMoore_recovers_strict_majority
+    rw [List.length_ofFn, count_ofFn_eq_card_filter]
+    let bad := (Finset.univ : Finset (ZMod 5)).filter
+      (fun t => E (x + t • blindKernelDir obs) ≠ 0)
+    have hbad_le : bad.card ≤ 2 := hline (blindKernelDir obs) hstar_mem hstar_orth x
+    let good := (Finset.univ : Finset (ZMod 5)).filter
+      (fun t => obs (x + t • blindKernelDir obs) = w x)
+    have hcover : (Finset.univ : Finset (ZMod 5)) ⊆ good ∪ bad := by
+      intro t _
+      rw [Finset.mem_union]
+      by_cases hEt : E (x + t • blindKernelDir obs) = 0
+      · refine Or.inl (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩)
+        dsimp [obs, w]
+        rw [hEt, add_zero]
+        congr 1
+        apply Finset.sum_congr rfl
+        intro p hp
+        rw [dot5_add_smul_right, hstar_orth p hp, mul_zero, add_zero]
+      · exact Or.inr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hEt⟩)
+    have h5_le : 5 ≤ good.card + bad.card := by
+      calc 5 = (Finset.univ : Finset (ZMod 5)).card := by simp [ZMod.card 5]
+        _ ≤ (good ∪ bad).card := Finset.card_le_card hcover
+        _ ≤ good.card + bad.card := Finset.card_union_le good bad
+    have hgood_fin :
+        ((Finset.univ : Finset (Fin 5)).filter
+          (fun j : Fin 5 => obs (x + (j.val : ZMod 5) • blindKernelDir obs) = w x)).card =
+        good.card := by
+      apply Finset.card_bij (fun (j : Fin 5) _ => (j.val : ZMod 5))
+      · intro j hj
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hj).2⟩
+      · intro j₁ _ j₂ _ heq
+        apply Fin.ext
+        have hv1 : ((j₁.val : ZMod 5)).val = j₁.val := ZMod.val_natCast_of_lt j₁.isLt
+        have hv2 : ((j₂.val : ZMod 5)).val = j₂.val := ZMod.val_natCast_of_lt j₂.isLt
+        rw [← hv1, ← hv2, heq]
+      · intro t ht
+        refine ⟨⟨t.val, t.val_lt⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩,
+          ZMod.natCast_zmod_val t⟩
+        simpa [ZMod.natCast_zmod_val] using (Finset.mem_filter.mp ht).2
+    rw [hgood_fin]
+    omega
+  have hdenoise_fun : blindDenoise obs = w := funext hdenoise
+  have hinv_proj : ∀ (S' : Finset (Vec5 d)) (u' : R) (c' : Vec5 d → ZMod 5 → R),
+      S' ⊆ canonDirs d →
+      (∀ p : Vec5 d, c' p 0 = 0) →
+      (∀ p ∈ canonDirs d, p ∈ S' ↔ ∃ t : ZMod 5, c' p t ≠ 0) →
+      ∀ q ∈ canonDirs d, ∀ t : ZMod 5,
+        (if q ∈ canonDirs d ∧ t ≠ 0 then
+          (⅟(5 : R)) ^ (d - 1) *
+            (sliceSum (fun x => u' + ∑ p ∈ S', c' p (dot5 p x)) q t -
+              sliceSum (fun x => u' + ∑ p ∈ S', c' p (dot5 p x)) q 0)
+        else 0) = c' q t := by
+    intro S' u' c' hS' hc'0 hact' q hq t
+    by_cases ht0 : t = 0
+    · subst ht0
+      simp [hc'0 q]
+    · rw [if_pos ⟨hq, ht0⟩]
+      have hrc := radon_contrast_canonDirs_exact hS' u' c' hc'0 hq t
+      dsimp only at hrc
+      rw [hrc]
+      have hcast : ((5 ^ (d - 1) : ℕ) : R) = (5 : R) ^ (d - 1) := by push_cast; rfl
+      have hcancel : (⅟(5 : R)) ^ (d - 1) * (5 : R) ^ (d - 1) = 1 := by
+        rw [← mul_pow, invOf_mul_self, one_pow]
+      rw [hcast, ← mul_assoc, hcancel, one_mul]
+      by_cases hqS' : q ∈ S'
+      · rw [if_pos hqS']
+      · rw [if_neg hqS']
+        by_contra hne0
+        exact hqS' ((hact' q hq).mpr ⟨t, Ne.symm hne0⟩)
+  have hprof : ∀ q ∈ canonDirs d, ∀ t : ZMod 5, blindTapProfile obs q t = c q t := by
+    intro q hq t
+    unfold blindTapProfile
+    rw [hdenoise_fun]
+    exact hinv_proj S u_base c hS hc0 hact q hq t
+  have hsupp : blindActiveSupport obs = S := by
+    ext q
+    simp only [blindActiveSupport, Finset.mem_filter]
+    constructor
+    · rintro ⟨hq, hdec⟩
+      rw [decide_eq_true_eq] at hdec
+      obtain ⟨t, ht⟩ := hdec
+      rw [hprof q hq t] at ht
+      exact (hact q hq).mpr ⟨t, ht⟩
+    · intro hqS
+      have hq : q ∈ canonDirs d := hS hqS
+      refine ⟨hq, decide_eq_true_eq.mpr ?_⟩
+      obtain ⟨t, ht⟩ := (hact q hq).mp hqS
+      exact ⟨t, by rw [hprof q hq t]; exact ht⟩
+  have hbase : blindBaseline obs = u_base := by
+    unfold blindBaseline
+    rw [hdenoise 0]
+    dsimp [w]
+    have hz : ∑ p ∈ S, c p (dot5 p 0) = 0 := by
+      apply Finset.sum_eq_zero
+      intro p _
+      rw [dot5_zero_right, hc0 p]
+    rw [hz, add_zero]
+  have hout : ∀ x : Vec5 d, blindOutlierField obs x = E x := by
+    intro x
+    unfold blindOutlierField
+    rw [hdenoise x]
+    dsimp [obs]
+    abel
+  have hrecon : ∀ x : Vec5 d,
+      obs x = blindBaseline obs +
+        (∑ q ∈ blindActiveSupport obs, blindTapProfile obs q (dot5 q x)) +
+        blindOutlierField obs x := by
+    intro x
+    rw [hbase, hsupp, hout x]
+    have hsum_eq : ∑ q ∈ S, blindTapProfile obs q (dot5 q x) =
+        ∑ q ∈ S, c q (dot5 q x) := by
+      apply Finset.sum_congr rfl
+      intro q hqS
+      exact hprof q (hS hqS) (dot5 q x)
+    rw [hsum_eq]
+  refine ⟨⟨hstar_mem, hstar_orth⟩, hdenoise, ⟨hsupp, hprof⟩, ⟨hbase, hout, hrecon⟩, ?_⟩
+  intro u' S' c' hS' hc'0 hact' hw'
+  have hw'_fun : (fun x => u' + ∑ p ∈ S', c' p (dot5 p x)) = w := funext hw'
+  have hc'_eq : ∀ q ∈ canonDirs d, ∀ t : ZMod 5, c' q t = c q t := by
+    intro q hq t
+    have h1 := hinv_proj S' u' c' hS' hc'0 hact' q hq t
+    have h2 := hinv_proj S u_base c hS hc0 hact q hq t
+    rw [hw'_fun] at h1
+    exact h1.symm.trans h2
+  have hS'_eq : S' = S := by
+    ext q
+    constructor
+    · intro hqS'
+      have hq : q ∈ canonDirs d := hS' hqS'
+      obtain ⟨t, ht⟩ := (hact' q hq).mp hqS'
+      rw [hc'_eq q hq t] at ht
+      exact (hact q hq).mpr ⟨t, ht⟩
+    · intro hqS
+      have hq : q ∈ canonDirs d := hS hqS
+      obtain ⟨t, ht⟩ := (hact q hq).mp hqS
+      rw [← hc'_eq q hq t] at ht
+      exact (hact' q hq).mpr ⟨t, ht⟩
+  have hu'_eq : u' = u_base := by
+    have h0 := hw' 0
+    change u' + (∑ p ∈ S', c' p (dot5 p 0)) = u_base + (∑ p ∈ S, c p (dot5 p 0)) at h0
+    have hz1 : ∑ p ∈ S', c' p (dot5 p 0) = 0 := by
+      apply Finset.sum_eq_zero
+      intro p _; rw [dot5_zero_right, hc'0 p]
+    have hz2 : ∑ p ∈ S, c p (dot5 p 0) = 0 := by
+      apply Finset.sum_eq_zero
+      intro p _; rw [dot5_zero_right, hc0 p]
+    rw [hz1, hz2, add_zero, add_zero] at h0
+    exact h0
+  exact ⟨hu'_eq, hS'_eq, hc'_eq⟩
+
 end PaperProofs.HyperplaneIncidence
 
 end

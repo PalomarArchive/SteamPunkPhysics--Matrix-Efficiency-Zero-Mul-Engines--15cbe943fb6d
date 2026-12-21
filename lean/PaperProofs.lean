@@ -5,11 +5,11 @@ Root import module for the formal verification suite accompanying Paper 2:
   *The N^2.25 Barrier Is a Model, Not a Law: Exact O(N^2 log N) Incidence Kernels,
    Zero-Multiplier Engines, and Sub-2-Byte LLM Acceleration*
 
-Modules (155 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MIT code):
+Modules (156 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MIT code):
   1. `PaperProofs.CartesianGridBoundary` (7 public theorems) — Infinite Cartesian-grid
      polynomial and rational-branch formal identity forcing separating Model 1 generic
      indeterminate circuits from Models 2 and 3.
-  2. `PaperProofs.HyperplaneIncidence` (72 public theorems) — Canonical highest-pivot
+  2. `PaperProofs.HyperplaneIncidence` (73 public theorems) — Canonical highest-pivot
      projective decomposition of `(ZMod 5)^d \ {0}`, exact universal-ring incidence
      inversion and non-vanishing `[Invertible (5 : R)]` pointwise reconstruction
      (`invertible5_incidence_reconstruction_exact`), row-baseline annihilation, 4-term
@@ -17,11 +17,13 @@ Modules (155 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MI
      line contrast, one-pass Boyer–Moore strict-majority pair cancellation and reference-row
      additive offset recovery, outlier-immune blind recovery for both linearly independent
      (`> 2r` slice-mode margin) and arbitrary (`m < d` 5-point affine-line kernel mode)
-     subspaces, blind shuffled 2-adic valuation extraction, unit-basis coordinate
-     identification, complete signed origin-plus-contrast determinant factorization,
-     centered `4 × 4` slice Gram determinant (`(N/5)^4 / 5`), and counted multi-layer
-     straight-line `[AddCommGroup R]` (`AddCircuit`) and `[CommRing R]` (`RingCircuit`)
-     execution models.
+     subspaces, end-to-end blind hidden-direction, tap-profile, baseline, and outlier
+     operator identification with canonical uniqueness
+     (`blind_operator_direction_and_profile_identification_exact`), blind shuffled 2-adic
+     valuation extraction, unit-basis coordinate identification, complete signed
+     origin-plus-contrast determinant factorization, centered `4 × 4` slice Gram determinant
+     (`(N/5)^4 / 5`), and counted multi-layer straight-line `[AddCommGroup R]` (`AddCircuit`)
+     and `[CommRing R]` (`RingCircuit`) execution models.
   3. `PaperProofs.Sub225Complexity` (46 public theorems) — Zero-multiply 4-zero sparse
      and all-stage canonical projective-prefix radix-5 butterfly identities & counted
      `AddCircuit` execution (`counted_projectivePrefix_radix5_addCircuit_exact`,

@@ -5,19 +5,25 @@ project:
   description: >-
     Lean 4 / Mathlib formalization (158 public theorems across four modules, with eleven principal
     circuit-complexity, blind-operator-identification, and optimal / sub-cubic zero-multiplier
-    shared-ternary Horner theorems audited in Challenge.lean) establishing counted uniform
-    algebraic circuit bounds and algebraic identities for two exact concrete-representation
-    matrix-computation engines alongside their indeterminate Cartesian-grid boundary.
+    shared-ternary Horner theorems audited in Challenge.lean) establishing specialized
+    straight-line evaluation-circuit gate bounds and algebraic identities for two exact
+    concrete-representation matrix-computation engines alongside their indeterminate
+    Cartesian-grid boundary.
     First, Sub225Complexity constructs explicit gate-counted multi-layer straight-line circuits
-    over [AddCommGroup R] (AddCircuit) and [CommRing R] (RingCircuit) executing the all-stage
-    canonical projective-prefix radix-5 hyperplane transform in ((20 d - 25) 5^d + 41) / 4 binary
-    additions per vector (0 multiplications, 0 negations) and four-tap pure-incidence and (k, e)
-    four-term hybrid affine-incidence N x N (N = 5^d) matrix products crossing strictly below
+    over [AddCommGroup R] (AddCircuit) and [CommRing R] (RingCircuit): a fixed per-dimension
+    AddCircuit executing the all-stage canonical projective-prefix radix-5 hyperplane transform
+    in ((20 d - 25) 5^d + 41) / 4 binary additions per vector (0 multiplications, 0 negations),
+    and layout-specialized N x N (N = 5^d) four-tap pure-incidence and (k, e) four-term hybrid
+    affine-incidence RingCircuits whose wiring is chosen after the tap directions, nonzero
+    hyperplane offsets, and any residual column indices are supplied—taking only the tap,
+    baseline, and residual scalar coefficients together with the right-operand matrix B as
+    runtime evaluation inputs—whose resulting circuit evaluation costs cross strictly below
     (1/2) N^(9/4) multiplications at N = 15,625 (for four-tap pure incidence and for k + e <= 2 on
-    the four-term hybrid) and strictly below (1/2) N^(9/4) total gates (binary additions plus
-    multiplications, 0 negations) for all sufficiently large d for every fixed pair (k, e)
-    (alongside rectangular block-tiled padding, unimodular unit-shear perturbations, degree-3
-    port-connector solves, and online factor-update identities in the full PaperProofs library).
+    the four-term hybrid) and strictly below (1/2) N^(9/4) total evaluation gates (binary
+    additions plus multiplications, 0 negations) for all sufficiently large d for every fixed pair
+    (k, e) (alongside rectangular block-tiled padding, unimodular unit-shear perturbations,
+    degree-3 port-connector solves, and online factor-update identities in the full PaperProofs
+    library).
     Second, HyperplaneIncidence proves non-vanishing pointwise reconstruction and canonical
     hyperplane basis expansion over every [CommRing R] [Invertible (5 : R)] (excluding char(R) = 5
     for d >= 2), outlier-immune slice-mode tap recovery under F_5-linear independence (> 2r
@@ -37,17 +43,22 @@ project:
     proves exact single-gate minimax optimality (3^b - 1)/2 - b of b-input signed-ternary block
     tables for every block width b >= 1 (matching [AddCommGroup R] construction using
     (3^b - 1)/2 - b binary +/- gates and (3^b - 1)/2 negations against an unconditional lower bound
-    (3^b - 1)/2 - b <= C.adds over Z even with unbounded free negations, copies, and zeros),
-    constructs the general block-width b >= 1 padded N x N shared signed-ternary Horner AddCircuit
-    family (B = (N + b - 1) / b) with b * (C.adds + C.negs) <= (F + 1) N^3 + (3^b (N + b) + 2 b F N) N
-    achieving strictly sub-cubic o(N^3) total gates (M * (C.adds + C.negs) < N^3 for all N >= N_0
-    for every fixed F and M >= 1, i.e. O((F+1) N^3 / log_3 N) with 0 multiplications), proves a
-    zero-skipping NAF sparsity AddCircuit (C.negs = 0, C.adds = n (sum ||naf(W_{i,k})||_0 + 2 F m))
-    collapsing full-Hamming +-(2^F - 1) sign-scaled matrices (F >= 2) from F binary ones to 2 NAF
-    trits per entry and strictly beating shift-free F-bit binary active-plane summation (F K - 1) m n
-    (for m, n >= 1, F >= 3, 2 F + 2 <= K (F - 2)), and establishes explicit b = 5 finite thresholds
-    (n >= 1 unshared dominance at m(F+1) >= 30 binary +/- and >= 60 with negations; F = 7,
-    |W_{i,k}| < 128 schoolbook dominance at N >= 80 binary +/- and N >= 140 with negations).
+    (3^b - 1)/2 - b <= C.adds over Z even with unbounded free negations, copies, and zeros), and
+    constructs weight-specialized zero-multiplier matrix AddCircuits—chosen after the entire
+    bounded integer weight matrix W is supplied, taking only the right-operand matrix X as runtime
+    evaluation input, with all stated gate counts measuring evaluation costs of the resulting
+    specialized circuits—establishing: the general block-width b >= 1 padded N x N shared
+    signed-ternary Horner AddCircuit family (B = (N + b - 1) / b) with evaluation cost
+    b * (C.adds + C.negs) <= (F + 1) N^3 + (3^b (N + b) + 2 b F N) N achieving strictly sub-cubic
+    o(N^3) total evaluation gates (M * (C.adds + C.negs) < N^3 for all N >= N_0 for every fixed F
+    and M >= 1, i.e. O((F+1) N^3 / log_3 N) with 0 multiplications); a zero-skipping NAF sparsity
+    weight-specialized AddCircuit (evaluation cost C.negs = 0, C.adds = n (sum ||naf(W_{i,k})||_0
+    + 2 F m)) collapsing full-Hamming +-(2^F - 1) sign-scaled matrices (F >= 2) from F binary ones
+    to 2 NAF trits per entry and strictly beating shift-free F-bit binary active-plane summation
+    (F K - 1) m n (for m, n >= 1, F >= 3, 2 F + 2 <= K (F - 2)); and explicit b = 5
+    weight-specialized evaluation-cost thresholds (n >= 1 unshared dominance at m(F+1) >= 30
+    binary +/- and >= 60 with negations; F = 7, |W_{i,k}| < 128 schoolbook dominance at N >= 80
+    binary +/- and N >= 140 with negations).
   authors: ["Shiva Meucci"]
   responsible_maintainers: ["Shiva Meucci"]
   license: "MIT"
@@ -139,10 +150,10 @@ automation:
     Conceived, architected, and directed by Shiva Meucci, with AI assistance for Lean 4 proof
     elaboration against Mathlib, kernel implementation, and manuscript drafting. All 158 public
     formal theorems in PaperProofs were built and audited for standard core axioms via lake build
-    and lean/verify_lean.py (lean/lean_verification_receipt.json), and the export verifying the 11
-    selected Challenge.lean / comparator.json declarations was independently replayed and
-    AST-checked via con-ron --verified.
+    and lean/verify_lean.py (lean/lean_verification_receipt.json), and Comparator verified the 11
+    selected Challenge.lean / comparator.json declarations against Solution.lean, with the
+    exported declarations independently accepted in verified mode by con-ron --verified.
 
 review:
   status: self-assessed
-  notes: "All 158 public theorems in PaperProofs were kernel-built via lake build and checked with #print axioms via lean/verify_lean.py (lean/lean_verification_receipt.json); the export verifying the 11 selected Challenge.lean declarations in comparator.json was independently replayed and checked by con-ron --verified against Mathlib v4.37.1 (0 AST diffs), alongside statement-to-prose alignment audits. No external journal peer review is claimed."
+  notes: "All 158 public theorems in PaperProofs were kernel-built via lake build and checked with #print axioms via lean/verify_lean.py (lean/lean_verification_receipt.json); Comparator verified the 11 selected Challenge.lean declarations in comparator.json against Solution.lean over Mathlib v4.37.1, and con-ron --verified independently accepted the exported declarations in verified mode, alongside statement-to-prose alignment audits. No external journal peer review is claimed."

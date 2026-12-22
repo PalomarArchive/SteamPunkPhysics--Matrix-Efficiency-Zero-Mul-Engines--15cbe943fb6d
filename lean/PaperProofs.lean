@@ -27,8 +27,8 @@ Modules (158 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MI
   3. `PaperProofs.Sub225Complexity` (46 public theorems) — Zero-multiply 4-zero sparse
      and all-stage canonical projective-prefix radix-5 butterfly identities & counted
      `AddCircuit` execution (`counted_projectivePrefix_radix5_addCircuit_exact`,
-     `((20 d - 25) 5^d + 41) / 4` binary additions/vector), counted uniform `RingCircuit`
-     executions of 4-tap and `(k, e)` 4-term hybrid incidence matrix products crossing
+     `((20 d - 25) 5^d + 41) / 4` binary additions/vector), layout-specialized `RingCircuit`
+     evaluation-cost bounds for 4-tap and `(k, e)` 4-term hybrid incidence matrix products crossing
      strictly below `N^(9/4)` and `(1/2) N^(9/4)` (`counted_pureFourTap_ringCircuit_crossings_exact`,
      `counted_hybrid_incidence_ringCircuit_sub225_exact`), single-block and block-tiled
      arbitrary-`n` padding, constructive `2 × 2` and `3 × 3` unimodular unit-shear full-rank

@@ -1,6 +1,6 @@
 {
   "format": "paper_release.lean_verification_receipt.v2",
-  "verified_utc": "2026-12-22T05:08:24.453166+00:00",
+  "verified_utc": "2026-12-22T12:52:46.023676+00:00",
   "all_checks_passed": true,
   "toolchain": "leanprover/lean4:v4.37.1",
   "lean_version": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
@@ -43,7 +43,7 @@
     "lean-toolchain": "a06f7c65317cd9e1008ab47c3d57d9f7c096b82188dc0d7c3c0e4933ae7d3f89",
     "lakefile.toml": "cade7d9b2531d37a4bd27bc6d0edc0fa9cd40750a4981d389ccd32d4a11fe376",
     "lake-manifest.json": "b7fcbf099eba6b0e880f1e96f49e4f864eead59b83bde51d98a1e4e9f1b161e5",
-    "PaperProofs.lean": "c45d98460e8e95aa57bcd03d73deb3f9e429a05b89edc2f19ccd235ac53c9f85",
+    "PaperProofs.lean": "a0b62f16af8e8347f753987f1e3bbc1008171717a6a70b701bdb9fba1754905c",
     "PaperProofs/CartesianGridBoundary.lean": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8",
     "PaperProofs/HyperplaneIncidence.lean": "2ae7f0bd2a3dfdb191c2b70df9b735eb844712230fd0b8a4b016eea908e6f61b",
     "PaperProofs/Sub225Complexity.lean": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4",

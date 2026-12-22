@@ -94,7 +94,7 @@ Yet a frozen weight matrix is **not** random static noise—and it does not chan
 
 ## 2. How This Module Marries Paper 1 and Paper 2 Into One Unified Architecture
 
-A recurring confusion in computational complexity and machine-learning systems is treating **the map** (an abstract algebraic circuit over uninspected formal polynomial symbols) as if it were **the territory** (concrete digital words, bit-planes, and shared physical memory hierarchies). Companion **Paper 1** (`128` machine-checked Lean 4 theorems) and **Paper 2** (`156` machine-checked Lean 4 theorems—**`277` distinct theorems jointly**, `0` `sorry`, `0` custom axioms) resolve this confusion from opposite sides and meet inside the compiled runtime shipped in `rust_backend/`.
+A recurring confusion in computational complexity and machine-learning systems is treating **the map** (an abstract algebraic circuit over uninspected formal polynomial symbols) as if it were **the territory** (concrete digital words, bit-planes, and shared physical memory hierarchies). Companion **Paper 1** (`128` machine-checked Lean 4 theorems) and **Paper 2** (`158` machine-checked Lean 4 theorems—**`279` distinct theorems jointly**, `0` `sorry`, `0` custom axioms) resolve this confusion from opposite sides and meet inside the compiled runtime shipped in `rust_backend/`.
 
 ### The Three Computational Models (And Why Conflating Them Hides Massive Speedups)
 
@@ -130,11 +130,11 @@ To reason cleanly without sleight of hand, Paper 1 and Paper 2 explicitly separa
 +-------------------------------------------------+-------------------------------------------------+
                                                   |
                          7 Shared `CartesianGridBoundary` Bridge Theorems
-                        (`128 + 156 - 7 = 277` Distinct Theorems Jointly)
+                        (`128 + 158 - 7 = 279` Distinct Theorems Jointly)
                                                   |
                                                   v
 +---------------------------------------------------------------------------------------------------+
-|  PAPER 2: "The N^2.25 Barrier Is a Model, Not a Law" (156 Lean 4 Theorems, 0 sorry)               |
+|  PAPER 2: "The N^2.25 Barrier Is a Model, Not a Law" (158 Lean 4 Theorems, 0 sorry)               |
 |  -----------------------------------------------------------------------------------------------  |
 |  * Turns every constructive escape from Model 1 into counted circuit theorems & compiled silicon: |
 |    - `CartesianGridBoundary.lean` (7 shared thms), `HyperplaneIncidence.lean` (73 thms) &         |
@@ -144,9 +144,9 @@ To reason cleanly without sleight of hand, Paper 1 and Paper 2 explicitly separa
 |      counted `< (1/2) N^(9/4)` incidence & generic-base continued-update `RingCircuit`s,          |
 |      unimodular `E_2/E_3` full-rank unit shears, blind 2-adic/GCD shuffled `F_5^d` chart          |
 |      discovery + `O(N)` `22,595`-bit determinants, and `O(N)` degree-3 Schur-Woodbury `PortSolve`.|
-|    - `SharedTernaryHorner.lean` (30 thms): canonical NAF recoding (`<= 5` trits per BF16 word),   |
-|      40-entry `T4` & counted 116-add/block `T5` zero-mul sub-schoolbook `AddCircuit`s,            |
-|      single-rounded affine `[W | b]`, and multi-layer lossless `i576` (`Z * 2^-266`) streams.     |
+|    - `SharedTernaryHorner.lean` (32 thms): canonical NAF recoding (`<= 5` trits per BF16 word),   |
+|      tight `(3^b - 1)/2 - b` minimax table optimality, general-`b` sub-cubic `o(N^3)` & NAF-sparse|
+|      `AddCircuit`s, `T4` & `116`-add/block `T5`, affine `[W | b]`, and `i576` residual streams.   |
 |  * Ships as one cross-platform ISO C11 + `#![no_std]` Rust AVX2 + zero-spill `SM 7.0+` CUDA PTX   |
 |    package (`pip install ./rust_backend`) + `0-DSP` SystemVerilog RTL (`277/277` assertions).     |
 +---------------------------------------------------------------------------------------------------+
@@ -216,7 +216,7 @@ Stock PyTorch `torch.fft.rfft2` + complex multiply + `torch.fft.irfft2` launches
 #### Plain-English Preview
 Why does `cuBLAS` mutate `1,336,729 / 1,519,360` (`87.98%`) of `Qwen2.5-1.5B` logits when `batch = 1` is compared against `batch = 9`—and flip `2 / 10` answers on `Qwen2.5-3B`? Because floating-point addition $(a + b) + c \neq a + (b + c)$ rounds after every partial sum, and GPU GEMM libraries change their reduction tree shape whenever batch size or GPU architecture changes. Engine II eliminates **both** floating-point non-associativity and hardware multipliers by projecting every `BF16` dot product onto the exact integer grid $\mathbb{Z} \cdot 2^{-266}$, sharing a 40-entry 4-column signed-ternary lookup table (`T4-40`) across all rows and sibling banks, folding bit-planes top-down by Horner's rule with **zero multiplications**, and rounding **once** at the very end.
 
-#### Exact Mathematical Law (Verified in `SharedTernaryHorner.lean`, `28` Theorems)
+#### Exact Mathematical Law (Verified in `SharedTernaryHorner.lean`, `32` Theorems)
 1. **Exact Dyadic Grid $\mathbb{Z} \cdot 2^{-266}$ (`i576`):**
    Every finite `BF16` number is an integer significand $m \in [-255, +255]$ times $2^{e - 134}$ ($e \in [1, 254]$, or $e = 1$ for subnormals, giving minimum unit $2^{-133}$). Every pairwise product $w_{i,k} x_k$ therefore lands with **zero error** on the fixed rational lattice $\mathbb{Z} \cdot 2^{-266}$, and any dot product of width $K \le 2^{32}$ fits losslessly in a 9-limb signed `576`-bit integer (`ExactDyadicAccumulator` / `hornerT4ResidualAccum_exact`)—and in certified `Fast64` or `Fast128` lanes for `> 99.9%` of neural-network rows!
 2. **Canonical Non-Adjacent Form (`NAF`) & 40-Entry Signed-Ternary Sharing (`T4-40` / `T5-121`):**
@@ -239,7 +239,7 @@ Why does `cuBLAS` mutate `1,336,729 / 1,519,360` (`87.98%`) of `Qwen2.5-1.5B` lo
 #### Plain-English Preview
 Whenever an $N \times N$ operator is governed by affine-hyperplane level sets over $\mathbb{F}_5^d$, baseline row/column offsets, low-rank updates to an arbitrary dense base, or degree-3 port graphs, dense $O(N^3)$ matrix multiplication and Gaussian elimination perform massive redundant work. Engine I untangles that structure automatically—even when the matrix is handed over raw, Rectangular/non-$5^d$, or randomly row/column-shuffled—delivering **`341.7x–793.8x`** GPU speedups over `cuBLAS` `FP64` (**`14.1x–17.4x`** over approximate `cuBLAS` `FP32` and **`1.37x`** over Ada Tensor-Core `INT8`), **`11.30x`** multi-core Rust CPU speedups over all 11 physical Sapphire Rapids AVX-512 cores combined (**`28.73x`** 1-T vs. 1-T `DGEMM` and **`1.30x`** vs. 1-T `AMX-INT8`), **`29,450x`** faster `22,595`-bit exact determinants, and **`3,259x`** faster modular graph-plus-background linear solves than `FLINT 0.9.0`.
 
-#### Exact Mathematical Laws (Verified in `HyperplaneIncidence.lean` [41 Thms] & `Sub225Complexity.lean` [42 Thms])
+#### Exact Mathematical Laws (Verified in `HyperplaneIncidence.lean` [73 Thms] & `Sub225Complexity.lean` [46 Thms])
 
 1. **Zero-Multiply Pruned Radix-5 Incidence Transform $Z = R B$ & Blind 4-Term Untangling:**
    Over $\mathbb{F}_5^d$ ($N = 5^d$), the $(5^d - 1)/4$ projective direction representatives $p \in \mathbb{P}(\mathbb{F}_5^d)$ partition indices $j \in \mathbb{F}_5^d$ into parallel affine-hyperplane slices $\langle p, j \rangle \equiv t \pmod 5$ ($t \in \{0, 1, 2, 3, 4\}$). Because slice $t = 0$ is fixed by the total column sum ($Z_{(p,0)} = Z_0 - \sum_{t=1}^4 Z_{(p,t)}$), the $(N \times N)$ incidence basis matrix $R$ (row $0$ all-ones, plus $4 \cdot \frac{N-1}{4} = N - 1$ non-zero contrast slices) is **invertible over $\mathbb{Z}[1/5]$** with closed-form inverse $D = 5^{d-1} A R^{-1}$!

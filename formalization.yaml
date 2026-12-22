@@ -3,11 +3,11 @@ version: "v0.4"
 project:
   name: "Counted Sub-N^(9/4) Hyperplane-Incidence Circuits, Blind F_5^d Operator Identification, and Zero-Multiplier Shared-T5 Horner Circuits"
   description: >-
-    Lean 4 / Mathlib formalization (156 public theorems across four modules, with nine principal
-    circuit-complexity, blind-operator-identification, and sub-schoolbook zero-multiplier theorems
-    audited in Challenge.lean) establishing counted uniform algebraic circuit bounds and algebraic
-    identities for two exact concrete-representation matrix-computation engines alongside their
-    indeterminate Cartesian-grid boundary.
+    Lean 4 / Mathlib formalization (158 public theorems across four modules, with eleven principal
+    circuit-complexity, blind-operator-identification, and optimal / sub-cubic zero-multiplier
+    shared-ternary Horner theorems audited in Challenge.lean) establishing counted uniform
+    algebraic circuit bounds and algebraic identities for two exact concrete-representation
+    matrix-computation engines alongside their indeterminate Cartesian-grid boundary.
     First, Sub225Complexity constructs explicit gate-counted multi-layer straight-line circuits
     over [AddCommGroup R] (AddCircuit) and [CommRing R] (RingCircuit) executing the all-stage
     canonical projective-prefix radix-5 hyperplane transform in ((20 d - 25) 5^d + 41) / 4 binary
@@ -34,14 +34,20 @@ project:
     complete signed origin-plus-contrast 4 x 4 block determinant factorization.
     Third, SharedTernaryHorner proves unconditional canonical length-(F+1) Non-Adjacent Form (NAF)
     existence, uniqueness, and <= (F+2)/2 Hamming sparsity with byte-width 243-state 5-trit coding,
-    and constructs counted [AddCommGroup R] circuits (0 multiplications, 116 binary +/- gates and
-    121 negations per 5-row input block per right-operand column) evaluating
-    hornerT5MatMul = (W.map Int.cast) * X for |W_{i,k}| < 2^F (B >= 1), achieving strict dominance
-    over unshared signed-digit Horner for nonempty right operands (n >= 1) when m(F + 1) >= 30 on
-    binary +/- gates and when m(F + 1) >= 60 including negations, and strict dominance over
-    schoolbook 2 N^3 - N^2 matrix multiplication on square N x N (N = 5 B) integer weights with
-    F = 7 (|W_{i,k}| < 128, excluding -128) for N >= 80 (B >= 16) on binary +/- gates and for
-    N >= 140 (B >= 28) when negations are included.
+    proves exact single-gate minimax optimality (3^b - 1)/2 - b of b-input signed-ternary block
+    tables for every block width b >= 1 (matching [AddCommGroup R] construction using
+    (3^b - 1)/2 - b binary +/- gates and (3^b - 1)/2 negations against an unconditional lower bound
+    (3^b - 1)/2 - b <= C.adds over Z even with unbounded free negations, copies, and zeros),
+    constructs the general block-width b >= 1 padded N x N shared signed-ternary Horner AddCircuit
+    family (B = (N + b - 1) / b) with b * (C.adds + C.negs) <= (F + 1) N^3 + (3^b (N + b) + 2 b F N) N
+    achieving strictly sub-cubic o(N^3) total gates (M * (C.adds + C.negs) < N^3 for all N >= N_0
+    for every fixed F and M >= 1, i.e. O((F+1) N^3 / log_3 N) with 0 multiplications), proves a
+    zero-skipping NAF sparsity AddCircuit (C.negs = 0, C.adds = n (sum ||naf(W_{i,k})||_0 + 2 F m))
+    collapsing full-Hamming +-(2^F - 1) sign-scaled matrices (F >= 2) from F binary ones to 2 NAF
+    trits per entry and strictly beating shift-free F-bit binary active-plane summation (F K - 1) m n
+    (for m, n >= 1, F >= 3, 2 F + 2 <= K (F - 2)), and establishes explicit b = 5 finite thresholds
+    (n >= 1 unshared dominance at m(F+1) >= 30 binary +/- and >= 60 with negations; F = 7,
+    |W_{i,k}| < 128 schoolbook dominance at N >= 80 binary +/- and N >= 140 with negations).
   authors: ["Shiva Meucci"]
   responsible_maintainers: ["Shiva Meucci"]
   license: "MIT"
@@ -58,7 +64,7 @@ sources:
     location: "https://zenodo.org/records/25364915"
     relationship: formalizes
     author_endorsement: participated
-    note: "Companion manuscript (v1 published preprints doi:10.5281/zenodo.25364915 and hexagon:2612.05096v1; software archive doi:10.5281/zenodo.25366145; updated v1.1 revision in repository manuscript/main.tex) whose Sections 2-3 algebraic theorems, counted AddCircuit / RingCircuit complexity bounds, and blind recovery results (extended with end-to-end blind operator identification in Section 2.2 Theorem 2.3(d) and Table 9 of manuscript/main.tex) are formalized here."
+    note: "Companion manuscript (v1 published preprints doi:10.5281/zenodo.25364915 and hexagon:2612.05096v1; software archive doi:10.5281/zenodo.25366145; 156-theorem v1.1 revision in repository manuscript/main.tex) whose Sections 2-3 algebraic theorems, counted AddCircuit / RingCircuit complexity bounds, blind recovery results (including Section 2.2 Theorem 2.3(d)), and Section 3 Theorem 3.2 shared-ternary Horner results are formalized here, further extended in SharedTernaryHorner.lean Part 9 (theorems 157-158) with tight (3^b - 1)/2 - b minimax table optimality across all b >= 1, the general-b sub-cubic O((F+1) N^3 / log N) = o(N^3) bounded-weight AddCircuit family, and zero-skipping NAF sparsity dominance over F-bit binary active-plane summation."
   - title: "The Map Is Not the Territory: When Zero-sorry Lean Proofs Quietly Change the Theorem in Claude's VP != VNP and OpenAI's N^(9/4) Releases"
     authors: ["Shiva Meucci"]
     type: paper
@@ -112,8 +118,8 @@ related_formalizations:
 
 status:
   scope: >-
-    Proves all 156 public theorems across CartesianGridBoundary, HyperplaneIncidence,
-    Sub225Complexity, and SharedTernaryHorner (including the 9 principal Challenge statements
+    Proves all 158 public theorems across CartesianGridBoundary, HyperplaneIncidence,
+    Sub225Complexity, and SharedTernaryHorner (including the 11 principal Challenge statements
     across 3 groups) with zero sorry and standard Lean core axioms only. Empirical wall-clock
     timings, C11/Rust/CUDA PTX kernels, LLM weight-compression evaluations, and SystemVerilog RTL
     synthesis measurements reside in the companion software suite and are outside the scope of the
@@ -131,12 +137,12 @@ automation:
       tool_setup: "Human-directed Lean 4 / Mathlib formalization engineering, counted algebraic circuit construction, and statement-to-manuscript alignment auditing."
   notes: >-
     Conceived, architected, and directed by Shiva Meucci, with AI assistance for Lean 4 proof
-    elaboration against Mathlib, kernel implementation, and manuscript drafting. All 156 public
+    elaboration against Mathlib, kernel implementation, and manuscript drafting. All 158 public
     formal theorems in PaperProofs were built and audited for standard core axioms via lake build
-    and lean/verify_lean.py (lean/lean_verification_receipt.json), and the export verifying the 9
+    and lean/verify_lean.py (lean/lean_verification_receipt.json), and the export verifying the 11
     selected Challenge.lean / comparator.json declarations was independently replayed and
     AST-checked via con-ron --verified.
 
 review:
   status: self-assessed
-  notes: "All 156 public theorems in PaperProofs were kernel-built via lake build and checked with #print axioms via lean/verify_lean.py (lean/lean_verification_receipt.json); the export verifying the 9 selected Challenge.lean declarations in comparator.json was independently replayed and checked by con-ron --verified against Mathlib v4.37.1 (0 AST diffs), alongside statement-to-prose alignment audits. No external journal peer review is claimed."
+  notes: "All 158 public theorems in PaperProofs were kernel-built via lake build and checked with #print axioms via lean/verify_lean.py (lean/lean_verification_receipt.json); the export verifying the 11 selected Challenge.lean declarations in comparator.json was independently replayed and checked by con-ron --verified against Mathlib v4.37.1 (0 AST diffs), alongside statement-to-prose alignment audits. No external journal peer review is claimed."

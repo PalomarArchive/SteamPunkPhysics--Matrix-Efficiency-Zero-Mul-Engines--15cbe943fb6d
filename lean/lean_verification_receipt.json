@@ -1,6 +1,6 @@
 {
   "format": "paper_release.lean_verification_receipt.v2",
-  "verified_utc": "2026-12-21T04:04:32.655991+00:00",
+  "verified_utc": "2026-12-22T05:08:24.453166+00:00",
   "all_checks_passed": true,
   "toolchain": "leanprover/lean4:v4.37.1",
   "lean_version": "Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
@@ -43,14 +43,14 @@
     "lean-toolchain": "a06f7c65317cd9e1008ab47c3d57d9f7c096b82188dc0d7c3c0e4933ae7d3f89",
     "lakefile.toml": "cade7d9b2531d37a4bd27bc6d0edc0fa9cd40750a4981d389ccd32d4a11fe376",
     "lake-manifest.json": "b7fcbf099eba6b0e880f1e96f49e4f864eead59b83bde51d98a1e4e9f1b161e5",
-    "PaperProofs.lean": "bc8138629d5be25802659079d95952fb26c185f9b2b6a0bfcb7043f109ace23a",
+    "PaperProofs.lean": "c45d98460e8e95aa57bcd03d73deb3f9e429a05b89edc2f19ccd235ac53c9f85",
     "PaperProofs/CartesianGridBoundary.lean": "824d69f1e62083a6e9a0c4e192b2dc35ef14039e6de532f6fc7348584321d9c8",
     "PaperProofs/HyperplaneIncidence.lean": "2ae7f0bd2a3dfdb191c2b70df9b735eb844712230fd0b8a4b016eea908e6f61b",
     "PaperProofs/Sub225Complexity.lean": "1ad9b5f6e0d6ae4a50fd603a59c2383067cd8bcdf8ef3ed161a75a4b1b8cbfc4",
-    "PaperProofs/SharedTernaryHorner.lean": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+    "PaperProofs/SharedTernaryHorner.lean": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
   },
   "module_count": 4,
-  "theorem_count": 156,
+  "theorem_count": 158,
   "verified_theorems": [
     {
       "name": "mvPoly_eq_zero_of_eval_zero_on_infinite_grid",
@@ -1669,7 +1669,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "applyAdd_eq_intCast_mul",
@@ -1680,7 +1680,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "applyAdd_eq_mul",
@@ -1691,7 +1691,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafStep_spec",
@@ -1704,7 +1704,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafStep_next_even",
@@ -1717,7 +1717,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafStep_bound",
@@ -1730,7 +1730,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafStep_unit_zero",
@@ -1743,7 +1743,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "length_nafRecodeAux",
@@ -1754,7 +1754,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "length_nafRecode",
@@ -1765,7 +1765,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafEval_cons",
@@ -1776,7 +1776,7 @@
       "axioms": [
         "propext"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafEval_recode_exact",
@@ -1789,7 +1789,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "naf_nonadjacent",
@@ -1802,7 +1802,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafRecode_unique",
@@ -1815,7 +1815,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "t4Code_bounds",
@@ -1824,7 +1824,7 @@
       "line": 256,
       "signature": "theorem t4Code_bounds (t0 t1 t2 t3 : Trit) : -40 \u2264 t4Code t0 t1 t2 t3 \u2227 t4Code t0 t1 t2 t3 \u2264 40",
       "axioms": [],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "t4Code_injective",
@@ -1833,7 +1833,7 @@
       "line": 260,
       "signature": "theorem t4Code_injective : Function.Injective (fun t : Trit \u00d7 Trit \u00d7 Trit \u00d7 Trit => t4Code t.1 t.2.1 t.2.2.1 t.2.2.2)",
       "axioms": [],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "lookupT4_eq_four_applyAdd",
@@ -1846,7 +1846,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "lookupT4_eq_four_sum",
@@ -1859,7 +1859,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "hornerFoldTopDown_eq_sum",
@@ -1872,7 +1872,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "hornerT4MatMul_exact",
@@ -1885,7 +1885,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "t5Code_bounds",
@@ -1894,7 +1894,7 @@
       "line": 498,
       "signature": "theorem t5Code_bounds (t0 t1 t2 t3 t4 : Trit) : -121 \u2264 t5Code t0 t1 t2 t3 t4 \u2227 t5Code t0 t1 t2 t3 t4 \u2264 121",
       "axioms": [],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "t5Code_injective",
@@ -1907,7 +1907,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "lookupT5_eq_five_sum",
@@ -1920,7 +1920,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "lookupT5_eq_five_ring_sum",
@@ -1933,7 +1933,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "hornerT5MatMul_exact",
@@ -1946,7 +1946,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "bf16_odd_mantissas_naf_stats",
@@ -1959,7 +1959,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "hornerT4Affine_exact",
@@ -1972,7 +1972,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "hornerT4ResidualAccum_exact",
@@ -1985,7 +1985,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "hornerT5Subpanel_exact",
@@ -1998,7 +1998,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "nafRecode_existsUnique_and_hamming_le",
@@ -2011,7 +2011,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     },
     {
       "name": "counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook",
@@ -2024,7 +2024,33 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "file_sha256": "708893d2a484ab2a6588527ad7edbc3d0db756919304e73075c0cf6654a84dde"
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
+    },
+    {
+      "name": "signedTernaryTable_addCircuit_minAdds_exact",
+      "qualified_name": "PaperProofs.SharedTernaryHorner.signedTernaryTable_addCircuit_minAdds_exact",
+      "file": "PaperProofs/SharedTernaryHorner.lean",
+      "line": 2344,
+      "signature": "theorem signedTernaryTable_addCircuit_minAdds_exact (b : \u2115) (hb : 1 \u2264 b) : (\u2203 C : AddCircuit (Fin b) (Fin b \u2192 Trit), (\u2200 {R : Type} [AddCommGroup R] (v : Fin b \u2192 R) (\u03c4 : Fin b \u2192 Trit), C.eval v \u03c4 = \u2211 r : Fin b, (\u03c4 r).applyAdd (v r)) \u2227 C.adds = (3 ^ b - 1) / 2 - b \u2227 C.negs = (3 ^ b - 1) / 2) \u2227 (\u2200 {W : Type} (C : AddCircuit (Fin b) W) (sel : (Fin b \u2192 Trit) \u2192 W), (\u2200 (v : Fin b \u2192 \u2124) (\u03c4 : Fin b \u2192 Trit), C.eval v (sel \u03c4) = \u2211 r : Fin b, (\u03c4 r).applyAdd (v r)) \u2192 (3 ^ b - 1) / 2 - b \u2264 C.adds)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
+    },
+    {
+      "name": "counted_generalBlock_sharedTernaryHorner_subcubic_and_nafSparse_exact",
+      "qualified_name": "PaperProofs.SharedTernaryHorner.counted_generalBlock_sharedTernaryHorner_subcubic_and_nafSparse_exact",
+      "file": "PaperProofs/SharedTernaryHorner.lean",
+      "line": 2756,
+      "signature": "theorem counted_generalBlock_sharedTernaryHorner_subcubic_and_nafSparse_exact : (\u2200 (N F b : \u2115), 1 \u2264 N \u2192 1 \u2264 b \u2192 \u2200 (W : Matrix (Fin N) (Fin N) \u2124), (\u2200 i k, (W i k).natAbs < 2 ^ F) \u2192 let B := (N + b - 1) / b \u2203 C : AddCircuit (Fin N \u00d7 Fin N) (Fin N \u00d7 Fin N), (\u2200 {R : Type} [CommRing R] (X : Matrix (Fin N) (Fin N) R) (i j : Fin N), C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : \u2124 \u2192 R) * X) i j) \u2227 C.adds = ((3 ^ b - 1) / 2 - b) * B * N + N * N * ((B - 1) * (F + 1) + 2 * F) \u2227 C.negs = ((3 ^ b - 1) / 2) * B * N \u2227 b * (C.adds + C.negs) \u2264 (F + 1) * N ^ 3 + (3 ^ b * (N + b) + 2 * b * F * N) * N) \u2227 (\u2200 (F M : \u2115), 1 \u2264 M \u2192 \u2203 N\u2080 : \u2115, \u2200 N \u2265 N\u2080, \u2200 (W : Matrix (Fin N) (Fin N) \u2124), (\u2200 i k, (W i k).natAbs < 2 ^ F) \u2192 \u2203 C : AddCircuit (Fin N \u00d7 Fin N) (Fin N \u00d7 Fin N), (\u2200 {R : Type} [CommRing R] (X : Matrix (Fin N) (Fin N) R) (i j : Fin N), C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : \u2124 \u2192 R) * X) i j) \u2227 M * (C.adds + C.negs) < N ^ 3) \u2227 (\u2200 (m K n F : \u2115) (W : Matrix (Fin m) (Fin K) \u2124), (\u2200 i k, (W i k).natAbs < 2 ^ F) \u2192 \u2203 C : AddCircuit (Fin K \u00d7 Fin n) (Fin m \u00d7 Fin n), (\u2200 {R : Type} [CommRing R] (X : Matrix (Fin K) (Fin n) R) (i : Fin m) (j : Fin n), C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : \u2124 \u2192 R) * X) i j) \u2227 C.adds = n * ((\u2211 i : Fin m, \u2211 k : Fin K, (nafRecode F (W i k)).countP (fun t => t != Trit.zero)) + 2 * F * m) \u2227 C.negs = 0 \u2227 (2 \u2264 F \u2192 (\u2200 i k, (W i k).natAbs = 2 ^ F - 1) \u2192 (\u2211 i : Fin m, \u2211 k : Fin K, (nafRecode F (W i k)).countP (fun t => t != Trit.zero)) = 2 * m * K \u2227 C.adds = (2 * K + 2 * F) * m * n \u2227 (1 \u2264 m \u2192 1 \u2264 n \u2192 3 \u2264 F \u2192 2 * F + 2 \u2264 K * (F - 2) \u2192 C.adds + C.negs < (F * K - 1) * m * n)))",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "file_sha256": "cbd2c923c329660deda849273e7e3b2648e10c2f53f4cee116afa65783b39d28"
     }
   ]
 }

@@ -10,7 +10,7 @@
       "name": "Meucci, Shiva"
     }
   ],
-  "description": "Self-contained Lean 4 formalization (155 zero-sorry theorems over Mathlib4), C11 and 0-DSP SystemVerilog RTL, and cross-platform Pure-Rust AVX2 + zero-spill CUDA PTX drop-in open-weight LLM and matrix runtime accompanying the paper: 'The N^2.25 Barrier Is a Model, Not a Law: Exact O(N^2 log N) Incidence Kernels, Zero-Multiplier Engines, and Sub-2-Byte LLM Acceleration' (https://doi.org/10.5281/zenodo.25364915).",
+  "description": "Self-contained Lean 4 formalization (158 zero-sorry theorems over Mathlib4), C11 and 0-DSP SystemVerilog RTL, and cross-platform Pure-Rust AVX2 + zero-spill CUDA PTX drop-in open-weight LLM and matrix runtime accompanying the paper: 'The N^2.25 Barrier Is a Model, Not a Law: Exact O(N^2 log N) Incidence Kernels, Zero-Multiplier Engines, and Sub-2-Byte LLM Acceleration' (https://doi.org/10.5281/zenodo.25364915).",
   "related_identifiers": [
     {
       "identifier": "https://doi.org/10.5281/zenodo.25364915",

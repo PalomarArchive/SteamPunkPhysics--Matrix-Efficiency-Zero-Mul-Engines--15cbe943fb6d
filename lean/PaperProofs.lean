@@ -5,7 +5,7 @@ Root import module for the formal verification suite accompanying Paper 2:
   *The N^2.25 Barrier Is a Model, Not a Law: Exact O(N^2 log N) Incidence Kernels,
    Zero-Multiplier Engines, and Sub-2-Byte LLM Acceleration*
 
-Modules (156 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MIT code):
+Modules (158 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MIT code):
   1. `PaperProofs.CartesianGridBoundary` (7 public theorems) — Infinite Cartesian-grid
      polynomial and rational-branch formal identity forcing separating Model 1 generic
      indeterminate circuits from Models 2 and 3.
@@ -36,15 +36,20 @@ Modules (156 public theorems total, 0 `sorry`, 0 custom axioms, 100% original MI
      continued-update `RingCircuit`s crossing setup-inclusive `< (1/2) Q N^(9/4)` up to
      `r̄ + s̄ <= N^(1/4) / 8` (`counted_refreshed_continued_update_ringCircuit_sub225`), and
      degree-3 port-connector Schur/Woodbury exact linear solves.
-  4. `PaperProofs.SharedTernaryHorner` (30 public theorems) — Unconditional canonical
+  4. `PaperProofs.SharedTernaryHorner` (32 public theorems) — Unconditional canonical
      length-`(F + 1)` Non-Adjacent Form (`NAF`) existence, uniqueness, and `<= (F + 2) / 2`
      sparsity (`nafRecode_existsUnique_and_hamming_le`), exact BF16 odd-significand NAF
      bounds, bijective 4-column (`[-40, +40]`) and 5-column (`[-121, +121]`, 243-code)
      ternary indexing, `[AddCommGroup R]`-typed zero-multiplier `T4`/`T5` matrix, unrounded
      affine (`hornerT4Affine_exact`), lossless multi-layer residual-stream
-     (`hornerT4ResidualAccum_exact`), and `S`-subpanel `T5` evaluators, and counted
-     116-addition/block shared-`T5` `AddCircuit`s strictly dominating unshared signed-digit
-     Horner and schoolbook `2 N^3 - N^2` matrix multiplication (`counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook`).
+     (`hornerT4ResidualAccum_exact`), and `S`-subpanel `T5` evaluators, tight `(3^b - 1)/2 - b`
+     single-gate minimax table optimality across all `b >= 1`
+     (`signedTernaryTable_addCircuit_minAdds_exact`), general-`b` sub-cubic `o(N^3)`
+     bounded-weight `AddCircuit`s and zero-skipping NAF sparsity dominance over `F`-bit binary
+     active-plane sums (`counted_generalBlock_sharedTernaryHorner_subcubic_and_nafSparse_exact`),
+     and counted 116-addition/block shared-`T5` `AddCircuit`s strictly dominating unshared
+     signed-digit Horner and schoolbook `2 N^3 - N^2` matrix multiplication
+     (`counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook`).
 -/
 public import PaperProofs.CartesianGridBoundary
 public import PaperProofs.HyperplaneIncidence

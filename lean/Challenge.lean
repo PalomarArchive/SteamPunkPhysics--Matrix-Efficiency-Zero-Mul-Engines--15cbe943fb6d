@@ -7,18 +7,10 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.Tactic
-/-! # Challenge Statements: Counted Sub-`N^(9/4)` Incidence Circuits, Blind `𝔽_5^d` Operator Identification, and Zero-Multiplier Shared-`T5` Horner Circuits
-Nine principal formal theorems across three groups: (1) `Sub225Complexity` counted `[AddCommGroup R]`
-and `[CommRing R]` circuits breaking `N^(9/4)` and `(1/2) N^(9/4)` on structured `𝔽_5^d` incidence
-operators (`< (1/2) N^(9/4)` multiplications at `N = 15,625` for 4-tap pure incidence and `k + e ≤ 2`
-four-term hybrid, and eventual `< (1/2) N^(9/4)` total gates for every fixed `(k, e)`);
-(2) `HyperplaneIncidence` `[Invertible (5 : R)]` reconstruction, outlier-immune slice/line denoising,
-and end-to-end blind recovery for `|S| < d` under `4 |supp(E)| < 5^(d - |S|)` and `≤ 2` corruptions
-on every 5-point affine line in every canonical direction orthogonal to `S` (selecting a common
-canonical kernel direction and proving uniqueness of the clean signal's zero-anchored decomposition);
-(3) `SharedTernaryHorner` canonical NAF sparsity and counted zero-multiplier shared-`T5` circuits
-(`|W_{i,k}| < 2^F`, `n ≥ 1` unshared dominance at `m(F+1) ≥ 30` binary `±` and `≥ 60` with negations;
-`F = 7`, `|W_{i,k}| < 128` schoolbook dominance at `N ≥ 80` binary `±` and `N ≥ 140` with negations). -/
+/-! # Challenge Statements: Counted Sub-`N^(9/4)` Incidence Circuits, Blind `𝔽_5^d` Operator Identification, and Optimal / Sub-Cubic Zero-Multiplier Shared-Ternary Horner Circuits
+Eleven principal theorems across three groups: (1) `Sub225Complexity` counted `[AddCommGroup R]` and `[CommRing R]` circuits breaking `N^(9/4)` and `(1/2) N^(9/4)` on `𝔽_5^d` incidence operators (`< (1/2) N^(9/4)` muls at `N = 15,625` for 4-tap and `k + e ≤ 2` hybrid, eventual `< (1/2) N^(9/4)` total gates for fixed `(k, e)`);
+(2) `HyperplaneIncidence` `[Invertible (5 : R)]` reconstruction, slice/line denoising, and end-to-end blind recovery for `|S| < d` under `4 |supp(E)| < 5^(d - |S|)` and `≤ 2` corruptions on every 5-point affine line in every canonical direction orthogonal to `S` (common canonical kernel direction and unique zero-anchored decomposition);
+(3) `SharedTernaryHorner` NAF sparsity, tight `(3^b - 1)/2 - b` minimax table optimality (`b ≥ 1`), general-`b` sub-cubic `o(N^3)` bounded-weight `AddCircuit`s, zero-skipping NAF dominance over `F`-bit binary active-plane sums on `±(2^F - 1)` matrices, and `b = 5` finite thresholds (`N ≥ 80` / `N ≥ 140`). -/
 @[expose] public section
 namespace PaperProofs.HyperplaneIncidence
 open scoped BigOperators
@@ -264,5 +256,37 @@ theorem counted_hornerT5_addCircuit_dominates_unshared_and_schoolbook
       (1 ≤ n → 60 ≤ m * (fuel + 1) → C.adds + C.negs < m * n * ((5 * B - 1) * (fuel + 1) + 2 * fuel)) ∧
       (m = 5 * B → n = 5 * B → fuel = 7 → 16 ≤ B → C.adds < 2 * (5 * B) ^ 3 - (5 * B) ^ 2) ∧
       (m = 5 * B → n = 5 * B → fuel = 7 → 28 ≤ B → C.adds + C.negs < 2 * (5 * B) ^ 3 - (5 * B) ^ 2) := by sorry
+theorem signedTernaryTable_addCircuit_minAdds_exact (b : ℕ) (hb : 1 ≤ b) :
+    (∃ C : AddCircuit (Fin b) (Fin b → Trit),
+      (∀ {R : Type} [AddCommGroup R] (v : Fin b → R) (τ : Fin b → Trit), C.eval v τ = ∑ r : Fin b, (τ r).applyAdd (v r)) ∧
+      C.adds = (3 ^ b - 1) / 2 - b ∧ C.negs = (3 ^ b - 1) / 2) ∧
+    (∀ {W : Type} (C : AddCircuit (Fin b) W) (sel : (Fin b → Trit) → W),
+      (∀ (v : Fin b → ℤ) (τ : Fin b → Trit), C.eval v (sel τ) = ∑ r : Fin b, (τ r).applyAdd (v r)) →
+      (3 ^ b - 1) / 2 - b ≤ C.adds) := by sorry
+theorem counted_generalBlock_sharedTernaryHorner_subcubic_and_nafSparse_exact :
+    (∀ (N F b : ℕ), 1 ≤ N → 1 ≤ b →
+      ∀ (W : Matrix (Fin N) (Fin N) ℤ), (∀ i k, (W i k).natAbs < 2 ^ F) →
+        let B := (N + b - 1) / b
+        ∃ C : AddCircuit (Fin N × Fin N) (Fin N × Fin N),
+          (∀ {R : Type} [CommRing R] (X : Matrix (Fin N) (Fin N) R) (i j : Fin N),
+            C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : ℤ → R) * X) i j) ∧
+          C.adds = ((3 ^ b - 1) / 2 - b) * B * N + N * N * ((B - 1) * (F + 1) + 2 * F) ∧
+          C.negs = ((3 ^ b - 1) / 2) * B * N ∧
+          b * (C.adds + C.negs) ≤ (F + 1) * N ^ 3 + (3 ^ b * (N + b) + 2 * b * F * N) * N) ∧
+    (∀ (F M : ℕ), 1 ≤ M → ∃ N₀ : ℕ, ∀ N ≥ N₀,
+      ∀ (W : Matrix (Fin N) (Fin N) ℤ), (∀ i k, (W i k).natAbs < 2 ^ F) →
+        ∃ C : AddCircuit (Fin N × Fin N) (Fin N × Fin N),
+          (∀ {R : Type} [CommRing R] (X : Matrix (Fin N) (Fin N) R) (i j : Fin N),
+            C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : ℤ → R) * X) i j) ∧
+          M * (C.adds + C.negs) < N ^ 3) ∧
+    (∀ (m K n F : ℕ) (W : Matrix (Fin m) (Fin K) ℤ), (∀ i k, (W i k).natAbs < 2 ^ F) →
+      ∃ C : AddCircuit (Fin K × Fin n) (Fin m × Fin n),
+        (∀ {R : Type} [CommRing R] (X : Matrix (Fin K) (Fin n) R) (i : Fin m) (j : Fin n),
+          C.eval (fun kj => X kj.1 kj.2) (i, j) = (W.map (Int.cast : ℤ → R) * X) i j) ∧
+        C.adds = n * ((∑ i : Fin m, ∑ k : Fin K, (nafRecode F (W i k)).countP (fun t => t != Trit.zero)) + 2 * F * m) ∧ C.negs = 0 ∧
+        (2 ≤ F → (∀ i k, (W i k).natAbs = 2 ^ F - 1) →
+          (∑ i : Fin m, ∑ k : Fin K, (nafRecode F (W i k)).countP (fun t => t != Trit.zero)) = 2 * m * K ∧
+          C.adds = (2 * K + 2 * F) * m * n ∧
+          (1 ≤ m → 1 ≤ n → 3 ≤ F → 2 * F + 2 ≤ K * (F - 2) → C.adds + C.negs < (F * K - 1) * m * n))) := by sorry
 end PaperProofs.SharedTernaryHorner
 end
